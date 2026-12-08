@@ -304,7 +304,7 @@ Rules:
 - The approved plan is the source of truth for scope. New files may be needed, but every behavior-changing hunk must still map to an approved requirement.
 - If the task/spec/report is ambiguous or contradictory, stop before coding and request the specific product decision.
 
-For Standard/High implementation, include this block before implementation. For Trivial/Quick implementation, use the same scope rules in concise form and execute directly unless the user explicitly asks for a formal plan. For Trivial/Quick implementation, omit it and execute directly.
+For Standard/High implementation, include the Scope contract, Reference files crosscheck, and Implementation Risk Contract before approval. For Trivial/Quick implementation, use a concise in-scope/out-of-scope register and skip the full evidence/risk block unless the user explicitly requests a formal plan.
 
 ```text
 ### Reference files crosscheck
