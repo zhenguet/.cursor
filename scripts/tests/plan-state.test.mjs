@@ -71,6 +71,10 @@ async function readState(root) {
   return JSON.parse(await readFile(path.join(root, '.cursor', 'runtime', 'active-plan.json'), 'utf8'));
 }
 
+function markImplemented(root) {
+  return runScript(PLAN_STATE_SCRIPT, ['tick', '--id', 'T05'], root);
+}
+
 test('activation checks preparation items and checks approval item T04', async t => {
   const { root, planPath } = await fixture(t);
   const result = activate(root);
@@ -86,6 +90,10 @@ test('activation checks preparation items and checks approval item T04', async t
 test('cycle manager refuses a fourth review/fix/test cycle', async t => {
   const { root } = await fixture(t);
   assert.equal(activate(root).status, 0);
+  const missingImplementation = runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Must not start'], root);
+  assert.equal(missingImplementation.status, 2);
+  assert.match(missingImplementation.stderr, /implementation TODO T05/);
+  assert.equal(markImplemented(root).status, 0);
 
   for (let cycle = 1; cycle <= 3; cycle += 1) {
     const start = runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', `Cycle ${cycle}`], root);
@@ -99,9 +107,26 @@ test('cycle manager refuses a fourth review/fix/test cycle', async t => {
   assert.match(fourth.stderr, /Maximum of 3/);
 });
 
+test('cycle PASS is rejected until both reviewers, automated checks, and frontend E2E are evidenced', async t => {
+  const { root } = await fixture(t);
+  assert.equal(activate(root).status, 0);
+  assert.equal(markImplemented(root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial checks'], root).status, 0);
+
+  const planPath = path.join(root, '.cursor', 'plans', 'task.plan.md');
+  let plan = await readFile(planPath, 'utf8');
+  plan = plan.replace('- Spec/scope reviewer: PASS', '- Spec/scope reviewer: PENDING');
+  await writeFile(planPath, plan, 'utf8');
+
+  const rejected = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Must not pass'], root);
+  assert.equal(rejected.status, 2);
+  assert.match(rejected.stderr, /Spec\/scope reviewer/);
+});
+
 test('completion requires all TODO items, a passing cycle, and verification evidence', async t => {
   const { root, planPath } = await fixture(t);
   assert.equal(activate(root).status, 0);
+  assert.equal(markImplemented(root).status, 0);
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial checks'], root).status, 0);
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Reviews and tests passed'], root).status, 0);
 
@@ -141,4 +166,20 @@ test('stop hook requests continuation only for an active incomplete plan', async
   await writeFile(path.join(root, '.cursor', 'runtime', 'active-plan.json'), JSON.stringify(state), 'utf8');
   const completedHook = spawnSync(process.execPath, [STOP_HOOK_SCRIPT], { cwd: root, input, encoding: 'utf8' });
   assert.deepEqual(JSON.parse(completedHook.stdout), {});
+});
+
+test('stop hook marks an active plan BLOCKED when follow-up limit is exhausted', async t => {
+  const { root, planPath } = await fixture(t);
+  assert.equal(activate(root).status, 0);
+
+  const input = JSON.stringify({ status: 'completed', loop_count: 5, conversation_id: 'chat-limit' });
+  const hook = spawnSync(process.execPath, [STOP_HOOK_SCRIPT], { cwd: root, input, encoding: 'utf8' });
+  assert.equal(hook.status, 0, hook.stderr);
+  assert.deepEqual(JSON.parse(hook.stdout), {});
+
+  const state = await readState(root);
+  assert.equal(state.status, 'blocked');
+  assert.match(state.blockReason, /continuation limit reached/);
+  const plan = await readFile(planPath, 'utf8');
+  assert.match(plan, /Workflow status:\*\* BLOCKED/);
 });
