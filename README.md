@@ -57,7 +57,7 @@ One rule has one owner. Other files reference the owner instead of copying the p
 
 ## Approved-plan execution
 
-For Standard/High implementation work, the approved plan is the execution contract:
+For Standard/High work, and any task where a plan is explicitly requested, the approved plan is the execution contract:
 
 spec / issue / bug report
 → requirement ledger + explicit in-scope / out-of-scope register
