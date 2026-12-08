@@ -186,7 +186,7 @@ Routing rules:
 6. `cross-repo-changes.md` and animation prompts are lightweight overlays and do not count toward the prompt cap.
 7. `project-init-split.md` is the primary orchestrator. It may load `project-init-contract.md` as a dependency and `project-init-fe.md` / `project-init-be.md` as child workflows only when those applications are actually being initialized in the current run.
 8. Review path selection: staged diff → `staged-review.md`; branch/PR review → `code-review`; spec audit → `frontend-spec-review-workflow.md`. Do not run multiple review paths unless requested.
-9. `review-output-baseline.md` owns finding bar, severity, scope classification, output order, and invariant falsification. Use it for both implementation review passes; `testing.md` owns the automatic test phase.
+9. Any approved plan MUST load `review-output-baseline.md` for review and `testing.md` for tests; these files own their respective policies.
 10. Deployment and credential-setup skills require explicit user request.
 11. Git writes (`commit`, `push`, PR creation/update, history rewrite, branch/ref movement) require explicit current-turn request.
 
