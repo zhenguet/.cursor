@@ -16,7 +16,7 @@ After reading `.cursor/AGENTS.md`, follow its **PROMPT ROUTING** section: choose
 - Apply caveman **full** to user-facing chat by default: read `.cursor/skills/caveman/SKILL.md` and keep it active every response unless the user says `stop caveman`, `normal mode`, or `/caveman off` (see AGENTS.md Language).
 - Keep workspace prompts, rules, and skills in **English**.
 - Classify risk first (Trivial / Quick / Standard / High) and match workflow depth to risk.
-- **Plan-first gate:** for Standard and High work, present a plan and wait for user `OK` before writing code (see AGENTS.md for Quick/Trivial exemptions).
+- **Plan-first gate:** for Standard/High work, and whenever the user explicitly requests a plan/approval, present the plan and wait for `OK` before writing code.
 - **Autonomous post-approval execution:** after `OK`, run implementation → two-pass spec/scope and defect/regression review → in-scope fixes → automated tests → final scope audit without asking the user to request each phase. Follow the hard 3-cycle limit and stop/no-progress rules in AGENTS.md.
 - **Scope lock:** treat the approved requirement ledger as the boundary. Record out-of-scope observations separately and do not fix them without a newly approved plan.
 - **Frontend E2E gate:** use the configured Chrome DevTools MCP for runtime/UI behavior changes; unavailable MCP/environment means `BLOCKED`, not `COMPLETED`.
