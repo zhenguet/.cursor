@@ -88,18 +88,19 @@ async function main() {
   }
 
   const pending = listPendingTodos(content);
-  if (pending.length === 0) {
-    output({ followup_message: `The Agent Execution TODO in ${state.planPath} is fully checked, but the plan is still active. Verify the evidence section and latest cycle result, then run: node .cursor/scripts/plan-state.mjs complete. Do not claim completion unless the command succeeds.` });
-    return;
-  }
-
   const loopCount = Number.isInteger(payload.loop_count) ? payload.loop_count : 0;
   if (loopCount >= MAX_FOLLOWUPS) {
     state.status = 'blocked';
-    state.blockReason = `Stop-hook continuation limit reached (${MAX_FOLLOWUPS}). Remaining TODOs: ${pending.join('; ')}`;
+    const pendingSummary = pending.length ? pending.join('; ') : 'All TODOs are checked but the plan completion gate was not run.';
+    state.blockReason = `Stop-hook continuation limit reached (${MAX_FOLLOWUPS}). ${pendingSummary}`;
     await saveState(state);
     await writeFile(planPath, setPlanStatus(content, 'BLOCKED', state.blockReason), 'utf8');
     output();
+    return;
+  }
+
+  if (pending.length === 0) {
+    output({ followup_message: `The Agent Execution TODO in ${state.planPath} is fully checked, but the plan is still active. Verify the evidence section and latest cycle result, then run: node .cursor/scripts/plan-state.mjs complete. Do not claim completion unless the command succeeds.` });
     return;
   }
 
