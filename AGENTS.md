@@ -78,23 +78,18 @@ For **REVIEW** and **PLAN**, do not modify application, prompt, config, schema, 
 
 ## Scope contract
 
-The originating user request and its supplied task/spec/bug report are the only sources of requested behavior. Repository conventions, architecture, peer implementations, and engineering standards constrain how an approved change is implemented; they do not create additional product requirements.
+Only the current user request and its supplied issue/spec/acceptance criteria/bug report define requested behavior. Repository conventions and engineering standards constrain implementation; they do not add product requirements.
 
-For every bug fix or feature implementation:
+For every bug fix or feature:
+- Identify the authoritative source and its version/revision; convert each reported symptom or acceptance criterion into requirement IDs (R1, R2, ...) with expected behavior and evidence.
+- Define approved In scope and separate Out of scope items before coding. Adjacent defects, enhancements, cleanup, refactors, UX polish, and speculative hardening are out of scope unless required by an approved requirement.
+- Map every behavior-changing diff hunk to an approved requirement ID. Tests and supporting changes must identify the requirement/invariant they protect.
+- Do not infer new requirements from code, peers, architecture, or general quality preferences. Record out-of-scope findings with evidence and follow-up; do not fix them.
+- If a scope expansion is necessary, obtain approval for a revised plan before making that change. If intent is ambiguous or sources conflict, stop for a decision. Surface critical security/data-loss findings outside scope immediately without silently absorbing them.
 
-1. MUST identify the authoritative source: the explicit user request, linked issue/ticket, attached specification, acceptance criteria, or bug report. Record the exact source/version/revision used.
-2. MUST convert each requested behavior or reported symptom into a uniquely identified requirement (R1, R2, ...), with expected observable behavior and evidence.
-3. MUST define the approved in-scope behavior and a separate Out of scope register before implementation. Include adjacent defects, enhancements, cleanup, refactors, UX changes, and speculative hardening there unless directly required to satisfy an approved requirement.
-4. MUST map every behavior-changing code change to one or more approved requirement IDs. Tests and minimal supporting changes must map to the requirement or invariant they protect.
-5. MUST NOT turn findings from code exploration, preferred design, existing behavior, or general quality recommendations into new requirements.
-6. MUST NOT fix or silently include out-of-scope observations. Record them separately with evidence and a suggested follow-up.
-7. If evidence shows an approved requirement cannot be satisfied without changing scope, stop before that additional change and request approval for the exact scope delta. Do not use an implementation-time discovery to expand the approved plan implicitly.
-8. If a requirement is ambiguous or the source documents conflict materially, record the conflict and stop for a product decision before coding. Do not invent acceptance criteria.
-9. A confirmed critical security/data-loss issue outside scope must be surfaced immediately; do not silently absorb it into the current change.
+Bug boundary: fix the reported symptom, its evidenced causal chain, and regression protection for that chain—not neighboring bugs.
 
-Bug-specific boundary: fix the reported symptom and its evidenced causal chain, plus regression protection for that chain. Do not fix neighboring bugs merely because they share a file, component, endpoint, or subsystem.
-
-Feature-specific boundary: implement the stated requirements and acceptance criteria only. Do not add unrequested states, screens, fields, settings, behaviors, or design improvements.
+Feature boundary: implement stated requirements and acceptance criteria only—not unrequested screens, fields, states, behavior, or design improvements.
 
 ### Execution gate
 
@@ -422,44 +417,36 @@ Do not prescribe a fixed failure-scenario count in the kernel. For Standard/High
 
 ## Autonomous execution lifecycle
 
-This lifecycle applies to Standard/High IMPLEMENT tasks after the user approves the plan. The user approves the plan once; the agent owns all subsequent implementation, review, correction, and verification steps.
+Applies to Standard/High IMPLEMENT tasks after plan approval. The user approves once; the agent then owns code, review, fixes, and tests without asking the user to request each phase.
 
 ### Required sequence
 
-1. Implement only the approved in-scope items and preserve the requirement IDs in the implementation notes.
-2. Review pass A — Spec and scope: compare the complete diff against every approved requirement; verify that each requirement is implemented and that every changed hunk maps to an approved requirement or necessary supporting test.
-3. Review pass B — Defect and regression: independently re-read the changed execution paths; trace caller → transformation → consumer → terminal behavior; challenge applicable boundary, state, async/race, permission, failure, and regression cases using the selected review baseline.
-4. Classify findings: each finding MUST be marked either IN-SCOPE or OUT-OF-SCOPE. Fix only evidence-backed IN-SCOPE findings. Record OUT-OF-SCOPE findings separately; do not edit them.
-5. Re-review fixes: after any correction, review the new diff again with both pass A and pass B. A fix is not accepted merely because its local test passes.
-6. Test: after review findings in scope are resolved, run the planned unit/integration/build/type/lint checks. For frontend changes with runtime/UI behavior, run E2E through the configured Chrome DevTools MCP and verify the affected user journey, browser console, and relevant network/runtime behavior.
-7. Final gate: repeat the scope audit against the full final diff and confirm the required verification suite passes after the last code change. Only then report COMPLETED.
+1. Implement only approved In-scope requirements.
+2. **Pass A — Spec/scope review:** compare the full diff with the source and approved requirement ledger; map every behavior-changing hunk to an approved requirement or necessary test.
+3. **Pass B — Defect/regression review:** independently re-read changed paths; trace trigger → consumer → terminal result and challenge applicable failure, boundary, permission, state, async/race, and regression cases.
+4. Classify each finding IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN. Fix only evidence-backed IN-SCOPE findings. Record the rest separately; ask before changing uncertain scope.
+5. After every fix, rerun both review passes on the new diff.
+6. Once in-scope review findings are resolved, run the planned tests, build/type/lint/contract checks. For frontend runtime/UI changes, run the affected journey through Chrome DevTools MCP and inspect UI state, console, and relevant network behavior.
+7. Audit the final diff against the approved scope and rerun required checks after the last code change. Report COMPLETED only after the final gate passes.
 
 ### Bounded correction loop
 
-The goal is not to prove that the entire repository has zero defects. The goal is to prove that the approved requirements are met and no actionable in-scope defect remains in the changed behavior.
+The goal is to satisfy the approved requirements with no actionable in-scope defect in the changed behavior—not to prove the whole repository defect-free.
 
-- The workflow has a hard maximum of 3 review/fix/test cycles per approved plan. The initial review and test pass count as cycle 1; each subsequent correction/re-review/retest is another cycle.
-- Each cycle MUST record: cycle number, in-scope findings, out-of-scope findings, changes made, review result, test result, and remaining blockers.
-- Stop immediately when a cycle produces no new evidence or no progress (the same finding or failure remains without a new, testable hypothesis). Do not rerun unchanged commands or repeat the same review indefinitely.
-- A failing/flaky test may be rerun once without code changes only to determine whether it is transient. If it fails again, investigate once using new evidence; if no actionable in-scope cause is established, mark it BLOCKED with the failure evidence.
-- Do not relax assertions, delete tests, weaken validation, or suppress a finding merely to obtain a green result.
-- If the 3-cycle limit is reached with an in-scope finding or failed required test still open, stop and report NEEDS_DECISION or BLOCKED; list the exact unresolved items and why they remain. Do not claim completion.
-- A required environment, credential, service, test account, or MCP tool that is unavailable is a blocker, not permission to skip the check and claim success.
+- Hard limit: **3 review/fix/test cycles per approved plan**. The initial review and test count as cycle 1.
+- Record each cycle's findings by scope, changes, both review results, test results, and blockers.
+- Stop early if the same finding/failure remains without new evidence, a new testable hypothesis, or progress. Never repeat an unchanged review/command indefinitely.
+- A failed/flaky test may be rerun once unchanged to test for transience. If it fails again, investigate once using new evidence; absent a proven in-scope cause, mark BLOCKED.
+- Never weaken assertions, remove tests, or suppress findings to get a green result.
+- If the limit is reached with an in-scope finding or required test unresolved, stop as NEEDS_DECISION or BLOCKED. Missing required environment, data, credentials, or MCP access is also BLOCKED—not a waiver.
 
 ### Completion criteria
 
-Report COMPLETED only when all conditions hold:
+COMPLETED requires: every approved requirement PASS with evidence; both review passes clear of actionable in-scope findings; all final diff changes mapped to approved requirements/supporting tests; all required checks pass after the final change; frontend runtime/UI E2E passes through Chrome DevTools MCP; and no material high-impact unknown remains.
 
-- Every approved requirement is marked PASS with concrete evidence.
-- Both review passes find no unresolved actionable in-scope issue.
-- All changes in the final diff map to approved requirements or necessary supporting tests.
-- Required tests/checks pass after the final code change.
-- Frontend runtime/UI changes pass the required Chrome DevTools MCP E2E check.
-- No material high-impact unknown or required verification blocker remains.
+List out-of-scope observations separately. They do not block completion unless a critical safety/security issue requires stopping. "No issues found" means no actionable in-scope issues under the approved requirements, not zero defects repository-wide.
 
-Out-of-scope observations may remain open and MUST be listed separately; they do not block completion unless they expose a critical safety/security issue that requires stopping. A review statement such as no issues found means no actionable in-scope issues found under the approved requirements, not that the entire repository is defect-free.
-
-The agent MUST NOT ask the user to separately request code review, finding fixes, or tests. Pause only for an explicit product/scope decision, an action requiring separate authorization, or a blocker the agent cannot resolve with available tools.
+The agent MUST NOT ask the user to separately request code review, finding fixes, or tests. Pause only for a product/scope decision, separately authorized action, or blocker the agent cannot resolve.
 
 ## Stop conditions
 
