@@ -295,6 +295,8 @@ A task may escalate its read depth when evidence reveals broader impact. Escalat
 | Split FE/BE init | AGENTS + `project-init-split.md` + only the child workflows actually initialized |
 | Review-only | AGENTS + one review workflow + only files needed to establish findings |
 
+For any approved-plan task in this table (including cross-repo and project initialization), also load `autonomous-execution.md`, `review-output-baseline.md`, and `testing.md`; the plan TODO and state lifecycle are mandatory regardless of primary workflow.
+
 These are **targets, not hard token limits**. Load more only when the task cannot be decided safely with the smaller context.
 
 ### Context lifecycle
