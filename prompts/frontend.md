@@ -76,13 +76,16 @@ Do not duplicate detailed validation rules here; consume the canonical validator
 
 ## Runtime evidence
 
-For a runtime/UI bug or visual regression, use browser/runtime evidence when available:
+For frontend changes that affect runtime or user-visible behavior, Chrome DevTools MCP E2E is mandatory after implementation review. Use the configured chrome-devtools MCP to:
 
 ```text
-reproduce → inspect relevant console/network/DOM evidence → fix → reproduce again
+reproduce the approved journey
+→ inspect DOM/UI state, console, and relevant network requests
+→ verify the expected terminal behavior
+→ after fixes, repeat the same journey against the final diff
 ```
 
-Skip runtime inspection for purely static/type-only changes.
+Follow the detailed E2E evidence and blocker rules in `testing.md`. If the MCP connection or target environment is unavailable, report BLOCKED; do not claim runtime verification based only on static inspection or unit tests. Skip browser E2E only for changes proven to be documentation/comment/type-only with no possible runtime behavior impact, and record that reason.
 
 ## Performance / accessibility
 
