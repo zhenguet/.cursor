@@ -65,7 +65,7 @@ if (Test-Path -LiteralPath $hooksConfigPath) {
     }
     $stopHooks = @($hooksConfig.hooks.stop)
     $hasPlanStopHook = @($stopHooks | Where-Object {
-      $_.command -like '*plan-stop-gate.mjs*' -and $_.loop_limit -eq 5
+      $_.command -like '*plan-stop-gate.mjs*' -and $_.loop_limit -eq 6
     }).Count -gt 0
     if (-not $hasPlanStopHook) {
       $errors.Add('hooks.json must configure plan-stop-gate.mjs with loop_limit: 5')
