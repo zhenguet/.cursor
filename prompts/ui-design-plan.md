@@ -24,6 +24,11 @@ Use the repository's existing planning directory when one exists. If no conventi
 
 The plan file MUST contain:
 
+- The authoritative UI requirement source and a requirement ID for each requested observable behavior.
+- An explicit Out of scope section for adjacent UX changes, redesigns, refactors, and unrelated defects.
+- The complete Agent Execution TODO, cycle log, and verification evidence blocks from `autonomous-execution.md`. Mark T01–T03 checked after plan preparation; leave T04–T12 unchecked pending approval and execution.
+
+
 1. Design reference
 2. Target page/component
 3. Visible element inventory
@@ -39,6 +44,8 @@ The plan file MUST contain:
 13. UI Design Contract mapping
 14. Verification checklist
 15. Unknowns / assumptions
+16. Authoritative requirements and scope ledger (In scope / Out of scope)
+17. Agent Execution TODO, cycle log, and verification evidence copied from `autonomous-execution.md`
 
 ## Design extraction rules
 
