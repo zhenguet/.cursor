@@ -182,7 +182,7 @@ Routing rules:
 2. Security-sensitive work MUST additionally load `security-baseline.md` before implementation/review conclusions are finalized.
 3. Select the backend prompt by actual stack; do not mix Java and Node conventions.
 4. Select one primary workflow. Load a secondary prompt only when its trigger matches the actual change.
-5. Normal cap: **3 prompt/workflow files** besides this file. Approved Standard/High execution is one declared 4-file family: `reference-crosscheck.md` + one domain prompt + `review-output-baseline.md` + `testing.md`. Load no unrelated review path.
+5. Normal cap: **3 prompt/workflow files** besides this file. Approved Standard/High execution is a 4-file family: `reference-crosscheck.md` + domain prompt + `review-output-baseline.md` + `testing.md`; add `security-baseline.md` only when triggered.
 6. `cross-repo-changes.md` and animation prompts are lightweight overlays and do not count toward the prompt cap.
 7. `project-init-split.md` is the primary orchestrator. It may load `project-init-contract.md` as a dependency and `project-init-fe.md` / `project-init-be.md` as child workflows only when those applications are actually being initialized in the current run.
 8. Review path selection: staged diff → `staged-review.md`; branch/PR review → `code-review`; spec audit → `frontend-spec-review-workflow.md`. Do not run multiple review paths unless requested.
