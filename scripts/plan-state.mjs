@@ -197,10 +197,10 @@ async function finishCycle(options) {
   if (result === 'PASS') {
     const evidence = getSection(content, '## Verification Evidence').text;
     const cycleChecks = [
-      ['Spec/scope reviewer', /^-\\s+Spec\\/scope reviewer:\\s+PASS\\s*$/m],
-      ['Defect/regression reviewer', /^-\\s+Defect\\/regression reviewer:\\s+PASS\\s*$/m],
-      ['Automated checks', /^-\\s+Automated checks:\\s+PASS\\s*$/m],
-      ['Frontend E2E', /^-\\s+Frontend E2E:\\s+(?:PASS|N\\/A\\s+—\\s+.+)\\s*$/m]
+      ['Spec/scope reviewer', /^-\s+Spec\/scope reviewer:\s+PASS\s*$/m],
+      ['Defect/regression reviewer', /^-\s+Defect\/regression reviewer:\s+PASS\s*$/m],
+      ['Automated checks', /^-\s+Automated checks:\s+PASS\s*$/m],
+      ['Frontend E2E', /^-\s+Frontend E2E:\s+(?:PASS|N\/A\s+—\s+.+)\s*$/m]
     ];
     const missing = cycleChecks.filter(([, pattern]) => !pattern.test(evidence)).map(([label]) => label);
     if (missing.length) fail('Cannot mark cycle PASS. Missing verification evidence: ' + missing.join(', '), 2);
