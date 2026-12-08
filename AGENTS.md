@@ -446,7 +446,7 @@ COMPLETED requires: every approved requirement PASS with evidence; both review p
 
 List out-of-scope observations separately. They do not block completion unless a critical safety/security issue requires stopping. "No issues found" means no actionable in-scope issues under the approved requirements, not zero defects repository-wide.
 
-The agent MUST NOT ask the user to separately request code review, finding fixes, or tests. Pause only for a product/scope decision, separately authorized action, or blocker the agent cannot resolve.
+Do not ask the user to request review, fixes, or tests separately. Pause only for product/scope decisions, separately authorized actions, or unresolved blockers.
 
 ## Stop conditions
 
