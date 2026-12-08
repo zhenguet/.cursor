@@ -306,6 +306,8 @@ Rules:
 
 For Standard/High implementation, include the Scope contract, Reference files crosscheck, and Implementation Risk Contract before approval. For Trivial/Quick implementation, use a concise in-scope/out-of-scope register and skip the full evidence/risk block unless the user explicitly requests a formal plan.
 
+Every implementation plan MUST also copy the complete `Agent Execution TODO`, `Review / Fix / Test Cycles`, and `Verification Evidence` blocks from `autonomous-execution.md`. Mark T01–T03 checked when plan preparation is complete; leave T04–T12 unchecked until the relevant work is actually completed. The same TODO structure applies to formal Quick/Trivial plans; their risk-contract item may be checked as N/A with a reason.
+
 ```text
 ### Reference files crosscheck
 
