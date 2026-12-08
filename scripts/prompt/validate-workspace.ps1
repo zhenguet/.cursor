@@ -430,7 +430,7 @@ if (Test-Path -LiteralPath $autonomousPath) {
   $autonomous = Get-Content -LiteralPath $autonomousPath -Raw
   foreach ($id in 1..12) {
     $todoId = 'T' + $id.ToString('00')
-    if ($autonomous -notmatch "\\[$todoId\\]") {
+    if ($autonomous -notmatch "\[$todoId\]") {
       $errors.Add("autonomous-execution.md missing required TODO $todoId")
     }
   }
