@@ -71,6 +71,10 @@ spec / Jira task / báo cáo lỗi
 
 Vòng review/fix/test giới hạn tối đa **3 chu kỳ cho mỗi plan** và dừng sớm khi không có bằng chứng hoặc tiến triển mới. Nếu còn lỗi chưa xử lý hoặc môi trường bắt buộc không khả dụng, báo NEEDS_DECISION / BLOCKED, không báo hoàn thành. Finding ngoài phạm vi được ghi riêng để xử lý ở task khác.
 
+Mỗi plan có checklist TODO cố định (T01–T12), bảng theo dõi 3 chu kỳ và mục Verification Evidence. Agent đánh dấu từng việc ngay khi hoàn tất bằng `scripts/plan-state.mjs`; người dùng có thể theo dõi trực tiếp trong file plan. Sau khi duyệt plan, agent kích hoạt state và Cursor Stop Hook tự nhắc tiếp tục khi còn TODO. Hook chỉ chạy khi có plan active và giới hạn tối đa 5 lượt follow-up; hết giới hạn sẽ chuyển BLOCKED.
+
+Review sử dụng hai reviewer subagent read-only, context tách biệt: `spec-scope-reviewer` và `defect-regression-reviewer`. Không được tự nhận review độc lập nếu runtime không cung cấp reviewer riêng.
+
 ### Ownership
 
 - `AGENTS.md` — risk, scope, approval, routing, context, Git/data safety, verification toàn cục.
