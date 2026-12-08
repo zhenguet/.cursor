@@ -11,6 +11,8 @@ mcp.local.json
 # Local tool state
 .cursor-local/
 
-# claude-mem machine-specific hooks and generated context
-hooks.json
+# Agent execution runtime state is local to the active workspace
+runtime/
+
+# claude-mem machine-specific generated context
 rules/claude-mem-context.mdc
