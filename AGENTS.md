@@ -82,7 +82,7 @@ For every bug fix or feature:
 - Identify the authoritative source and its version/revision; convert each reported symptom or acceptance criterion into requirement IDs (R1, R2, ...) with expected behavior and evidence.
 - Define approved In scope and separate Out of scope items before coding. Adjacent defects, enhancements, cleanup, refactors, UX polish, and speculative hardening are out of scope unless required by an approved requirement.
 - Map every behavior-changing diff hunk to an approved requirement ID. Tests and supporting changes must identify the requirement/invariant they protect.
-- Do not infer new requirements from code, peers, architecture, or general quality preferences. Record out-of-scope findings with evidence and follow-up; do not fix them.
+- Do not infer new requirements from code, peers, architecture, or quality preferences. Report pre-existing out-of-scope issues separately; revert unrequested changes introduced by this diff.
 - If a scope expansion is necessary, obtain approval for a revised plan before making that change. If intent is ambiguous or sources conflict, stop for a decision. Surface critical security/data-loss findings outside scope immediately without silently absorbing them.
 
 Bug boundary: fix the reported symptom, its evidenced causal chain, and regression protection for that chain—not neighboring bugs.
@@ -423,7 +423,7 @@ Applies to Standard/High IMPLEMENT tasks after plan approval. The user approves 
 1. Implement only approved In-scope requirements.
 2. **Pass A — Spec/scope review:** compare the full diff with the source and approved requirement ledger; map every behavior-changing hunk to an approved requirement or necessary test.
 3. **Pass B — Defect/regression review:** independently re-read changed paths; trace trigger → consumer → terminal result and challenge applicable failure, boundary, permission, state, async/race, and regression cases.
-4. Classify each finding IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN. Fix only evidence-backed IN-SCOPE findings. Record the rest separately; ask before changing uncertain scope.
+4. Classify findings IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN. Fix proven in-scope defects; revert unrequested changes in this diff. Report pre-existing out-of-scope issues separately; stop if scope is uncertain.
 5. After every fix, rerun both review passes on the new diff.
 6. Once in-scope review findings are resolved, run the planned tests, build/type/lint/contract checks. For frontend runtime/UI changes, run the affected journey through Chrome DevTools MCP and inspect UI state, console, and relevant network behavior.
 7. Audit the final diff against the approved scope and rerun required checks after the last code change. Report COMPLETED only after the final gate passes.
