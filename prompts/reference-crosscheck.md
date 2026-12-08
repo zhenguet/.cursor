@@ -266,7 +266,45 @@ Prefer **general failure classes over feature-specific examples**. When a bug re
 
 ## Output
 
-For Standard/High implementation, include this block before implementation. For Trivial/Quick implementation, omit it and execute directly.
+For Standard/High implementation, include this block before implementation. The approved Scope contract becomes the exact boundary for later implementation, review, and testing.
+
+Include this block:
+
+```text
+### Scope contract
+
+Authoritative source:
+- Type: user request | issue/spec | acceptance criteria | bug report
+- Link/path and version/revision:
+- Exact requested behavior or reported symptom:
+
+In scope:
+| ID | Source evidence | Expected observable behavior | Planned change boundary | Verification |
+|----|----------------|-----------------------------|-------------------------|--------------|
+| R1 | ... | ... | ... | ... |
+
+Out of scope:
+| Observation | Evidence | Why it is outside the approved request | Follow-up |
+|-------------|----------|----------------------------------------|-----------|
+| ... | ... | ... | separate task | 
+
+Scope rules:
+- Every implementation change must map to an In-scope requirement ID.
+- Repository conventions and code quality standards constrain implementation; they do not add product behavior.
+- Bug fixes cover the reported symptom and evidenced causal chain, not neighboring defects.
+- Feature work covers stated acceptance criteria, not adjacent enhancements or polish.
+- Any necessary scope expansion requires a revised plan and explicit approval before the additional change.
+```
+
+Rules:
+
+- If only a bug report exists, derive the requirement from the exact reported symptom and confirmed reproduction; do not invent adjacent acceptance criteria.
+- If there is no spec/report evidence for an assumed behavior, mark it unknown or out of scope rather than treating it as a requirement.
+- Keep out-of-scope findings in a separate register throughout implementation and review; do not silently fix them.
+- The approved plan is the source of truth for scope. New files may be needed, but every behavior-changing hunk must still map to an approved requirement.
+- If the task/spec/report is ambiguous or contradictory, stop before coding and request the specific product decision.
+
+For Standard/High implementation, include this block before implementation. For Trivial/Quick implementation, use the same scope rules in concise form and execute directly unless the user explicitly asks for a formal plan. For Trivial/Quick implementation, omit it and execute directly.
 
 ```text
 ### Reference files crosscheck
