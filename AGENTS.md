@@ -67,12 +67,10 @@ Classify the request before choosing workflow:
 
 | Mode | Meaning | Default behavior |
 |---|---|---|
-| **IMPLEMENT** | User asks to create/change behavior/files | Inspect → change → verify |
+| **IMPLEMENT** | User asks to create/change behavior/files | Inspect → (Standard/High: plan/approve) → code → review/fix/test → report |
 | **REVIEW** | User asks to inspect/find issues | Inspect → report; do not edit unless asked to fix |
 | **PLAN** | User asks for design/implementation plan | Inspect as needed → plan; do not edit |
 | **INVESTIGATE** | User asks to explain/debug/trace | Gather evidence → diagnose; edit only if explicitly requested |
-
-For Standard/High tasks, an approved plan is the execution contract: after the user approves it, the agent MUST autonomously perform implementation, review, correction, and verification without asking the user to manually request each phase. Only explicit decision gates, scope changes, destructive actions, or unavailable required access may pause execution.
 
 For **REVIEW** and **PLAN**, do not modify application, prompt, config, schema, or infrastructure files unless the current-turn request explicitly includes fixing/implementing the findings.
 
@@ -132,6 +130,7 @@ Read this file first, then select the narrowest primary workflow.
 | Task | Primary prompt / workflow |
 |---|---|
 | Standard or High implementation/planning | `reference-crosscheck.md` + domain prompt |
+| Approved Standard/High execution after plan approval | Reuse domain prompt; require `review-output-baseline.md` + `testing.md` for automatic review/test |
 | Security-sensitive implementation/review/planning | `security-baseline.md` + domain prompt; add a specialized security skill when its trigger matches |
 | Backend Java/Spring/GraphQL | `backend.md` |
 | Backend Node/Express/Prisma | `backend-node.md` |
@@ -184,11 +183,11 @@ Routing rules:
 2. Security-sensitive work MUST additionally load `security-baseline.md` before implementation/review conclusions are finalized.
 3. Select the backend prompt by actual stack; do not mix Java and Node conventions.
 4. Select one primary workflow. Load a secondary prompt only when its trigger matches the actual change.
-5. A normal task has a hard cap of **3 prompt/workflow files** besides this file. An explicitly declared orchestrator exception may load its child workflows as **one workflow family**; the family must remain minimal and must not load unrelated prompts.
+5. Normal cap: **3 prompt/workflow files** besides this file. Approved Standard/High execution is one declared 4-file family: `reference-crosscheck.md` + one domain prompt + `review-output-baseline.md` + `testing.md`. Load no unrelated review path.
 6. `cross-repo-changes.md` and animation prompts are lightweight overlays and do not count toward the prompt cap.
 7. `project-init-split.md` is the primary orchestrator. It may load `project-init-contract.md` as a dependency and `project-init-fe.md` / `project-init-be.md` as child workflows only when those applications are actually being initialized in the current run.
 8. Review path selection: staged diff → `staged-review.md`; branch/PR review → `code-review`; spec audit → `frontend-spec-review-workflow.md`. Do not run multiple review paths unless requested.
-9. `review-output-baseline.md` owns finding bar, severity, output order, and invariant falsification. Specialized review prompts must not duplicate those output rules.
+9. `review-output-baseline.md` owns finding bar, severity, scope classification, output order, and invariant falsification. Use it for both implementation review passes; `testing.md` owns the automatic test phase.
 10. Deployment and credential-setup skills require explicit user request.
 11. Git writes (`commit`, `push`, PR creation/update, history rewrite, branch/ref movement) require explicit current-turn request.
 
@@ -287,8 +286,8 @@ A task may escalate its read depth when evidence reveals broader impact. Escalat
 |---|---|
 | Trivial | AGENTS + affected region/file + directly triggered skill only |
 | Quick | AGENTS + target file + direct caller/peer only when needed + directly triggered skill |
-| Standard FE | AGENTS + `frontend.md` + one relevant skill set + direct target/peer/reference |
-| Standard BE | AGENTS + one backend prompt + applicable validation skill(s) + direct target/peer/reference |
+| Standard FE | AGENTS + `reference-crosscheck.md` + `frontend.md` + `review-output-baseline.md` + `testing.md` + triggered skills + direct target/reference |
+| Standard BE | AGENTS + `reference-crosscheck.md` + one backend prompt + `review-output-baseline.md` + `testing.md` + triggered skills + direct target/reference |
 | UI from design | AGENTS + `frontend.md` + `ui-design-to-code.md` + UI validator + only required FE/runtime skills |
 | FE ↔ BE mutation | AGENTS + domain prompt + `cross-layer-contract` + only the relevant UI/BE skill |
 | Project init FE-only | AGENTS + `project-init-fe.md` + `security-baseline.md` only when security decisions are in scope |
