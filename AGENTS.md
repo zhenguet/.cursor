@@ -72,7 +72,7 @@ Classify the request before choosing workflow:
 | **PLAN** | User asks for design/implementation plan | Inspect as needed → plan; do not edit |
 | **INVESTIGATE** | User asks to explain/debug/trace | Gather evidence → diagnose; edit only if explicitly requested |
 
-For **REVIEW** and **PLAN**, do not modify application, prompt, config, schema, or infrastructure files unless the current-turn request explicitly includes fixing/implementing the findings.
+For REVIEW and while drafting a PLAN, do not edit. Approval of an implementation plan authorizes its execution: switch to IMPLEMENT and follow it without asking for another request.
 
 ## Scope contract
 
