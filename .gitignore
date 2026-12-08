@@ -12,7 +12,7 @@ mcp.local.json
 .cursor-local/
 
 # Agent execution runtime state is local to the active workspace
-runtime/
+/runtime/
 
 # claude-mem machine-specific generated context
 rules/claude-mem-context.mdc
