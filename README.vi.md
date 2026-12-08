@@ -55,6 +55,22 @@ validator / tests / runtime evidence
 
 Mỗi rule có một nơi sở hữu. Các file khác chỉ reference owner thay vì copy lại policy.
 
+## Quy trình thực thi plan đã duyệt
+
+Với task Standard/High, plan được duyệt là ranh giới thực thi:
+
+spec / Jira task / báo cáo lỗi
+→ danh sách requirement + phạm vi trong/ngoài rõ ràng
+→ người dùng chốt plan một lần
+→ tự động code
+→ review spec/phạm vi + review độc lập lỗi/regression
+→ chỉ sửa finding có bằng chứng và thuộc phạm vi
+→ tự động test + E2E Chrome DevTools MCP cho thay đổi runtime FE
+→ rà soát diff/phạm vi lần cuối
+→ chỉ báo COMPLETED khi toàn bộ kiểm tra bắt buộc PASS
+
+Vòng review/fix/test giới hạn tối đa **3 chu kỳ cho mỗi plan** và dừng sớm khi không có bằng chứng hoặc tiến triển mới. Nếu còn lỗi chưa xử lý hoặc môi trường bắt buộc không khả dụng, báo NEEDS_DECISION / BLOCKED, không báo hoàn thành. Finding ngoài phạm vi được ghi riêng để xử lý ở task khác.
+
 ### Ownership
 
 - `AGENTS.md` — risk, scope, approval, routing, context, Git/data safety, verification toàn cục.
