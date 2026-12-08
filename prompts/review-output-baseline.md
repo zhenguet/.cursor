@@ -21,7 +21,18 @@ If no findings, state that explicitly and include residual risk/test gaps.
 
 ## Scope adherence and mandatory review passes
 
-Every implementation review under an approved plan MUST perform two distinct passes against the complete diff. They may be done by one agent, but the passes must use separate checklists and conclusions; do not collapse them into a single general impression.
+Every implementation review under an approved plan MUST use two independent, read-only reviewer subagents against the complete diff:
+
+1. `.cursor/agents/spec-scope-reviewer.md` — Pass A, spec and scope fidelity.
+2. `.cursor/agents/defect-regression-reviewer.md` — Pass B, defect and regression challenge.
+
+Run them in parallel when the runtime supports parallel subagents. Each reviewer MUST receive a clean context containing the authoritative source, approved plan, base ref, complete diff, and relevant verification evidence. Do not provide the implementer's narrative, hypotheses, or the other reviewer's findings as a substitute for independent inspection.
+
+The parent implementation agent owns all edits and fixes. Reviewer subagents are read-only and MUST NOT modify code, tests, configuration, or the plan.
+
+After every correction, invoke both reviewers again with a fresh context and the updated complete diff. Do not reuse a prior PASS after the diff changes.
+
+If the runtime cannot provide isolated read-only reviewer agents, do not label a same-context self-review as independent. For Standard/High or explicitly approved-plan work, report BLOCKED / independent review unavailable rather than marking the reviewer TODO PASS.
 
 ### Pass A — Spec and scope fidelity
 
