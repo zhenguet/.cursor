@@ -17,6 +17,9 @@ After reading `.cursor/AGENTS.md`, follow its **PROMPT ROUTING** section: choose
 - Keep workspace prompts, rules, and skills in **English**.
 - Classify risk first (Trivial / Quick / Standard / High) and match workflow depth to risk.
 - **Plan-first gate:** for Standard and High work, present a plan and wait for user `OK` before writing code (see AGENTS.md for Quick/Trivial exemptions).
+- **Autonomous post-approval execution:** after `OK`, run implementation → two-pass spec/scope and defect/regression review → in-scope fixes → automated tests → final scope audit without asking the user to request each phase. Follow the hard 3-cycle limit and stop/no-progress rules in AGENTS.md.
+- **Scope lock:** treat the approved requirement ledger as the boundary. Record out-of-scope observations separately and do not fix them without a newly approved plan.
+- **Frontend E2E gate:** use the configured Chrome DevTools MCP for runtime/UI behavior changes; unavailable MCP/environment means `BLOCKED`, not `COMPLETED`.
 - Prefer graphify (`graphify query` / MCP `query_graph`, `god_nodes`, `shortest_path`) when `graphify-out/graph.json` exists at workspace root; run every graphify CLI command from the TMV workspace root only, never from a child directory; otherwise use the documented targeted-search/read fallback.
 - Load minimum context for the next decision; do not bulk-read skills or routing-chain files without a trigger.
 
