@@ -77,43 +77,50 @@ The workspace supports one active plan execution at a time. Do not run two plan-
 
 ## Automatic execution sequence
 
-1. **Implement:** make only changes mapped to approved requirement IDs. Update T05 when implementation and required supporting tests are ready for review.
-2. **Start cycle 1:** immediately before the initial review/test pass, run:
+1. **Implement:** make only changes mapped to approved requirement IDs. Immediately tick T05 when implementation and supporting tests are ready for review:
+
+   ```powershell
+   node .cursor/scripts/plan-state.mjs tick --id T05
+   ```
+
+2. **Start cycle 1:** before the initial review/test pass, run:
 
    ```powershell
    node .cursor/scripts/plan-state.mjs cycle-start --reason "Initial review and test"
    ```
 
-3. **Pass A — Spec/scope:** invoke `spec-scope-reviewer` with a clean context. Supply the authoritative source, approved plan, base commit, and full diff. Reviewer must be read-only.
-4. **Pass B — Defect/regression:** invoke `defect-regression-reviewer` in a separate clean context. Supply the same authoritative source, approved plan, base commit, full diff, and relevant test evidence. Do not supply the implementer's explanation or Pass A conclusion as a substitute for inspecting the code.
-5. Run both reviewers in parallel when the runtime supports parallel subagents. The two reviewer agents MUST remain read-only.
-6. Classify findings IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN. Fix proven IN-SCOPE findings only. Revert unrequested changes introduced by the current diff. Record pre-existing out-of-scope issues separately. Stop for a scope decision when classification is uncertain.
+   The state manager refuses to start a review cycle until T05 is checked.
+
+3. **Pass A — Spec/scope:** invoke `spec-scope-reviewer` with a clean context. Supply authoritative source, approved plan, base commit, and full diff.
+4. **Pass B — Defect/regression:** invoke `defect-regression-reviewer` in a separate clean context. Supply the same source, plan, base commit, full diff, and relevant test evidence. Do not supply the implementer's explanation or Pass A conclusion as a substitute for independent inspection.
+5. Run both reviewers in parallel when the runtime supports parallel subagents. Both MUST remain read-only.
+6. Classify findings IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN. Fix only proven IN-SCOPE findings. Revert unrequested changes introduced by this diff. Record pre-existing out-of-scope issues separately. Stop for a scope decision when classification is uncertain.
 7. Run the required automated tests. For frontend runtime/UI changes, run the approved user journey through Chrome DevTools MCP and inspect UI state, console, and relevant network requests.
-8. Finish the current cycle:
-   - Use `PASS` only when both review passes are clear of actionable in-scope findings and required tests pass.
-   - Use `FINDINGS` when an in-scope finding requires correction and another cycle is needed.
+8. Update the plan's Verification Evidence with actual results from both reviewers, automated checks, and frontend E2E (or a justified N/A). Tick T06–T10 only when the matching review/test result passes and all in-scope findings are resolved.
+9. Finish the current cycle:
+   - Use `PASS` only when both reviewer fields are PASS, automated checks are PASS, and frontend E2E is PASS or a justified N/A.
+   - Use `FINDINGS` when an in-scope finding or test failure needs correction and another cycle is available.
    - Use `BLOCKED` when progress is unsafe or impossible.
 
    ```powershell
-   node .cursor/scripts/plan-state.mjs cycle-finish --result PASS --summary "Both reviews clear; required tests passed"
+   node .cursor/scripts/plan-state.mjs cycle-finish --result PASS --summary "Both reviewers and required tests passed"
    ```
 
-9. If the cycle result is FINDINGS, correct only the in-scope finding, then start the next cycle. A new cycle includes correction, both fresh-context review passes, and retesting:
+10. If the cycle result is FINDINGS, correct only in-scope findings, then start the next cycle. A new cycle includes correction, two fresh-context review passes, and retesting:
 
-   ```powershell
-   node .cursor/scripts/plan-state.mjs cycle-start --reason "Fix findings from cycle 1; re-review and retest"
-   ```
+    ```powershell
+    node .cursor/scripts/plan-state.mjs cycle-start --reason "Fix findings from cycle 1; re-review and retest"
+    ```
 
-10. Repeat until PASS, a no-progress stop, a decision gate, or the hard three-cycle limit. Never start cycle 4.
-11. Tick T06–T10 as the actual review and test work completes. Tick T11 only after auditing the complete final diff after the last code change.
-12. Complete the Verification Evidence fields with actual reviewer verdicts, test results, and E2E PASS or a specific N/A reason.
-13. Tick T12, then run the final gate:
+11. Repeat until PASS, a no-progress stop, a decision gate, or the hard three-cycle limit. Never start cycle 4. If cycle 3 ends with FINDINGS, run `block --reason "..."` and report BLOCKED; do not claim completion.
+12. After a cycle passes and no more code changes are made, perform the final full-diff scope audit. Update `Final diff scope audit: PASS` and tick T11 only after it passes.
+13. Complete the final evidence and report, tick T12, then run:
 
-   ```powershell
-   node .cursor/scripts/plan-state.mjs complete
-   ```
+    ```powershell
+    node .cursor/scripts/plan-state.mjs complete
+    ```
 
-   The command rejects completion when any required TODO is unchecked, the latest cycle is not PASS, or required verification evidence is missing.
+    The command rejects completion if a TODO is unchecked, latest cycle is not PASS, or required reviewer/test/final-audit evidence is missing.
 14. Report COMPLETED only after this command succeeds. Otherwise report BLOCKED or NEEDS_DECISION and list unresolved items.
 
 ## Cycle and stop limits
