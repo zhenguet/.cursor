@@ -71,6 +71,8 @@ spec / issue / bug report
 
 The correction loop is bounded to **3 review/fix/test cycles** per approved plan. It stops earlier when the same failure remains without new evidence or progress. Remaining issues or unavailable required environments are reported as NEEDS_DECISION / BLOCKED, never as completed. Out-of-scope observations stay in a separate follow-up register.
 
+Every plan also carries a visible T01–T12 execution checklist, a three-cycle log, and verification evidence. The agent ticks each item immediately after completion through `scripts/plan-state.mjs`. After approval, the plan is registered in local runtime state and the Cursor Stop Hook follows up while required TODOs remain. The hook runs only for an active plan and has a separate ceiling of five automatic follow-up turns; exhaustion marks the plan BLOCKED. Two isolated, read-only reviewer subagents handle spec/scope and defect/regression passes.
+
 ### Ownership model
 
 - `AGENTS.md` — global risk, scope, approval, routing, context, Git/data safety, verification.
