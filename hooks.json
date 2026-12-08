@@ -5,7 +5,7 @@
       {
         "command": "node .cursor/hooks/plan-stop-gate.mjs",
         "timeout": 10,
-        "loop_limit": 5
+        "loop_limit": 6
       }
     ]
   }
