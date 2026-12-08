@@ -15,13 +15,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate JSON contracts
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate JSON contracts and Cursor hooks
         shell: pwsh
         run: |
           Get-ChildItem -Path contracts -Filter '*.json' -File | ForEach-Object {
             Get-Content -Raw $_.FullName | ConvertFrom-Json | Out-Null
             Write-Host "Valid JSON: $($_.FullName)"
           }
+          Get-Content -Raw hooks.json | ConvertFrom-Json | Out-Null
+          Write-Host 'Valid JSON: hooks.json'
+
+      - name: Test plan execution state and stop hook
+        run: node --test scripts/tests/*.test.mjs
 
       - name: Validate workspace
         shell: pwsh
