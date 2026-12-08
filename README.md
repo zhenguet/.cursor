@@ -55,6 +55,22 @@ validator / tests / runtime evidence
 
 One rule has one owner. Other files reference the owner instead of copying the policy.
 
+## Approved-plan execution
+
+For Standard/High implementation work, the approved plan is the execution contract:
+
+spec / issue / bug report
+→ requirement ledger + explicit in-scope / out-of-scope register
+→ user approves the plan once
+→ implementation
+→ spec-and-scope review + independent defect-and-regression review
+→ fix only evidence-backed in-scope findings
+→ automated tests + Chrome DevTools MCP E2E for frontend runtime changes
+→ final diff/scope audit
+→ COMPLETED only when all required checks pass
+
+The correction loop is bounded to **3 review/fix/test cycles** per approved plan. It stops earlier when the same failure remains without new evidence or progress. Remaining issues or unavailable required environments are reported as NEEDS_DECISION / BLOCKED, never as completed. Out-of-scope observations stay in a separate follow-up register.
+
 ### Ownership model
 
 - `AGENTS.md` — global risk, scope, approval, routing, context, Git/data safety, verification.
