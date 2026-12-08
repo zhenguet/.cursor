@@ -465,8 +465,8 @@ Match verification depth to risk.
 
 | Risk | Minimum verification |
 |---|---|
-| Trivial | Syntax/local check |
-| Quick | Targeted tests/checks |
+| Trivial | Targeted review + syntax/local check |
+| Quick | Targeted review + tests/checks |
 | Standard | Required tests + build/typecheck/lint as applicable + contract checks when relevant; complete both review passes and the bounded correction loop |
 | High | Standard checks + targeted runtime/data/integration evidence where relevant + explicit residual risk; complete both review passes and the bounded correction loop |
 
