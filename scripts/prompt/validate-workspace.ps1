@@ -68,7 +68,7 @@ if (Test-Path -LiteralPath $hooksConfigPath) {
       $_.command -like '*plan-stop-gate.mjs*' -and $_.loop_limit -eq 6
     }).Count -gt 0
     if (-not $hasPlanStopHook) {
-      $errors.Add('hooks.json must configure plan-stop-gate.mjs with loop_limit: 5')
+      $errors.Add('hooks.json must configure plan-stop-gate.mjs with loop_limit: 6')
     }
   } catch {
     $errors.Add("Invalid hooks.json: $($_.Exception.Message)")
@@ -78,7 +78,14 @@ if (Test-Path -LiteralPath $hooksConfigPath) {
 $gitignorePath = Join-Path $rootPath '.gitignore'
 if (Test-Path -LiteralPath $gitignorePath) {
   $gitignore = Get-Content -LiteralPath $gitignorePath -Raw
-  if ($gitignore -match '(?m)^hooks\.json\s*
+  if ($gitignore -match '(?m)^hooks\.json\s*$') {
+    $errors.Add('.gitignore must not ignore hooks.json; Cursor project hooks must be tracked')
+  }
+  if ($gitignore -notmatch '(?m)^/runtime/\s*$') {
+    $errors.Add('.gitignore must ignore only the workspace-root /runtime/ plan state directory')
+  }
+}
+
 $installedSkillNames = @{}
 if (Test-Path -LiteralPath $skillsPath) {
   Get-ChildItem -LiteralPath $skillsPath -Directory | ForEach-Object {
