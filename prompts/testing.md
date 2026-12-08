@@ -87,6 +87,24 @@ Rules:
 - Add test infrastructure only when existing tools are insufficient.
 - Mock-call assertions are valid only when the interaction itself is the contract.
 
+## End-to-end verification for frontend work
+
+For frontend changes that affect runtime behavior, routes, user interactions, state, rendering, or API integration:
+
+1. Run the relevant automated unit/integration checks first.
+2. Run the affected user journey in the target application using the configured Chrome DevTools MCP (chrome-devtools).
+3. Assert observable outcomes, not merely that the page loads: relevant UI state, navigation, persisted/mutated result, and request/response behavior.
+4. Inspect browser console errors and relevant failed/unexpected network requests. Distinguish pre-existing unrelated noise from regressions introduced by the changed flow.
+5. Re-run the E2E journey after the final code correction. The final green E2E result must correspond to the final diff.
+
+E2E coverage should include the main success path and applicable failure/permission/boundary path from the approved Scope contract. Do not add unrelated journeys or turn the test into a broad exploratory QA campaign.
+
+If Chrome DevTools MCP, the target environment, or required test data is unavailable, report BLOCKED with the exact missing dependency and checks already completed. Do not silently substitute a unit test or manual assumption for the required E2E result. Pure documentation, comment, and type-only changes that cannot alter runtime behavior do not require browser E2E; state why the gate does not apply.
+
+## Autonomous test gate
+
+Testing is part of the approved-plan execution lifecycle, not a separate user-triggered task. After both review passes have resolved all actionable IN-SCOPE findings, execute the planned test suite automatically. If a test exposes an IN-SCOPE defect, record the failure, correct it within the approved scope, re-run both review passes, and test again. Follow the maximum cycle count and no-progress stop conditions in AGENTS.md. Do not extend the loop by repeatedly rerunning unchanged commands.
+
 ## Defect-prevention mapping
 
 For each important implementation invariant, prefer a corresponding regression test when feasible:
@@ -133,4 +151,6 @@ For final reports, use the verification format in `AGENTS.md` and list remaining
 - [ ] Validators/parsers/normalizers include near-valid and normalization boundary cases when applicable.
 - [ ] Assertions verify behavior rather than implementation details.
 - [ ] Tests are deterministic and isolated.
+- [ ] Frontend runtime/UI changes were tested through Chrome DevTools MCP E2E, or a concrete blocker / documented N/A reason is reported.
+- [ ] The final required test suite passed after the last correction, or the task is explicitly BLOCKED.
 - [ ] Tests executed or blocker + residual risk reported.
