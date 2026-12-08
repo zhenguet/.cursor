@@ -42,10 +42,24 @@ Every implementation review under an approved plan MUST perform two distinct pas
 A review finding MUST include its scope classification:
 
 - IN-SCOPE: violates an approved requirement, its necessary invariant, or a required regression condition in the changed flow. It must be fixed before completion.
-- OUT-OF-SCOPE: a real issue or improvement not required to satisfy the approved plan. Record it in a separate section with evidence and follow-up; do not fix it in this change.
+- OUT-OF-SCOPE: a pre-existing issue not required by the plan. Record it separately; do not fix it. If the current diff introduced an unrequested change, revert/remove that change as scope cleanup before completion—do not add new behavior to address it.
 - UNCERTAIN: scope relationship or evidence is unresolved. Do not edit until the relationship is established; request a decision if it would expand scope.
 
 A finding does not become IN-SCOPE merely because it is in a changed file or is easy to fix. A finding does not become OUT-OF-SCOPE merely because its exact line was not listed in the plan when it directly violates an approved behavior or invariant.
+
+For plan-based reviews, include this separate section after the findings and before verification:
+
+```text
+## Out-of-Scope Observations
+
+- Type: Bug | Tech debt | Enhancement | Unrequested diff change
+- Location:
+- Evidence:
+- Why it is outside the approved plan:
+- Action: separate task | remove unrequested diff change | decision required
+```
+
+Do not mix these observations into actionable in-scope findings.
 
 After any fix, rerun both review passes against the updated diff. The autonomous correction-loop limit and stop conditions are owned by AGENTS.md; review MUST report the current cycle number and must not independently extend that limit.
 
