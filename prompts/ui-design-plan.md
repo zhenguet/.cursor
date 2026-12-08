@@ -14,7 +14,7 @@ The plan MUST convert the visual reference into explicit, testable layout constr
 
 ## Required output artifact
 
-Create a standalone Markdown file:
+Create a standalone Markdown implementation plan:
 
 `<feature-name>.plan.md`
 
@@ -22,12 +22,7 @@ Use the repository's existing planning directory when one exists. If no conventi
 
 `docs/plans/ui/<feature-name>.plan.md`
 
-The plan file MUST contain:
-
-- The authoritative UI requirement source and a requirement ID for each requested observable behavior.
-- An explicit Out of scope section for adjacent UX changes, redesigns, refactors, and unrelated defects.
-- The complete Agent Execution TODO, cycle log, and verification evidence blocks from `autonomous-execution.md`. Mark T01–T03 checked after plan preparation; leave T04–T12 unchecked pending approval and execution.
-
+The plan MUST contain:
 
 1. Design reference
 2. Target page/component
@@ -44,8 +39,12 @@ The plan file MUST contain:
 13. UI Design Contract mapping
 14. Verification checklist
 15. Unknowns / assumptions
-16. Authoritative requirements and scope ledger (In scope / Out of scope)
-17. Agent Execution TODO, cycle log, and verification evidence copied from `autonomous-execution.md`
+16. Authoritative UI requirements with requirement IDs and explicit In scope / Out of scope registers
+17. Agent Execution TODO, Review / Fix / Test Cycles, and Verification Evidence blocks from `autonomous-execution.md`
+
+The Out of scope register MUST list adjacent redesigns, UX polish, refactors, unrelated defects, and speculative enhancements unless required by an explicit approved requirement.
+
+Copy the complete TODO, cycle log, and verification evidence blocks from `autonomous-execution.md` without changing their IDs or required evidence labels. Mark T01–T03 checked only after plan preparation is complete; keep T04–T12 unchecked until each action is actually completed.
 
 ## Design extraction rules
 
