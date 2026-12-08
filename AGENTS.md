@@ -290,6 +290,8 @@ A task may escalate its read depth when evidence reveals broader impact. Escalat
 | Quick/Trivial with an explicit approved plan | AGENTS + concise `reference-crosscheck.md` + domain prompt + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` |
 | UI from design after approval | AGENTS + `frontend.md` + `ui-design-to-code.md` + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` + triggered UI skills |
 | FE ↔ BE mutation | AGENTS + domain prompt + `cross-layer-contract` + only the relevant UI/BE skill |
+
+For any approved-plan task in this table (including cross-repo and project initialization), add `autonomous-execution.md`, `review-output-baseline.md`, and `testing.md`; the plan TODO and state lifecycle are mandatory regardless of primary workflow.
 | Project init FE-only | AGENTS + `project-init-fe.md` + `security-baseline.md` only when security decisions are in scope |
 | Project init BE-only | AGENTS + `project-init-be.md` + `security-baseline.md` only when security decisions are in scope |
 | Split FE/BE init | AGENTS + `project-init-split.md` + only the child workflows actually initialized |
