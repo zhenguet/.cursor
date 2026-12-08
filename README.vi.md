@@ -57,7 +57,7 @@ Mỗi rule có một nơi sở hữu. Các file khác chỉ reference owner thay
 
 ## Quy trình thực thi plan đã duyệt
 
-Với task Standard/High, plan được duyệt là ranh giới thực thi:
+Với task Standard/High hoặc task có yêu cầu lập plan, plan đã duyệt là ranh giới thực thi:
 
 spec / Jira task / báo cáo lỗi
 → danh sách requirement + phạm vi trong/ngoài rõ ràng
