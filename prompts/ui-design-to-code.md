@@ -41,7 +41,7 @@ Before implementation:
 3. For Standard/High behavior changes, use the `Implementation Risk Contract` required by `AGENTS.md` / `reference-crosscheck.md`.
 4. Load only interaction, cross-layer, runtime, or upstream skills whose triggers are active.
 
-The design workflow does not require a separate approval pause for explicit screenshot/Figma/mockup implementation, but the defect-prevention and verification gates still apply.
+A screenshot, Figma, or mockup does not waive the approval gate. When the user asks for a plan or plan approval, wait for approval before editing. Approval authorizes the complete autonomous lifecycle in `autonomous-execution.md`; do not ask the user to separately request implementation, review, fixes, or tests. Skip the approval pause only when the user explicitly asks for direct implementation without a plan.
 
 ## Design extraction
 
