@@ -93,7 +93,7 @@ Feature boundary: implement stated requirements and acceptance criteria only—n
 
 Choose execution style from the effective risk level, unless the user explicitly requests a plan:
 
-- **Trivial / Quick IMPLEMENT**: execute directly by default. If the user explicitly requests a plan, present it and wait for approval; then run risk-matched implementation, review, and tests automatically.
+- **Trivial / Quick IMPLEMENT**: execute directly by default, then run targeted review and verification automatically. If the user explicitly requests a plan, present it and wait for approval before editing.
 - **Standard / High IMPLEMENT**: complete the required evidence/risk workflow, provide the concise before-implementation plan with the Scope contract, and stop for approval before editing. After approval, automatically execute the full lifecycle in the Autonomous execution lifecycle section; do not pause to ask whether to code, review, fix findings, or test.
 - If new evidence raises a Trivial/Quick task into **Standard/High**, stop before the additional edits and switch to the Standard/High planning gate.
 
@@ -415,7 +415,7 @@ Do not prescribe a fixed failure-scenario count in the kernel. For Standard/High
 
 ## Autonomous execution lifecycle
 
-Applies to Standard/High tasks after approval and any explicitly plan-approved Trivial/Quick task. Scale review/test depth to risk; the agent owns all phases after the single approval.
+Every IMPLEMENT task requires automatic review and risk-matched verification. This full two-pass lifecycle applies to Standard/High tasks and explicitly plan-approved Trivial/Quick tasks; the user never needs to request review or tests separately.
 
 ### Required sequence
 
