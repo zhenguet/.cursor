@@ -19,6 +19,36 @@ Output order, finding bar, severity model, and invariant falsification live **on
 Do not start with broad summary before findings.
 If no findings, state that explicitly and include residual risk/test gaps.
 
+## Scope adherence and mandatory review passes
+
+Every implementation review under an approved plan MUST perform two distinct passes against the complete diff. They may be done by one agent, but the passes must use separate checklists and conclusions; do not collapse them into a single general impression.
+
+### Pass A — Spec and scope fidelity
+
+1. Re-read the authoritative task/spec/bug report and the approved Scope contract.
+2. Map every requirement ID to implementation and verification evidence; mark PASS / PARTIAL / MISSING.
+3. Map every behavior-changing diff hunk to an approved requirement ID or a necessary supporting test.
+4. Identify unrequested behavior, unrelated cleanup/refactoring, extra UI/API/schema behavior, and changes justified only by a preferred pattern.
+5. Classify each observation as IN-SCOPE or OUT-OF-SCOPE. Report out-of-scope changes separately; do not silently approve them.
+
+### Pass B — Defect and regression challenge
+
+1. Independently re-read the changed execution paths rather than relying only on the implementation summary or Pass A notes.
+2. Trace changed behavior from trigger/caller through transformations and consumers to the observable terminal result.
+3. Challenge applicable negative, boundary, error, permission, async/race, state, data, compatibility, and regression cases.
+4. Inspect affected callers/consumers and existing tests where shared assumptions or public boundaries changed.
+5. Report only evidence-backed findings with a concrete failure mechanism and reproducible path or falsifiable counterexample.
+
+A review finding MUST include its scope classification:
+
+- IN-SCOPE: violates an approved requirement, its necessary invariant, or a required regression condition in the changed flow. It must be fixed before completion.
+- OUT-OF-SCOPE: a real issue or improvement not required to satisfy the approved plan. Record it in a separate section with evidence and follow-up; do not fix it in this change.
+- UNCERTAIN: scope relationship or evidence is unresolved. Do not edit until the relationship is established; request a decision if it would expand scope.
+
+A finding does not become IN-SCOPE merely because it is in a changed file or is easy to fix. A finding does not become OUT-OF-SCOPE merely because its exact line was not listed in the plan when it directly violates an approved behavior or invariant.
+
+After any fix, rerun both review passes against the updated diff. The autonomous correction-loop limit and stop conditions are owned by AGENTS.md; review MUST report the current cycle number and must not independently extend that limit.
+
 ## Finding bar
 
 A finding requires a concrete negative consequence (wrong behavior, regression, contract break, security/data risk, or maintainability failure with clear impact).
@@ -213,6 +243,10 @@ For async derived-state changes, include action-boundary timing coverage or stat
 - [ ] Paired/round-trip flows preserve the same semantic resource when applicable
 - [ ] Query/filter semantics remain consistent across result content, pagination, counts, ordering, and exports/summaries when applicable
 
+- [ ] Both Spec/Scope and Defect/Regression review passes completed against the full diff.
+- [ ] Every changed behavior hunk maps to an approved requirement or necessary supporting test.
+- [ ] Findings are explicitly classified IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN.
+- [ ] Out-of-scope observations are reported separately and were not silently fixed.
 - [ ] Findings are evidence-based and severity-ordered
 - [ ] No style-only findings without concrete negative consequence
 - [ ] Unknowns/assumptions are explicitly listed
