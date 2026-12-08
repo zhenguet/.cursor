@@ -164,7 +164,9 @@ async function tickTodo(id, checked = true) {
 }
 
 async function startCycle(options) {
-  const { state, planPath, content } = await readActivePlan();
+  const { state, planPath, content, todos } = await readActivePlan();
+  const implementation = todos.find(todo => todo.id === 'T05');
+  if (!implementation?.done) fail('Cannot start review/test cycle before implementation TODO T05 is complete.', 2);
   if (state.cycleCount >= MAX_CYCLES) fail(`Maximum of ${MAX_CYCLES} review/fix/test cycles reached. Mark the plan BLOCKED; do not start another cycle.`, 2);
   const last = state.cycles.at(-1);
   if (last && last.status === 'IN_PROGRESS') fail(`Cycle ${last.number} is already in progress.`);
@@ -192,6 +194,17 @@ async function finishCycle(options) {
   const { state, planPath, content } = await readActivePlan();
   const cycle = state.cycles.at(-1);
   if (!cycle || cycle.status !== 'IN_PROGRESS') fail('No in-progress cycle to finish.');
+  if (result === 'PASS') {
+    const evidence = getSection(content, '## Verification Evidence').text;
+    const cycleChecks = [
+      ['Spec/scope reviewer', /^-\\s+Spec\\/scope reviewer:\\s+PASS\\s*$/m],
+      ['Defect/regression reviewer', /^-\\s+Defect\\/regression reviewer:\\s+PASS\\s*$/m],
+      ['Automated checks', /^-\\s+Automated checks:\\s+PASS\\s*$/m],
+      ['Frontend E2E', /^-\\s+Frontend E2E:\\s+(?:PASS|N\\/A\\s+—\\s+.+)\\s*$/m]
+    ];
+    const missing = cycleChecks.filter(([, pattern]) => !pattern.test(evidence)).map(([label]) => label);
+    if (missing.length) fail('Cannot mark cycle PASS. Missing verification evidence: ' + missing.join(', '), 2);
+  }
   cycle.status = result;
   cycle.result = result;
   cycle.summary = options.summary.trim();
