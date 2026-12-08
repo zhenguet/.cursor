@@ -72,7 +72,7 @@ Classify the request before choosing workflow:
 | **PLAN** | User asks for design/implementation plan | Inspect as needed → plan; do not edit |
 | **INVESTIGATE** | User asks to explain/debug/trace | Gather evidence → diagnose; edit only if explicitly requested |
 
-For REVIEW and while drafting a PLAN, do not edit. Approval of an implementation plan authorizes its execution: switch to IMPLEMENT and follow it without asking for another request.
+For REVIEW and while drafting a PLAN, do not edit. Approval of an implementation plan authorizes its execution: switch to IMPLEMENT, activate the plan execution state, and follow it without asking for another request.
 
 ## Scope contract
 
@@ -129,7 +129,7 @@ Read this file first, then select the narrowest primary workflow.
 | Task | Primary prompt / workflow |
 |---|---|
 | Standard or High implementation/planning | `reference-crosscheck.md` + domain prompt |
-| Approved Standard/High execution after plan approval | Reuse domain prompt; require `review-output-baseline.md` + `testing.md` for automatic review/test |
+| Approved plan execution after approval | Load `autonomous-execution.md`, `review-output-baseline.md`, and `testing.md`; reuse the planning/domain context as needed |
 | Security-sensitive implementation/review/planning | `security-baseline.md` + domain prompt; add a specialized security skill when its trigger matches |
 | Backend Java/Spring/GraphQL | `backend.md` |
 | Backend Node/Express/Prisma | `backend-node.md` |
@@ -182,11 +182,11 @@ Routing rules:
 2. Security-sensitive work MUST additionally load `security-baseline.md` before implementation/review conclusions are finalized.
 3. Select the backend prompt by actual stack; do not mix Java and Node conventions.
 4. Select one primary workflow. Load a secondary prompt only when its trigger matches the actual change.
-5. Normal cap: **3 prompt/workflow files** besides this file. Approved Standard/High execution is a 4-file family: `reference-crosscheck.md` + domain prompt + `review-output-baseline.md` + `testing.md`; add `security-baseline.md` only when triggered.
+5. Normal cap: **3 prompt/workflow files** besides this file. Approved plan execution is a 5-file family: the applicable plan/evidence prompt + domain prompt + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md`. Add `security-baseline.md` only when security scope requires it.
 6. `cross-repo-changes.md` and animation prompts are lightweight overlays and do not count toward the prompt cap.
 7. `project-init-split.md` is the primary orchestrator. It may load `project-init-contract.md` as a dependency and `project-init-fe.md` / `project-init-be.md` as child workflows only when those applications are actually being initialized in the current run.
 8. Review path selection: staged diff → `staged-review.md`; branch/PR review → `code-review`; spec audit → `frontend-spec-review-workflow.md`. Do not run multiple review paths unless requested.
-9. Any approved plan MUST load `review-output-baseline.md` for review and `testing.md` for tests; these files own their respective policies.
+9. Any approved plan MUST load `autonomous-execution.md`, `review-output-baseline.md`, and `testing.md`. The plan prompt owns requirement extraction; autonomous-execution owns the TODO and lifecycle; the review and testing prompts own their respective policies.
 10. Deployment and credential-setup skills require explicit user request.
 11. Git writes (`commit`, `push`, PR creation/update, history rewrite, branch/ref movement) require explicit current-turn request.
 
@@ -285,9 +285,10 @@ A task may escalate its read depth when evidence reveals broader impact. Escalat
 |---|---|
 | Trivial | AGENTS + affected region/file + directly triggered skill only |
 | Quick | AGENTS + target file + direct caller/peer only when needed + directly triggered skill |
-| Standard FE | AGENTS + `reference-crosscheck.md` + `frontend.md` + `review-output-baseline.md` + `testing.md` + triggered skills + direct target/reference |
-| Standard BE | AGENTS + `reference-crosscheck.md` + one backend prompt + `review-output-baseline.md` + `testing.md` + triggered skills + direct target/reference |
-| UI from design | AGENTS + `frontend.md` + `ui-design-to-code.md` + UI validator + only required FE/runtime skills |
+| Standard FE | AGENTS + `reference-crosscheck.md` + `frontend.md` + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` + triggered skills |
+| Standard BE | AGENTS + `reference-crosscheck.md` + one backend prompt + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` + triggered skills |
+| Quick/Trivial with an explicit approved plan | AGENTS + concise `reference-crosscheck.md` + domain prompt + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` |
+| UI from design after approval | AGENTS + `frontend.md` + `ui-design-to-code.md` + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` + triggered UI skills |
 | FE ↔ BE mutation | AGENTS + domain prompt + `cross-layer-contract` + only the relevant UI/BE skill |
 | Project init FE-only | AGENTS + `project-init-fe.md` + `security-baseline.md` only when security decisions are in scope |
 | Project init BE-only | AGENTS + `project-init-be.md` + `security-baseline.md` only when security decisions are in scope |
@@ -403,48 +404,23 @@ For Standard/High, collect all Contract-required evidence and only the Conventio
 
 For Standard/High IMPLEMENT work, and any task where the user explicitly requests a plan/approval:
 
-1. Complete the `Implementation Risk Contract` in `reference-crosscheck.md` before coding.
-2. Provide the concise before-implementation plan.
-3. Stop for `OK` before editing.
+1. For Standard/High, complete the `Implementation Risk Contract` in `reference-crosscheck.md` before coding. For Quick/Trivial formal plans, use the concise scope register and mark the risk-contract TODO N/A with a reason.
+2. Include the approved requirement ledger, separate out-of-scope register, and required Agent Execution TODO from `autonomous-execution.md`.
+3. Present the plan and stop for `OK` before editing. Approval authorizes execution; do not ask the user to repeat the implementation request.
+
+A screenshot, Figma, or mockup reference does not itself waive approval. Skip the approval pause only when the user explicitly asks for direct implementation without a plan/approval. All other design and verification requirements still apply.
 
 The plan is not complete until every important invariant/counterexample has a verification path, test, validator, runtime check, or explicit residual risk.
-
-Exception: explicit screenshot/Figma/mockup implementation may proceed without an approval pause. This removes only the user-approval pause; it does **not** remove repository inspection, FE/domain conventions, design analysis, the design contract, applicable defect-prevention checks, or risk-matched verification.
 
 Do not prescribe a fixed failure-scenario count in the kernel. For Standard/High, enumerate only the concrete applicable failure scenarios required by `reference-crosscheck.md` for the touched flow.
 
 ## Autonomous execution lifecycle
 
-Every IMPLEMENT task requires automatic review and risk-matched verification. This full two-pass lifecycle applies to Standard/High tasks and explicitly plan-approved Trivial/Quick tasks; the user never needs to request review or tests separately.
+Every IMPLEMENT task requires risk-matched review and verification. For any approved plan, load `autonomous-execution.md` and follow its plan TODO, independent reviewer, cycle accounting, and completion gate.
 
-### Required sequence
+Cursor project hooks are configured in `hooks.json`. The Stop Hook reads the ignored `.cursor/runtime/active-plan.json` state created after plan approval and automatically follows up while required TODOs remain. The hook is plan-aware and bounded; it does nothing when no approved plan is active. Do not claim hook enforcement is active unless the configured project hooks are loaded by the Cursor workspace.
 
-1. Implement only approved In-scope requirements.
-2. **Pass A — Spec/scope review:** compare the full diff with the source and approved requirement ledger; map every behavior-changing hunk to an approved requirement or necessary test.
-3. **Pass B — Defect/regression review:** independently re-read changed paths; trace trigger → consumer → terminal result and challenge applicable failure, boundary, permission, state, async/race, and regression cases.
-4. Classify findings IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN. Fix proven in-scope defects; revert unrequested changes in this diff. Report pre-existing out-of-scope issues separately; stop if scope is uncertain.
-5. After every fix, rerun both review passes on the new diff.
-6. Once in-scope review findings are resolved, run the planned tests, build/type/lint/contract checks. For frontend runtime/UI changes, run the affected journey through Chrome DevTools MCP and inspect UI state, console, and relevant network behavior.
-7. Audit the final diff against the approved scope and rerun required checks after the last code change. Report COMPLETED only after the final gate passes.
-
-### Bounded correction loop
-
-The goal is to satisfy the approved requirements with no actionable in-scope defect in the changed behavior—not to prove the whole repository defect-free.
-
-- Hard limit: **3 review/fix/test cycles per approved plan**. The initial review and test count as cycle 1.
-- Record each cycle's findings by scope, changes, both review results, test results, and blockers.
-- Stop early if the same finding/failure remains without new evidence, a new testable hypothesis, or progress. Never repeat an unchanged review/command indefinitely.
-- A failed/flaky test may be rerun once unchanged to test for transience. If it fails again, investigate once using new evidence; absent a proven in-scope cause, mark BLOCKED.
-- Never weaken assertions, remove tests, or suppress findings to get a green result.
-- If the limit is reached with an in-scope finding or required test unresolved, stop as NEEDS_DECISION or BLOCKED. Missing required environment, data, credentials, or MCP access is also BLOCKED—not a waiver.
-
-### Completion criteria
-
-COMPLETED requires: every approved requirement PASS with evidence; both review passes clear of actionable in-scope findings; all final diff changes mapped to approved requirements/supporting tests; all required checks pass after the final change; frontend runtime/UI E2E passes through Chrome DevTools MCP; and no material high-impact unknown remains.
-
-List out-of-scope observations separately. They do not block completion unless a critical safety/security issue requires stopping. "No issues found" means no actionable in-scope issues under the approved requirements, not zero defects repository-wide.
-
-Do not ask the user to request review, fixes, or tests separately. Pause only for product/scope decisions, separately authorized actions, or unresolved blockers.
+Quick/Trivial tasks without a formal plan still receive targeted review and verification. Do not impose the full two-reviewer plan lifecycle on those tasks.
 
 ## Stop conditions
 
