@@ -152,76 +152,15 @@ Read this file first, then select the narrowest primary workflow.
 | FE spec audit | `frontend-spec-review-workflow.md` |
 | Staged diff review | `staged-review.md` |
 | High-intensity/connector parity review | `codex-connector-review.md` + applicable review path |
-| Prompt/rule/workflow review | `prompt-engineer.md` |
-| Vercel deployment/preview/CLI setup | Matching Vercel operational skill; explicit request only |
-| Vercel deployed cost/performance audit | `vercel-optimize.md` |
+| Prompt/rule/workflow authoring | `writing-for-agents` via `prompts/skill-routing.md` |
+| Vercel deployment/preview/CLI setup | Select via `prompts/skill-routing.md`; explicit request only |
+| Vercel deployed cost/performance audit | Select via `prompts/skill-routing.md`; explicit request only |
 | Animation design decision | `animation-principles.md` |
 | Animation implementation/review | `animation-checklist.md`; add principles only when intent is not established |
 
-### Explicit software workflow skills
-
-These are **manual/conditional workflows**, not default context:
-
-| Task signal | Skill |
-|---|---|
-| Test-first / TDD requested | `tdd` |
-| Architecture/module/interface deepening | `codebase-design` |
-| Cross-cutting architecture improvement | `improve-codebase-architecture` |
-| Domain model / ADR / bounded vocabulary | `domain-modeling` |
-| Prototype a UI or state/logic question | `prototype` |
-| Technical/product research | `research` |
-| Convert conversation/spec into project spec | `to-spec` |
-| Break approved work into tracer-bullet tickets | `to-tickets` |
-| Issue / external PR triage | `triage` |
-| Very large multi-session decision mapping | `wayfinder` |
-| In-progress merge/rebase conflict | `resolving-merge-conflicts` |
-| TypeScript deep-module boundary setup | `setup-ts-deep-modules` |
-| Pre-commit/Husky/lint-staged setup | `setup-pre-commit` |
-
-Do not auto-load these skills merely because they exist. Load them only when the task signal matches. Skills that contain their own Git commit instructions **MUST NOT** override this file's explicit-current-turn Git-write rule.
-
-Routing rules:
-
-1. `reference-crosscheck.md` is required for Standard/High unless its documented evidence-sufficient waiver applies.
-2. Security-sensitive work MUST additionally load `security-baseline.md` before implementation/review conclusions are finalized.
-3. Select the backend prompt by actual stack; do not mix Java and Node conventions.
-4. Select one primary workflow. Load a secondary prompt only when its trigger matches the actual change.
-5. Normal cap: **3 prompt/workflow files** besides this file. Approved plan execution is a 5-file family: the applicable plan/evidence prompt + domain prompt + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md`. Add `security-baseline.md` only when security scope requires it.
-6. `cross-repo-changes.md` and animation prompts are lightweight overlays and do not count toward the prompt cap.
-7. `project-init-split.md` is the primary orchestrator. It may load `project-init-contract.md` as a dependency and `project-init-fe.md` / `project-init-be.md` as child workflows only when those applications are actually being initialized in the current run.
-8. Review path selection: staged diff → `staged-review.md`; branch/PR review → `code-review`; spec audit → `frontend-spec-review-workflow.md`. Do not run multiple review paths unless requested.
-9. Any approved plan MUST load `autonomous-execution.md`, `review-output-baseline.md`, and `testing.md`. The plan prompt owns requirement extraction; autonomous-execution owns the TODO and lifecycle; the review and testing prompts own their respective policies.
-10. Deployment and credential-setup skills require explicit user request.
-11. Git writes (`commit`, `push`, PR creation/update, history rewrite, branch/ref movement) require explicit current-turn request.
-
 ## Skill routing
 
-Load only the skills directly triggered by the selected workflow.
-
-| Task signal | Skill |
-|---|---|
-| Frontend implementation/review | Select through `frontend-vercel-skills.md` |
-| Screenshot/Figma/mockup planning | `ui-design-plan` + `ui-design-validator` when a contract/evidence check is needed |
-| Screenshot/Figma/mockup implementation | `ui-design-to-code` + `ui-design-validator` |
-| UI user action/mutation/async interaction | `ui-interaction-contract` |
-| FE/API/BE boundary or server-backed mutation | `cross-layer-contract` |
-| Backend business/transaction/API/persistence validation | `backend-contract-validation` |
-| Backend state/status/approval/concurrency | `backend-state-transition` |
-| Test-first feature/bug fix | `tdd` |
-| Hard bug/performance regression | `diagnosing-bugs` |
-| Standards/spec code review | `code-review` |
-| Deep module/interface design | `codebase-design` |
-| Architecture deepening | `improve-codebase-architecture` |
-| Domain vocabulary/ADR | `domain-modeling` |
-| Plan interrogation | `grill-me`, `grill-with-docs`, or `grilling` |
-| UI/UX design generation | `ui-ux-pro-max` |
-| Security-sensitive API/configuration design | `trailofbits-sharp-edges` |
-| Confirmed security/logic defect with possible variants | `trailofbits-variant-analysis` |
-| CI/CD security scanning | `anthropic-devsecops-security-scanning` |
-| Malicious npm dependency investigation | `anthropic-malicious-npm-package-triage` |
-| OPA/Gatekeeper policy enforcement | `anthropic-opa-policy-as-code` |
-
-Read the selected `SKILL.md` before applying it. Do not copy upstream skill bodies into prompts.
+Load `prompts/skill-routing.md` only when a task has a specialized skill signal or the selected workflow requires skill selection. It owns the complete skill matrix, invocation status, and safety gates. Do not bulk-read `skills/`. Frontend-specific selection remains in `prompts/frontend-vercel-skills.md`. See `docs/skill-inventory.md` for status and provenance.
 
 ## Canonical ownership
 
@@ -234,8 +173,11 @@ AGENTS.md
 domain prompt
 = stack-specific conventions + task entry context
 
-specialized skill
-= deep validation or domain capability
+skill-routing.md
+= specialized skill selection, invocation status, and safety gates
+
+selected SKILL.md
+= deep domain capability and procedure
 
 contract/schema
 = machine-readable expected behavior
