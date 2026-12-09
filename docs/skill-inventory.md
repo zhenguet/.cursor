@@ -72,7 +72,7 @@ These skills were selected from high-signal public security skill repositories a
 | `anthropic-malicious-npm-package-triage` | CONDITIONAL | Anthropic-Cybersecurity-Skills `detecting-malicious-npm-packages` | npm dependency vetting or suspected malicious package |
 | `anthropic-opa-policy-as-code` | CONDITIONAL | Anthropic-Cybersecurity-Skills `implementing-policy-as-code-with-open-policy-agent` | OPA/Gatekeeper policy enforcement for Kubernetes/IaC/CI/CD |
 
-### Planning / product / repository operations — software-relevant but manual
+### Planning / product / repository operations
 
 | Skill | Status | Software relevance | Use |
 |---|---|---|---|
@@ -89,7 +89,7 @@ These skills were selected from high-signal public security skill repositories a
 | `grill-with-docs` | DELEGATOR | Medium/High | Plan interrogation with documentation context |
 | `grilling` | CONDITIONAL | Medium/High | User asks to challenge a plan or decision |
 | `handoff` | MANUAL | Medium | Portable handoff file with verified state and next steps |
-| `chief-of-staff` | MANUAL/NON-CORE | Medium | Long-running multi-subagent coordination; user-invoked only |
+| `chief-of-staff` | NON-CORE | Medium | Long-running multi-subagent coordination; user-invoked only |
 
 ### Runtime / toolchain / platform — software-relevant but specialized
 
@@ -100,7 +100,7 @@ These skills were selected from high-signal public security skill repositories a
 | `git-guardrails-claude-code` | TOOL-SPECIFIC | Medium | Claude Code-specific Git hooks; not a Cursor core workflow |
 | `claude-handoff` | TOOL-SPECIFIC | Medium | Claude Code background-agent handoff only |
 
-### Non-core / educational / writing / meta skills
+### Communication, educational, writing, and meta skills
 
 | Skill | Status | Software relevance | Reason |
 |---|---|---|---|
@@ -173,7 +173,7 @@ After every upstream skill sync or security-skill addition:
 
 1. Refresh this inventory from the current `skills/` tree.
 2. Check `AGENTS.md` and `prompts/` for broken skill references.
-3. Distinguish `ROUTED`, `CONDITIONAL`, `MANUAL`, `INDIRECT`, `NON-CORE`, and `GUARDED` rather than calling every unreferenced skill “unused”.
+3. Use the status vocabulary in `prompts/skill-routing.md`; do not infer that an unrouted skill is empty or broken.
 4. Do not modify third-party skills merely to make routing pass.
 5. Resolve routing drift in `AGENTS.md` / `prompts/`, not inside upstream-derived skills.
 6. For local adaptations, preserve source attribution and document what was intentionally omitted or changed.
