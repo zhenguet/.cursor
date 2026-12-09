@@ -11,6 +11,8 @@ Answer the research question with evidence from sources that own the facts. Pref
 
 ## Workflow
 
+When the runtime supports isolated subagents and the question benefits from independent source collection, use a fresh-context research subagent for a bounded portion of the work. Otherwise complete the research in the current context. Do not assume that a background agent exists or promise asynchronous completion.
+
 1. **Frame the question.** Extract the decision or uncertainty, target product/repository, relevant version, date range, and requested deliverable. Keep the research scope aligned with the user request.
 2. **Identify primary sources first.** Prefer official documentation, specifications, standards, release notes, source code, official API references, first-party datasets, and maintainer statements. Use secondary articles or community discussions only to discover leads or add clearly labelled practical context.
 3. **Verify version and time.** For changing facts, verify the latest applicable version and publication/update date. Distinguish the date an event or change happened from the date a source reported it. Do not apply current documentation to an older version without checking compatibility.
