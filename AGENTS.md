@@ -246,117 +246,9 @@ validator/script
 
 A prompt or skill **SHOULD reference or consume** a canonical owner instead of copying its detailed rules. If two files must express the same rule, one is the owner and the other contains only a concise reference.
 
-## Context budget
+## Context management
 
-Optimize for **decision-relevant context**, not maximum context.
-
-### Read-before-load principle
-
-Before opening any prompt, skill, reference, peer, or tool-specific guide, ask:
-
-1. Is its trigger active for this task?
-2. Is its content required for the next decision?
-3. Is the same policy already available from a canonical owner?
-4. Has this file already been read in the current task?
-
-If the answer shows the file is unnecessary, do not load it.
-
-### Read-depth policy
-
-1. **MUST** read `AGENTS.md` once per task; do not re-read it unless it changed during the task.
-2. Read the **primary prompt/workflow** once; do not re-read it unless the file changed or a missing dependency is discovered.
-3. Read each selected `SKILL.md` at most once per task.
-4. Do not load detailed sub-rules merely because a skill references them. Load them only when the triggered rule applies.
-5. Prefer targeted line/symbol reads over whole-file reads when the task only needs a specific section.
-6. If a file was already read in the current task, use the existing context instead of opening it again.
-7. Never load two files that provide the same policy when one canonical owner is sufficient.
-
-### Target-read policy by risk
-
-| Risk / mode | Target inspection |
-|---|---|
-| Trivial | Read only the affected section/symbol and its immediate context. Full-file read is not required unless syntax or local invariants span the file. |
-| Quick | Read the affected file and the direct symbol/caller needed to establish the change; expand only when impact evidence requires it. |
-| Standard | Read the full target file, direct execution flow, relevant callers/consumers, and one structural peer when it informs a decision. |
-| High | Read the full target, direct execution flow, affected callers/consumers, contracts/tests, and required runtime/data evidence. |
-| REVIEW / PLAN | Read only enough source to establish the requested finding/plan at the current risk level; do not inspect unrelated implementation. |
-
-A task may escalate its read depth when evidence reveals broader impact. Escalation must be driven by evidence, not habit.
-
-### Task context budget
-
-| Task | Target context |
-|---|---|
-| Trivial | AGENTS + affected region/file + directly triggered skill only |
-| Quick | AGENTS + target file + direct caller/peer only when needed + directly triggered skill |
-| Standard FE | AGENTS + `reference-crosscheck.md` + `frontend.md` + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` + triggered skills |
-| Standard BE | AGENTS + `reference-crosscheck.md` + one backend prompt + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` + triggered skills |
-| Quick/Trivial with an explicit approved plan | AGENTS + concise `reference-crosscheck.md` + domain prompt + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` |
-| UI from design after approval | AGENTS + `frontend.md` + `ui-design-to-code.md` + `autonomous-execution.md` + `review-output-baseline.md` + `testing.md` + triggered UI skills |
-| FE ↔ BE mutation | AGENTS + domain prompt + `cross-layer-contract` + only the relevant UI/BE skill |
-| Project init FE-only | AGENTS + `project-init-fe.md` + `security-baseline.md` only when security decisions are in scope |
-| Project init BE-only | AGENTS + `project-init-be.md` + `security-baseline.md` only when security decisions are in scope |
-| Split FE/BE init | AGENTS + `project-init-split.md` + only the child workflows actually initialized |
-| Review-only | AGENTS + one review workflow + only files needed to establish findings |
-
-For any approved-plan task in this table (including cross-repo and project initialization), also load `autonomous-execution.md`, `review-output-baseline.md`, and `testing.md`; the plan TODO and state lifecycle are mandatory regardless of primary workflow.
-
-These are **targets, not hard token limits**. Load more only when the task cannot be decided safely with the smaller context.
-
-### Context lifecycle
-
-Optimize context across the **entire task**, not only at individual read points.
-
-#### Reuse and retention
-
-- Reuse information already available in the current task; do not reload it solely to regain familiarity.
-- Prefer retaining concise decisions, constraints, invariants, file/symbol references, risks, and unknowns over raw tool output, logs, exploratory alternatives, or full prompt text.
-- Once a phase is verified and its exploratory details no longer affect the next decision, treat those details as disposable unless they are required for audit or reproducibility.
-
-#### Compression checkpoint
-
-At a logical milestone, or when the active context contains substantial superseded or exploratory material:
-
-1. Identify the information still required for the next decision.
-2. Update the existing `Decision summary` with those facts.
-3. Compact or clear obsolete context using the runtime's supported mechanism when available.
-4. Continue from the summary and load only evidence that is still missing.
-
-Do not add a second history or summary artifact merely to record discarded context.
-
-#### Clear vs compress
-
-- **Compress** when prior decisions, constraints, invariants, risks, or unresolved questions still matter to the next phase.
-- **Clear** when most accumulated exploration is no longer needed and the repository state plus the `Decision summary` can reconstruct the next phase safely.
-- After clearing, do not reload the full previous conversation, prompt text, or tool output merely to restore familiarity.
-
-#### Context bloat signals
-
-Treat repeated large reads, repeated prompt/skill loads, long raw tool outputs carried across phases, or substantial stale exploration as signals to compact context.
-
-Cache-read or similar runtime metrics MAY be used as diagnostic signals, but they do not by themselves prove that context is wasteful. Diagnose the underlying repeated or stale context before changing workflow behavior.
-
-### Context handoff
-
-When moving from planning to implementation or from implementation to validation:
-
-- Carry forward the **decision summary**, not the entire prompt text or prior phase history.
-- The decision summary is the default handoff artifact between phases.
-- Summarize only: requirements, constraints, files/symbols, assumptions, selected skills, risks, and unresolved questions.
-- Do not restate large policy sections already loaded or carry raw tool output when a concise summary is sufficient.
-
-Recommended handoff:
-
-```text
-Decision summary
-- Goal: ...
-- Constraints: ...
-- Files/symbols: ...
-- Contract/invariants: ...
-- Selected skills: ...
-- Risks: ...
-- Unknowns: ...
-```
+Load prompts/context-management.md for multi-phase, multi-repo, High-risk, graph-enabled, or context-heavy work, and when context bloat appears. It owns detailed read-depth, retention, handoff, graph discovery, and evidence-efficiency rules. Otherwise retain decision-relevant evidence, avoid rereading unchanged material, and pass a concise Decision summary between phases. This overlay does not count toward the prompt cap.
 
 ## Data access bounds
 
@@ -372,61 +264,17 @@ Decision summary
 - **MUST NOT** commit live secrets or `.env*` files.
 - New environment variables **MUST** belong in `.env.example` or equivalent, as names/placeholders only.
 
-## Context efficiency
+## Reference and approval
 
-Prefer targeted symbol/file reads, direct callers/consumers, triggered skills, and decision-relevant evidence.
+Use prompts/reference-crosscheck.md for Standard/High evidence and defect-prevention analysis. It owns source selection, counterexamples, the risk contract, and verification mapping.
 
-For graph-enabled repositories (`graphify-out/graph.json` at workspace root), use graphify first (`graphify query`, `graphify path`, MCP `query_graph`, `god_nodes`, `shortest_path`) for discovery/impact when the task touches shared, public, behavior-changing, or High-risk code. **MUST** run every graphify CLI command with working directory = TMV workspace root only; **MUST NOT** run graphify from child directories. For Trivial/Quick local work, targeted search/read is preferred unless graph evidence is needed to resolve impact. After code changes, refresh from workspace root only: prefer `./.cursor/scripts/graphify-quick-update.ps1`; or `graphify update .` with Shell `working_directory` set to the TMV workspace root (AST-only).
+For Standard/High IMPLEMENT and any explicitly requested plan, present the plan and wait for OK before editing. Screenshot/Figma/mockup input does not waive approval. Skip the pause only when the user explicitly requests direct implementation without a plan. The approved scope is the implementation boundary.
 
-For token-efficient symbol reads after graphify orientation, use the claude-mem `smart_*` tools per `.cursor/rules/claude-mem.mdc`.
+## Autonomous execution
 
-When runtime/data evidence matters, use the appropriate browser/database MCP. If evidence cannot be collected, use the documented fallback; if no reliable fallback exists, mark the conclusion `Unknown` and state residual risk.
+Every IMPLEMENT task requires risk-matched review and verification. Approved plans MUST follow prompts/autonomous-execution.md, the canonical owner of TODOs, plan reuse/resume, two independent read-only reviews, correction limits, and completion. Trivial/Quick work without a formal plan uses targeted review and verification.
 
-Do not loop indefinitely on one evidence sub-question. If repeated attempts stop narrowing the answer, stop and report `Unknown`.
-
-## Reference discipline
-
-For Standard/High work, use `reference-crosscheck.md` to answer:
-
-1. What should happen?
-2. What currently happens?
-3. What establishes the convention?
-4. What contract/test constrains it?
-5. What callers/consumers can be affected?
-
-Do not treat reference collection as a completion ritual. Every reference must change or validate a decision.
-
-### Evidence scope
-
-Reference collection is tiered:
-
-- **Contract-required**: spec, public API/schema, business acceptance criteria, explicit state/permission rules.
-- **Convention-required**: same-module peer, repository convention, architecture/setup documentation.
-- **Optional**: additional examples that do not change a decision.
-
-For Standard/High, collect all Contract-required evidence and only the Convention-required evidence needed to resolve an implementation decision. Do not collect optional references for completeness.
-
-## Approval gate
-
-For Standard/High IMPLEMENT work, and any task where the user explicitly requests a plan/approval:
-
-1. For Standard/High, complete the `Implementation Risk Contract` in `reference-crosscheck.md` before coding. For Quick/Trivial formal plans, use the concise scope register and mark the risk-contract TODO N/A with a reason.
-2. Include the approved requirement ledger, separate out-of-scope register, and required Agent Execution TODO from `autonomous-execution.md`.
-3. Present the plan and stop for `OK` before editing. Approval authorizes execution; do not ask the user to repeat the implementation request.
-
-A screenshot, Figma, or mockup reference does not itself waive approval. Skip the approval pause only when the user explicitly asks for direct implementation without a plan/approval. All other design and verification requirements still apply.
-
-The plan is not complete until every important invariant/counterexample has a verification path, test, validator, runtime check, or explicit residual risk.
-
-Do not prescribe a fixed failure-scenario count in the kernel. For Standard/High, enumerate only the concrete applicable failure scenarios required by `reference-crosscheck.md` for the touched flow.
-
-## Autonomous execution lifecycle
-
-Every IMPLEMENT task requires risk-matched review and verification. For any approved plan, load `autonomous-execution.md` and follow its plan TODO, independent reviewer, cycle accounting, and completion gate.
-
-Cursor project hooks are configured in `hooks.json`. The Stop Hook reads the ignored `.cursor/runtime/active-plan.json` state created after plan approval and automatically follows up while required TODOs remain. The hook is plan-aware and bounded; it does nothing when no approved plan is active. Do not claim hook enforcement is active unless the configured project hooks are loaded by the Cursor workspace.
-
-Quick/Trivial tasks without a formal plan still receive targeted review and verification. Do not impose the full two-reviewer plan lifecycle on those tasks.
+Cursor Stop Hook configuration and runtime behavior are owned by hooks.json and hooks/plan-stop-gate.mjs. Do not claim enforcement unless project hooks are loaded in the workspace.
 
 ## Stop conditions
 
