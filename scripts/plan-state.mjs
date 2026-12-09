@@ -113,6 +113,25 @@ async function activate(options) {
   if (!options.plan) fail('Usage: activate --plan <workspace-relative-plan-path> [--conversation-id <id>]');
   const { resolved, relative } = resolveInsideRoot(options.plan);
   if (!relative.endsWith('.plan.md')) fail('Execution plan must use the .plan.md extension.');
+
+  let existing = null;
+  try { existing = JSON.parse(await readFile(STATE_PATH, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (existing?.planPath === relative) {
+    if (existing.status === 'active') {
+      console.log(`Plan is already active: ${relative}. Resume its unchecked TODOs; execution state was preserved.`);
+      return;
+    }
+    if (existing.status === 'blocked') {
+      fail(`Plan is BLOCKED: ${relative}. Resolve the blocker, then run resume --reason <resolution>.`, 2);
+    }
+    if (existing.status === 'completed') {
+      fail(`Plan is already COMPLETED: ${relative}. Do not reactivate or recreate it for the same scope.`, 2);
+    }
+  }
+  if (existing?.status === 'active' && existing.planPath !== relative) {
+    fail(`Another plan is already active: ${existing.planPath}. Complete or block it before activating a new plan.`, 2);
+  }
+
   let content = await readFile(resolved, 'utf8');
   const todos = parseTodos(content);
   const byId = new Map(todos.map(todo => [todo.id, todo]));
@@ -121,12 +140,6 @@ async function activate(options) {
   }
   for (const todo of todos.filter(item => !['T01', 'T02', 'T03'].includes(item.id))) {
     if (todo.done) fail(`Execution item ${todo.id} must remain unchecked until it is completed.`);
-  }
-
-  let existing = null;
-  try { existing = JSON.parse(await readFile(STATE_PATH, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  if (existing?.status === 'active' && existing.planPath !== relative) {
-    fail(`Another plan is already active: ${existing.planPath}. Complete or block it before activating a new plan.`, 2);
   }
 
   const state = {
@@ -249,6 +262,28 @@ async function complete() {
   console.log(`COMPLETED: ${state.planPath}`);
 }
 
+async function resume(options) {
+  if (!options.reason?.trim()) fail('Usage: resume --reason <how the blocker was resolved>');
+  const state = await readState();
+  if (state.status !== 'blocked') fail(`Cannot resume a plan unless it is BLOCKED (current status: ${state.status}).`, 2);
+  const { resolved } = resolveInsideRoot(state.planPath);
+  const content = await readFile(resolved, 'utf8');
+  parseTodos(content);
+  const lastCycle = state.cycles.at(-1);
+  if (state.cycleCount >= MAX_CYCLES && lastCycle?.result !== 'PASS') {
+    fail(`Cannot resume review work: the maximum of ${MAX_CYCLES} review/fix/test cycles has been reached.`, 2);
+  }
+
+  state.status = 'active';
+  state.blockReason = null;
+  state.resumeReason = options.reason.trim();
+  state.resumedAt = new Date().toISOString();
+  state.hookFollowups = 0;
+  await writeFile(resolved, replaceWorkflowStatus(content, 'IN_PROGRESS', `resumed: ${state.resumeReason}`), 'utf8');
+  await writeState(state);
+  console.log(`Resumed existing plan: ${state.planPath}. Existing TODOs and cycle history were preserved.`);
+}
+
 async function block(options) {
   if (!options.reason?.trim()) fail('Usage: block --reason <why the task cannot continue>');
   const { state, planPath, content } = await readActivePlan();
@@ -269,8 +304,9 @@ async function main() {
     case 'cycle-finish': return finishCycle(options);
     case 'complete': return complete();
     case 'block': return block(options);
+    case 'resume': return resume(options);
     case 'status': return console.log(JSON.stringify(await readState(), null, 2));
-    default: fail('Commands: activate, tick, untick, cycle-start, cycle-finish, complete, block, status');
+    default: fail('Commands: activate, tick, untick, cycle-start, cycle-finish, complete, block, resume, status');
   }
 }
 
