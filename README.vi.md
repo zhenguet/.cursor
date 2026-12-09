@@ -33,6 +33,7 @@ Repository này được thiết kế như thư viện dùng chung. Rule riêng 
 | Evidence và failure analysis trước khi code | [`prompts/reference-crosscheck.md`](prompts/reference-crosscheck.md) |
 | Review baseline | [`prompts/review-output-baseline.md`](prompts/review-output-baseline.md) |
 | Testing | [`prompts/testing.md`](prompts/testing.md) |
+| Công việc nhiều giai đoạn / context lớn | [`prompts/context-management.md`](prompts/context-management.md) |
 | Refactor | [`prompts/refactor.md`](prompts/refactor.md) |
 | Frontend skill router | [`prompts/frontend-vercel-skills.md`](prompts/frontend-vercel-skills.md) |
 | Skill inventory | [`docs/skill-inventory.md`](docs/skill-inventory.md) |
@@ -53,7 +54,7 @@ conditional specialized skill
 validator / tests / runtime evidence
 ```
 
-Mỗi rule có một nơi sở hữu. Các file khác chỉ reference owner thay vì copy lại policy.
+Mỗi rule có một nơi sở hữu. Các file khác chỉ reference owner thay vì copy lại policy. `AGENTS.md` giữ vai trò kernel điều phối scope, risk, approval, routing và safety; quy tắc quản lý context chi tiết được chuyển sang `context-management.md` và chỉ load khi đúng trigger.
 
 ## Quy trình thực thi plan đã duyệt
 
@@ -80,7 +81,7 @@ Review sử dụng hai reviewer subagent read-only, context tách biệt: `spec-
 ### Ownership
 
 - `AGENTS.md` — risk, scope, approval, routing, context, Git/data safety, verification toàn cục.
-- `prompts/` — orchestration theo task và stack.
+- `prompts/` — orchestration theo task và stack, gồm hướng dẫn context-management được load có điều kiện.
 - `security-baseline.md` — security policy và security invariants dùng chung.
 - `contracts/` — expected behavior dạng máy đọc được.
 - `skills/` — capability chuyên biệt; nội dung upstream được coi là external dependency, còn curated security skills giữ provenance riêng.
