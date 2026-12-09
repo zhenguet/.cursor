@@ -8,6 +8,13 @@ metadata:
 
 # Deploy to Vercel
 
+## Workspace authorization override
+
+Follow `.cursor/AGENTS.md` before every side effect. A request to deploy does **not** by itself authorize a Git commit, push, branch/ref change, worktree creation, or PR mutation. Perform those Git operations only when the user explicitly requests them in the current turn. When Git integration would normally deploy by push but no Git write is authorized, use a direct CLI deployment if the requested deployment can be completed safely without changing Git history.
+
+Before linking or creating Vercel projects, changing teams, domains, environment variables, credentials, or billing, explain the exact external change and obtain explicit approval. Preview is the default; production requires an explicit production request. Never reveal token values.
+
+
 Deploy any project to Vercel. **Always deploy as preview** (not production) unless the user explicitly asks for production.
 
 The goal is to get the user into the best long-term setup: their project linked to Vercel with git-push deploys. Every method below tries to move the user closer to that state.
