@@ -1,12 +1,13 @@
-﻿---
+---
+
 name: trailofbits-variant-analysis
-description: >-
-  Finds other instances of a known vulnerability, logic bug, or bad pattern by extracting its root cause and systematically generalizing the search pattern. Use after a concrete defect is found to hunt variants across the codebase.
+description: Hunts for the other instances of a bug already found — the variants of one root cause across a codebase. Use immediately after a vulnerability, logic bug, or bad pattern turns up in a specific file and the question becomes where else it occurs, including the bare conversational form ("are there others like this?", "is this the same bug?"). Also for generalizing one known instance into a CodeQL or Semgrep query for its whole pattern family, and for triaging a set of look-alike candidates against a known root cause. Not for initial discovery with no bug in hand.
 source: https://github.com/trailofbits/skills/tree/main/plugins/variant-analysis
 source-license: CC-BY-SA-4.0
 license: CC-BY-SA-4.0
-adaptation: Workspace adaptation of Trail of Bits variant-analysis; local skill name and provenance frontmatter retained.
+adaptation: Local skill name and provenance metadata retained; instruction body synced from upstream commit 149d7b21f4067765b82e67029730b42d228ef4b4.
 ---
+
 # Variant Analysis
 
 Find the other instances of a bug you have already found. One root cause usually has several
@@ -21,40 +22,40 @@ manifestations, and they are rarely in the module where you found the first one.
 
 ## When NOT to Use
 
-- Initial vulnerability discovery â€” use audit-context-building or a domain-specific audit
+- Initial vulnerability discovery — use audit-context-building or a domain-specific audit
 - General code review with no known pattern to search for
-- Writing fix recommendations â€” use issue-writer
-- Understanding unfamiliar code â€” use audit-context-building first
+- Writing fix recommendations — use issue-writer
+- Understanding unfamiliar code — use audit-context-building first
 
 ## The Five Steps
 
 Read the reference for a step when you reach it.
 
-**1. Understand the original issue.** Extract the root cause â€” why the code is wrong, not
-what it does â€” and enumerate the directions a variant could hide in: related identifiers,
+**1. Understand the original issue.** Extract the root cause — why the code is wrong, not
+what it does — and enumerate the directions a variant could hide in: related identifiers,
 other manifestations of the same mistake, data-type edge cases.
-â†’ [references/root-cause.md](references/root-cause.md)
+→ [references/root-cause.md](references/root-cause.md)
 
 **2. Create an exact match.** Write a pattern matching ONLY the known instance and confirm
 it hits. A pattern that matches nothing means you have misunderstood the bug, and every
 search built on it is calibrated against the wrong code.
 
-**3â€“4. Generalize one element at a time.** Climb from the exact match toward the pattern
+**3–4. Generalize one element at a time.** Climb from the exact match toward the pattern
 family, running and reading all matches after each single change. Stop when more than half
 the matches are noise.
-â†’ [references/searching.md](references/searching.md) â€” abstraction ladder, tool selection,
+→ [references/searching.md](references/searching.md) — abstraction ladder, tool selection,
 false-positive filters
 
 **5. Triage.** Decide which candidates are real, and say so with a severity attached.
-â†’ [references/triage.md](references/triage.md)
+→ [references/triage.md](references/triage.md)
 
 **Then write it up**, including the patterns that failed and a CI rule to prevent regression.
-â†’ [references/reporting.md](references/reporting.md)
+→ [references/reporting.md](references/reporting.md)
 
 ## Running it as a Workflow
 
 This plugin ships `/variant-analysis:variants`, which runs the five steps across parallel
-subagents â€” one per expansion axis, looping until the sweep stops finding anything new.
+subagents — one per expansion axis, looping until the sweep stops finding anything new.
 Each stage reads the reference above that matches its job.
 
 Use the workflow when the codebase is large or the root cause has many manifestations. Work
@@ -62,11 +63,11 @@ the steps directly when the search is narrow or you want a say in each generaliz
 
 ## What Makes Hunts Fail
 
-1. **Narrow scope** â€” searching only the module the original bug was in
-2. **Pattern too specific** â€” searching one attribute and missing the family around it
-3. **One vulnerability class** â€” chasing a single manifestation of the root cause
-4. **Happy-path testing** â€” never trying the null, empty, and boundary cases
-5. **Generalizing too fast** â€” abstracting several elements at once, so noise cannot be
+1. **Narrow scope** — searching only the module the original bug was in
+2. **Pattern too specific** — searching one attribute and missing the family around it
+3. **One vulnerability class** — chasing a single manifestation of the root cause
+4. **Happy-path testing** — never trying the null, empty, and boundary cases
+5. **Generalizing too fast** — abstracting several elements at once, so noise cannot be
    attributed to any one of them
 
 The first three are covered in root-cause.md and searching.md, the fourth in triage.md.

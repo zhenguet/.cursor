@@ -1,12 +1,14 @@
-﻿---
+---
+
 name: trailofbits-sharp-edges
-description: >-
-  Reviews security-sensitive APIs, configuration, authentication/authorization interfaces, and developer-facing choices for dangerous defaults, footguns, silent failures, type confusion, and insecure-by-default designs. Use when reviewing security-sensitive API/configuration design.
+description: "Identifies error-prone APIs, dangerous configurations, and footgun designs that enable security mistakes. Use when reviewing API designs, configuration schemas, cryptographic library ergonomics, or evaluating whether code follows 'secure by default' and 'pit of success' principles. Triggers: footgun, misuse-resistant, secure defaults, API usability, dangerous configuration."
+allowed-tools: Read Grep Glob
 source: https://github.com/trailofbits/skills/tree/main/plugins/sharp-edges
 source-license: CC-BY-SA-4.0
 license: CC-BY-SA-4.0
-adaptation: Workspace adaptation of Trail of Bits sharp-edges; local skill name and provenance frontmatter retained.
+adaptation: Local skill name and provenance metadata retained; instruction body synced from upstream commit 149d7b21f4067765b82e67029730b42d228ef4b4.
 ---
+
 # Sharp Edges Analysis
 
 Evaluates whether APIs, configurations, and interfaces are resistant to developer misuse. Identifies designs where the "easy path" leads to insecurity.
@@ -52,7 +54,7 @@ APIs that let developers choose algorithms invite choosing wrong ones.
 
 **The JWT Pattern** (canonical example):
 - Header specifies algorithm: attacker can set `"alg": "none"` to bypass signatures
-- Algorithm confusion: RSA public key used as HMAC secret when switching RS256â†’HS256
+- Algorithm confusion: RSA public key used as HMAC secret when switching RS256→HS256
 - Root cause: Letting untrusted input control security-critical decisions
 
 **Detection patterns:**
