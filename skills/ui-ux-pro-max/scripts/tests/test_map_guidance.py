@@ -67,20 +67,23 @@ class TestMapGuidance(unittest.TestCase):
         self.assertIn("proportional symbols", row["When NOT to Use"])
 
     def test_quick_references_include_the_map_rules(self):
+        paths = [SCRIPTS.parent / "references" / "quick-reference.md"]
         repo = next((parent for parent in SCRIPTS.parents
                      if (parent / "src/ui-ux-pro-max/templates/base").is_dir()), None)
-        if not repo:
-            self.skipTest("Repository quick references are not installed with scripts")
-        for relative in (
-            Path("src/ui-ux-pro-max/templates/base/quick-reference.md"),
-            Path("cli/assets/templates/base/quick-reference.md"),
-            Path(".claude", "skills", "ui-ux-pro-max", "references", "quick-reference.md"),
-        ):
-            with self.subTest(path=relative):
-                text = (repo / relative).read_text(encoding="utf-8")
-                for rule_id in ("`map-attribution`", "`normalized-choropleth`",
-                                "`map-popup-text`"):
-                    self.assertTrue(rule_id in text, f"{rule_id} missing from {relative}")
+        if repo:
+            paths.extend([
+                repo / "src/ui-ux-pro-max/templates/base/quick-reference.md",
+                repo / "cli/assets/templates/base/quick-reference.md",
+                repo / ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+            ])
+        references = [path for path in dict.fromkeys(paths) if path.is_file()]
+        self.assertTrue(references, "No packaged or repository Quick Reference was found")
+        for reference in references:
+            with self.subTest(path=reference):
+                text = reference.read_text(encoding="utf-8")
+                for rule_id in ("`map-attribution`", "`normalized-choropleth`", "`map-popup-text`"):
+                    self.assertIn(rule_id, text, f"{rule_id} missing from {reference}")
+
 
 
 if __name__ == "__main__":
