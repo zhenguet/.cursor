@@ -1,16 +1,38 @@
 ---
 name: handoff
-description: Compact the current conversation into a handoff document for another agent to pick up.
-argument-hint: "What will the next session be used for?"
+description: Create a concise, portable handoff summary so another session or agent can continue work without re-reading the full conversation.
+argument-hint: "What should the next session focus on?"
 disable-model-invocation: true
 ---
 
-Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) - not the current workspace.
+# Session Handoff
 
-Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
+Create one Markdown handoff file in the operating system's temporary directory (`$TMPDIR`, otherwise `/tmp`; use `%TEMP%` on Windows). Do not save temporary handoff notes inside the repository unless the user explicitly asks.
 
-Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
+## Collect
 
-Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
+Use the current conversation and verified workspace state. Do not guess or recreate details that are not available.
 
-If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
+Include only information the next session needs:
+
+1. **Goal and user intent** — requested outcome and relevant constraints.
+2. **Current status** — completed, in progress, blocked, or awaiting approval.
+3. **Authoritative pointers** — spec, issue, approved plan, docs, PR, commit, or file paths. Link to existing artifacts rather than copying them.
+4. **Scope boundary** — approved in-scope requirements and explicit out-of-scope items.
+5. **Implementation state** — changed files and important symbols, with a short explanation of the current design.
+6. **Verification** — exact commands/checks and actual results; distinguish PASS, FAIL, NOT RUN, and BLOCKED.
+7. **Git/worktree state** — current branch, base/head when known, staged/unstaged/untracked files, and any in-progress merge/rebase. Never assume a clean tree.
+8. **Next actions** — the next concrete step, dependency, or decision.
+9. **Suggested skills** — only skill names whose triggers match the next task.
+
+## Safety
+
+- Redact tokens, passwords, API keys, connection strings, private keys, and unnecessary personal data. Do not include `.env` contents.
+- Preserve unresolved decisions and uncertainty; do not turn assumptions into facts.
+- Do not duplicate content already stored in a plan, spec, ADR, issue, commit, or diff.
+- Do not commit, upload, or share the handoff file unless explicitly requested.
+- Do not claim to launch a background agent. This skill creates the handoff artifact only.
+
+## Final response
+
+Return the handoff file path and a brief statement of the current status and most important next step.
