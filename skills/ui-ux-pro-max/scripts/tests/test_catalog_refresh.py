@@ -10,17 +10,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = next(
+REPO = next((
     parent for parent in Path(__file__).resolve().parents
     if all((parent / "scripts" / script).is_file() for script in (
         "refresh-google-fonts.py", "refresh-icon-catalog.py",
     ))
-)
+), None)
+FULL_REPO_AVAILABLE = REPO is not None
+if REPO is None:
+    REPO = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).parent / "fixtures" / "catalogs"
 FONT_SCRIPT = REPO / "scripts" / "refresh-google-fonts.py"
 ICON_SCRIPT = REPO / "scripts" / "refresh-icon-catalog.py"
 
 
+@unittest.skipUnless(FULL_REPO_AVAILABLE, "requires the full upstream repository checkout")
 class CatalogRefreshTest(unittest.TestCase):
     def run_command(self, *args, env=None):
         return subprocess.run(
