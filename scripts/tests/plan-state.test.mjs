@@ -163,6 +163,10 @@ test('completion requires all TODO items, a passing cycle, and verification evid
   assert.equal(premature.status, 2);
   assert.match(premature.stderr, /Unchecked TODOs/);
 
+  let finalPlan = await readFile(planPath, 'utf8');
+  finalPlan = finalPlan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
+  await writeFile(planPath, finalPlan, 'utf8');
+
   for (let i = 5; i <= 12; i += 1) {
     const id = `T${String(i).padStart(2, '0')}`;
     const tick = runScript(PLAN_STATE_SCRIPT, ['tick', '--id', id], root);
