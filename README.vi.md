@@ -38,6 +38,7 @@ Repository này được thiết kế như thư viện dùng chung. Rule riêng 
 | Skill router | [`prompts/skill-routing.md`](prompts/skill-routing.md) |
 | Frontend skill router | [`prompts/frontend-vercel-skills.md`](prompts/frontend-vercel-skills.md) |
 | Skill inventory | [`docs/skill-inventory.md`](docs/skill-inventory.md) |
+| Phiên bản upstream đã khóa | [`docs/skill-upstream-lock.json`](docs/skill-upstream-lock.json) |
 | Security provenance | [`docs/security-skill-provenance.md`](docs/security-skill-provenance.md) |
 | Workspace validator | [`scripts/prompt/validate-workspace.ps1`](scripts/prompt/validate-workspace.ps1) |
 
