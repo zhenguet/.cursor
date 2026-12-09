@@ -1,121 +1,78 @@
 param(
   [Parameter(Mandatory = $true)]
   [string]$ContractPath,
-
   [Parameter(Mandatory = $true)]
   [string]$ObservedPath
 )
-
 $ErrorActionPreference = 'Stop'
-
-function Fail($Message) {
-  Write-Output "FAIL: $Message"
-  exit 1
+$failures = New-Object System.Collections.Generic.List[string]
+function Fail($Message) { $failures.Add($Message) }
+function Has-Property($Object, [string]$Name) { return $null -ne $Object -and $null -ne $Object.PSObject.Properties[$Name] }
+function Compare-StringSequence([string]$Name, $Expected, $Actual) {
+  $expectedValue = @($Expected | ForEach-Object { [string]$_ }) -join ' '
+  $actualValue = @($Actual | ForEach-Object { [string]$_ }) -join ' '
+  if ($expectedValue -ne $actualValue) { Fail "$Name mismatch: expected [$expectedValue], observed [$actualValue]" }
 }
-
-if (-not (Test-Path $ContractPath)) { Fail "Contract not found: $ContractPath" }
-if (-not (Test-Path $ObservedPath)) { Fail "Observed evidence not found: $ObservedPath" }
-
-$contract = Get-Content $ContractPath -Raw | ConvertFrom-Json
-$observed = Get-Content $ObservedPath -Raw | ConvertFrom-Json
-$failures = @()
-
-if ([string]::IsNullOrWhiteSpace([string]$contract.version)) { $failures += 'Contract version is missing' }
-if (-not $contract.viewport.width -or -not $contract.viewport.height) { $failures += 'Reference viewport is missing' }
-
+if (-not (Test-Path -LiteralPath $ContractPath -PathType Leaf)) { Write-Output "FAIL: Contract not found: $ContractPath"; exit 1 }
+if (-not (Test-Path -LiteralPath $ObservedPath -PathType Leaf)) { Write-Output "FAIL: Observed evidence not found: $ObservedPath"; exit 1 }
+try { $contract = Get-Content -LiteralPath $ContractPath -Raw | ConvertFrom-Json; $observed = Get-Content -LiteralPath $ObservedPath -Raw | ConvertFrom-Json }
+catch { Write-Output "FAIL: Invalid contract/evidence JSON: $($_.Exception.Message)"; exit 1 }
+if ([string]::IsNullOrWhiteSpace([string]$contract.version)) { Fail 'Contract version is missing' }
+if (-not (Has-Property $contract 'viewport') -or [double]$contract.viewport.width -le 0 -or [double]$contract.viewport.height -le 0) { Fail 'Reference viewport must have positive width and height' }
 $expectedElements = @($contract.elements)
 $observedElements = @($observed.elements)
-
 $expectedIds = @($expectedElements | ForEach-Object { [string]$_.id })
 $observedIds = @($observedElements | ForEach-Object { [string]$_.id })
-
-$missing = @($expectedIds | Where-Object { $_ -notin $observedIds })
-$extra = @($observedIds | Where-Object { $_ -notin $expectedIds })
-
-if ($missing.Count -gt 0) { $failures += "Missing elements: $($missing -join ', ')" }
-if ($extra.Count -gt 0) { $failures += "Unexpected elements: $($extra -join ', ')" }
-if (($expectedIds | Sort-Object -Unique).Count -ne $expectedIds.Count) { $failures += 'Contract contains duplicate element ids' }
-if (($observedIds | Sort-Object -Unique).Count -ne $observedIds.Count) { $failures += 'Observed evidence contains duplicate element ids' }
-
+foreach ($duplicate in @($expectedIds | Group-Object | Where-Object Count -gt 1)) { Fail "Contract contains duplicate element id: $($duplicate.Name)" }
+foreach ($duplicate in @($observedIds | Group-Object | Where-Object Count -gt 1)) { Fail "Observed evidence contains duplicate element id: $($duplicate.Name)" }
+@($expectedIds | Where-Object { $_ -notin $observedIds }) | ForEach-Object { Fail "Missing element: $_" }
+@($observedIds | Where-Object { $_ -notin $expectedIds }) | ForEach-Object { Fail "Unexpected element: $_" }
 foreach ($expected in $expectedElements) {
   $actual = @($observedElements | Where-Object { $_.id -eq $expected.id }) | Select-Object -First 1
   if (-not $actual) { continue }
-
-  if ($null -ne $expected.type -and [string]$expected.type -ne [string]$actual.type) {
-    $failures += "Element type mismatch for $($expected.id): expected [$($expected.type)], observed [$($actual.type)]"
-  }
-
-  if ($null -ne $expected.order -and $expected.order -ne $actual.order) {
-    $failures += "Element order mismatch for $($expected.id): expected [$($expected.order)], observed [$($actual.order)]"
-  }
-
-  if ($null -ne $expected.parent -and [string]$expected.parent -ne [string]$actual.parent) {
-    $failures += "Element parent mismatch for $($expected.id): expected [$($expected.parent)], observed [$($actual.parent)]"
-  }
-
-  foreach ($property in @('required', 'visible', 'row', 'column', 'columnSpan', 'rowSpan')) {
-    if ($null -ne $expected.$property -and $null -eq $actual.$property) {
-      $failures += "Missing evidence [$property] for element $($expected.id)"
-    } elseif ($null -ne $expected.$property -and [string]$expected.$property -ne [string]$actual.$property) {
-      $failures += "Element $($expected.id) [$property] mismatch: expected [$($expected.$property)], observed [$($actual.$property)]"
+  foreach ($property in @('type', 'order', 'parent', 'required', 'visible', 'row', 'column', 'columnSpan', 'rowSpan')) {
+    if (Has-Property $expected $property) {
+      if (-not (Has-Property $actual $property)) { Fail "Element $($expected.id) is missing evidence [$property]" }
+      elseif ([string]$expected.$property -cne [string]$actual.$property) { Fail "Element $($expected.id) [$property] mismatch: expected [$($expected.$property)], observed [$($actual.$property)]" }
     }
   }
 }
-
-foreach ($container in @($contract.layout.containers)) {
-  $observedContainer = @($observed.layout.containers | Where-Object { $_.id -eq $container.id }) | Select-Object -First 1
-  if (-not $observedContainer) {
-    $failures += "Missing layout container: $($container.id)"
-    continue
-  }
-
-  if ([string]$container.display -ne [string]$observedContainer.display) {
-    $failures += "Layout display mismatch for $($container.id): expected [$($container.display)], observed [$($observedContainer.display)]"
-  }
-
+$expectedContainers = @($contract.layout.containers)
+$observedContainers = @($observed.layout.containers)
+$expectedContainerIds = @($expectedContainers | ForEach-Object { [string]$_.id })
+$observedContainerIds = @($observedContainers | ForEach-Object { [string]$_.id })
+foreach ($duplicate in @($expectedContainerIds | Group-Object | Where-Object Count -gt 1)) { Fail "Contract contains duplicate layout container id: $($duplicate.Name)" }
+foreach ($duplicate in @($observedContainerIds | Group-Object | Where-Object Count -gt 1)) { Fail "Observed evidence contains duplicate layout container id: $($duplicate.Name)" }
+@($expectedContainerIds | Where-Object { $_ -notin $observedContainerIds }) | ForEach-Object { Fail "Missing layout container: $_" }
+@($observedContainerIds | Where-Object { $_ -notin $expectedContainerIds }) | ForEach-Object { Fail "Unexpected layout container: $_" }
+foreach ($container in $expectedContainers) {
+  $actualContainer = @($observedContainers | Where-Object { $_.id -eq $container.id }) | Select-Object -First 1
+  if (-not $actualContainer) { continue }
+  if ([string]$container.display -cne [string]$actualContainer.display) { Fail "Layout display mismatch for $($container.id): expected [$($container.display)], observed [$($actualContainer.display)]" }
   foreach ($property in @('columns', 'rows', 'expectedItemOrder')) {
-    if ($null -eq $container.$property) { continue }
-    if ($null -eq $observedContainer.$property) {
-      $failures += "Missing [$property] evidence for layout container $($container.id)"
-      continue
-    }
-
-    $expectedValue = @($container.$property | ForEach-Object { [string]$_ }) -join ' '
-    $observedValue = @($observedContainer.$property | ForEach-Object { [string]$_ }) -join ' '
-    if ($expectedValue -ne $observedValue) {
-      $failures += "Layout [$property] mismatch for $($container.id): expected [$expectedValue], observed [$observedValue]"
+    if (Has-Property $container $property) {
+      if (-not (Has-Property $actualContainer $property)) { Fail "Layout container $($container.id) is missing [$property] evidence" }
+      else { Compare-StringSequence "Layout $property for $($container.id)" $container.$property $actualContainer.$property }
     }
   }
-
   foreach ($group in @($container.sameRowGroups)) {
+    $groupIds = @($group | ForEach-Object { [string]$_ })
+    foreach ($duplicate in @($groupIds | Group-Object | Where-Object Count -gt 1)) { Fail "sameRowGroups for $($container.id) contains duplicate element: $($duplicate.Name)" }
+    foreach ($id in $groupIds) { if ($id -notin $expectedIds) { Fail "sameRowGroups for $($container.id) references unknown element: $id" } }
     $rows = @(
-      foreach ($id in @($group)) {
+      foreach ($id in $groupIds) {
         $item = @($observedElements | Where-Object { $_.id -eq $id }) | Select-Object -First 1
-        if (-not $item) {
-          $failures += "Missing observed element $id in same-row group [$($group -join ', ')]"
-          continue
-        }
-        if ($null -eq $item.row) {
-          $failures += "Missing row evidence for element $id in same-row group [$($group -join ', ')]"
-          continue
-        }
+        if (-not $item) { Fail "Missing observed element $id in same-row group [$($groupIds -join ', ')]"; continue }
+        if (-not (Has-Property $item 'row')) { Fail "Missing row evidence for element $id in same-row group [$($groupIds -join ', ')]"; continue }
         [string]$item.row
       }
     ) | Sort-Object -Unique
-
-    if ($rows.Count -gt 1) {
-      $failures += "Same-row invariant violated: [$($group -join ', ')] spans rows [$($rows -join ', ')]"
-    }
+    if ($rows.Count -gt 1) { Fail "Same-row invariant violated: [$($groupIds -join ', ')] spans rows [$($rows -join ', ')]" }
   }
 }
-
-if ($failures.Count -gt 0) {
-  Write-Output 'UI Design Validation: FAIL'
-  $failures | ForEach-Object { Write-Output "- $_" }
-  exit 1
-}
-
+if ($failures.Count -gt 0) { Write-Output 'UI Design Validation: FAIL'; $failures | ForEach-Object { Write-Output "- $_" }; exit 1 }
 Write-Output 'UI Design Validation: PASS'
 Write-Output "Elements: $($expectedElements.Count) expected / $($observedElements.Count) observed"
+Write-Output "Layout containers: $($expectedContainers.Count) expected / $($observedContainers.Count) observed"
 Write-Output "Reference viewport: $($contract.viewport.width)x$($contract.viewport.height)"
 exit 0
