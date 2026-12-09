@@ -115,7 +115,8 @@
       "name": "deploy-to-vercel",
       "source": "vercel",
       "path": "skills/deploy-to-vercel/SKILL.md",
-      "status": "workspace-adapted"
+      "status": "workspace-adapted",
+      "note": "Current SKILL.md is upstream v4.0.0 with workspace authorization overrides. Legacy Archive.zip and resources/deploy*.sh are retained as unreferenced local files and are not part of the current execution path."
     },
     {
       "name": "diagnosing-bugs",
@@ -247,7 +248,8 @@
       "name": "teach",
       "source": "mattpocock",
       "path": "skills/productivity/teach/SKILL.md",
-      "status": "partially-synced"
+      "status": "partially-synced",
+      "note": "All mapped upstream files match the pinned source; GLOSSARY-FORMAT.md is a workspace-local extension."
     },
     {
       "name": "to-questionnaire",
@@ -353,7 +355,8 @@
       "name": "wizard",
       "source": "mattpocock",
       "path": "skills/engineering/wizard/SKILL.md",
-      "status": "partially-synced"
+      "status": "synced",
+      "note": "Upstream skill and supporting template are synchronized."
     },
     {
       "name": "writing-beats",
