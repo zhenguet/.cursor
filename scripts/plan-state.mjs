@@ -197,16 +197,18 @@ function resetCycleEvidence(content) {
   const seen = new Set();
   const lines = content.split('\n').map(line => {
     for (const label of labels) {
-      const prefix = \`- \${label}:\`;
+      const prefix = '- ' + label + ':';
       if (line.startsWith(prefix)) {
         seen.add(label);
-        return \`\${prefix} PENDING\`;
+        return prefix + ' PENDING';
       }
     }
     const todo = /^(\s*-\s+)\[([xX])\](\s+\[(T\d{2})\])/.exec(line);
     if (todo) {
       const number = Number(todo[4].slice(1));
-      if (number >= 6 && number <= 12) return \`\${todo[1]}[ ]\${todo[3]}\${line.slice(todo[0].length)}\`;
+      if (number >= 6 && number <= 12) {
+        return todo[1] + '[ ]' + todo[3] + line.slice(todo[0].length);
+      }
     }
     return line;
   });
