@@ -35,6 +35,7 @@ This repository is intentionally general-purpose. Application-specific rules bel
 | Testing | [`prompts/testing.md`](prompts/testing.md) |
 | Context-heavy and multi-phase work | [`prompts/context-management.md`](prompts/context-management.md) |
 | Refactoring | [`prompts/refactor.md`](prompts/refactor.md) |
+| Skill router | [`prompts/skill-routing.md`](prompts/skill-routing.md) |
 | Frontend skill router | [`prompts/frontend-vercel-skills.md`](prompts/frontend-vercel-skills.md) |
 | Skill inventory | [`docs/skill-inventory.md`](docs/skill-inventory.md) |
 | Security provenance | [`docs/security-skill-provenance.md`](docs/security-skill-provenance.md) |
