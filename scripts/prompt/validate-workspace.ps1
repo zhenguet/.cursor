@@ -31,6 +31,7 @@ $requiredPaths = @(
   'prompts/review-output-baseline.md'
   'prompts/autonomous-execution.md'
   'prompts/context-management.md'
+  'prompts/skill-routing.md'
   'prompts/security-baseline.md'
   'prompts/testing.md'
   'prompts/project-init.md'
@@ -138,6 +139,47 @@ if (Test-Path -LiteralPath $skillsPath) {
   }
 }
 
+# Validate every installed skill has valid metadata and an operational body.
+# These are deliberately short delegators / single-purpose command skills, not incomplete workflows.
+$intentionalShortSkills = @(
+  'grill-me'
+  'grill-with-docs'
+  'wait-what'
+)
+$skillRouterPath = Join-Path $promptPath 'skill-routing.md'
+$skillRouterText = if (Test-Path -LiteralPath $skillRouterPath) { Get-Content -LiteralPath $skillRouterPath -Raw } else { '' }
+
+foreach ($entry in $installedSkillNames.GetEnumerator()) {
+  $skillName = $entry.Key
+  $skillText = Get-Content -LiteralPath $entry.Value -Raw
+  if ($skillText -notmatch '(?s)\A\uFEFF?---\s*\r?\n(?<front>.*?)\r?\n---\s*(?<body>.*)\z') {
+    $errors.Add("Skill is missing valid YAML frontmatter: $skillName")
+    continue
+  }
+
+  $frontmatter = $Matches['front']
+  $body = $Matches['body']
+  if ($frontmatter -notmatch '(?m)^name:\s*\S+') {
+    $errors.Add("Skill frontmatter is missing name: $skillName")
+  }
+  if ($frontmatter -notmatch '(?m)^description:\s*\S+') {
+    $errors.Add("Skill frontmatter is missing description: $skillName")
+  }
+  if ([string]::IsNullOrWhiteSpace($body)) {
+    $errors.Add("Skill has no instruction body: $skillName")
+  } elseif (
+    [System.Text.Encoding]::UTF8.GetByteCount($body.Trim()) -lt 500 -and
+    $skillName -notin $intentionalShortSkills
+  ) {
+    $errors.Add("Skill instruction body is unexpectedly short (<500 bytes): $skillName")
+  }
+
+  $quotedSkillName = $tick + $skillName + $tick
+  if (-not $skillRouterText.Contains($quotedSkillName)) {
+    $errors.Add("Skill is not classified in prompts/skill-routing.md: $skillName")
+  }
+}
+
 # Prevent prompt self-routing and validate local prompt references.
 $tick = [string][char]96
 $quotedTick = [regex]::Escape($tick)
@@ -215,6 +257,7 @@ if ($unreferencedSkills.Count -gt 0) {
 # Prompt-size guardrails.
 $sizeLimits = @{
   'AGENTS.md' = 24000
+  'prompts/skill-routing.md' = 12000
   'prompts/context-management.md' = 6000
   'prompts/frontend.md' = 8000
   'prompts/backend.md' = 8000
@@ -241,6 +284,8 @@ foreach ($entry in $sizeLimits.GetEnumerator()) {
 # Canonical ownership smoke checks.
 $ownershipChecks = @(
   @('AGENTS.md', 'existing plan reuse|reuse that file|first unchecked todo|materially different scope')
+  @('AGENTS.md', 'skill-routing.md|context-management.md|autonomous-execution.md')
+  @('prompts/skill-routing.md', 'core engineering|security|invocation discipline|guarded')
   @('AGENTS.md', 'context-management.md|Autonomous execution|reference-crosscheck.md')
   @('prompts/context-management.md', 'read-before-load|context lifecycle|graph and symbol discovery|evidence efficiency')
   @('prompts/autonomous-execution.md', 'existing plan discovery and reuse|first unchecked task-specific todo|do not create a second|resume --reason')
@@ -283,5 +328,5 @@ if ($warnings.Count -gt 0) {
   Write-Host 'Warnings:'
   $warnings | ForEach-Object { Write-Host "- $_" }
 }
-Write-Host 'Kernel, canonical owners, prompt references, skill references, hook config, plan execution state, context policy, size guardrails, and validator paths are consistent.'
+Write-Host 'Kernel, canonical owners, prompt references, skill references and bodies, hook config, plan execution state, context policy, size guardrails, and validator paths are consistent.'
 exit 0
