@@ -33,8 +33,10 @@ Do not treat reference collection as completion. Do not implement Standard/High 
 Read first:
 
 - Tagged target files and folders
-- Attached spec, ticket, plan, or `*.plan.md`
+- Attached spec, ticket, plan, or `*.plan.md` (an existing plan is a first-class input, not a reason to generate another)
 - Explicit legacy or peer references
+
+Before drafting a plan, apply the existing-plan reuse gate in `AGENTS.md` and the discovery/status procedure in `autonomous-execution.md`. Search the target workspace for a plan matching the exact task ID and scope. Reuse and continue that plan's existing TODOs; create a new plan only when no matching plan exists or the requested scope is materially different.
 
 Treat these as the starting set; do not replace them during discovery.
 
