@@ -36,13 +36,13 @@ The canonical status vocabulary and invocation rules live in `prompts/skill-rout
 |---|---|---|---|
 | `backend-contract-validation` | CORE | High | `backend.md`, `backend-node.md` |
 | `backend-state-transition` | CORE | High | `backend.md`, `backend-node.md` |
-| `code-review` | CORE | High | `AGENTS.md` review routing |
-| `codebase-design` | CONDITIONAL | High | `AGENTS.md`, `refactor.md` when boundary design changes |
+| `code-review` | CORE | High | `prompts/skill-routing.md` |
+| `codebase-design` | CONDITIONAL | High | `prompts/skill-routing.md`; `refactor.md` when boundary design changes |
 | `cross-layer-contract` | CORE | High | `frontend.md`, backend prompts, UI workflow |
-| `diagnosing-bugs` | CORE | High | `AGENTS.md` hard bug/regression routing |
-| `domain-modeling` | CONDITIONAL | High | `AGENTS.md` and advanced planning workflows |
+| `diagnosing-bugs` | CORE | High | `prompts/skill-routing.md` hard bug/regression trigger |
+| `domain-modeling` | CONDITIONAL | High | `prompts/skill-routing.md` and domain clarification workflows |
 | `improve-codebase-architecture` | MANUAL | High | Explicit architecture scan; invokes only after the user selects work |
-| `tdd` | CONDITIONAL | High | `AGENTS.md`, `testing.md` when test-first |
+| `tdd` | CONDITIONAL | High | `prompts/skill-routing.md`, `testing.md` when test-first |
 | `ui-design-to-code` | CONDITIONAL | High | UI design workflow |
 | `ui-design-validator` | CONDITIONAL | High | UI design workflow |
 | `ui-interaction-contract` | CORE | High | FE/UI interaction workflows |
@@ -80,7 +80,7 @@ These skills were selected from high-signal public security skill repositories a
 | `research` | CONDITIONAL | High | Primary-source research in the current session with citations |
 | `to-spec` | MANUAL | High | Turn discussion into an implementation spec |
 | `to-tickets` | MANUAL | High | Break approved work into tracer-bullet tickets |
-| `implement-spec` | GUARDED | High | Implement an approved to-spec/to-tickets graph; do not auto-route (may conflict with explicit Git-write policy depending on tracker workflow) |
+| `implement-spec` | GUARDED | High | User-invoked ticket-graph execution; branch, merge, PR, and tracker writes require explicit authorization |
 | `pr` | MANUAL | High | Draft PR body from a fixed template |
 | `retro` | MANUAL | Medium/High | Session retrospective for agent-environment improvements |
 | `triage` | MANUAL | High | Issue/PR triage and agent-ready briefs |
