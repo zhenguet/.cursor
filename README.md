@@ -71,7 +71,9 @@ spec / issue / bug report
 
 The correction loop is bounded to **3 review/fix/test cycles** per approved plan. It stops earlier when the same failure remains without new evidence or progress. Remaining issues or unavailable required environments are reported as NEEDS_DECISION / BLOCKED, never as completed. Out-of-scope observations stay in a separate follow-up register.
 
-Every plan also carries a visible T01–T12 execution checklist, a three-cycle log, and verification evidence. The agent ticks each item immediately after completion through `scripts/plan-state.mjs`. After approval, the plan is registered in local runtime state and the Cursor Stop Hook follows up while required TODOs remain. The hook runs only for an active plan and has a separate ceiling of five automatic follow-up turns; exhaustion marks the plan BLOCKED. Two isolated, read-only reviewer subagents handle spec/scope and defect/regression passes.
+Before creating a plan, the agent searches the target workspace for an existing plan matching the task ID and scope. A matching plan is reused; it is never duplicated just to refresh its format. For an approved/in-progress plan, the agent resumes the first unchecked task TODO and preserves all completed work. Approval and BLOCKED gates remain in force. If the existing plan lacks the standard execution ledger, the agent adds it to the same file without replacing its task TODOs.
+
+Every plan also carries a visible T01–T12 execution checklist, a three-cycle log, and verification evidence. The agent ticks each item immediately after completion through `scripts/plan-state.mjs`. After approval, the plan is registered in local runtime state and the Cursor Stop Hook follows up while required TODOs remain. The hook runs only for an active plan and has a separate ceiling of five automatic follow-up turns; exhaustion marks the plan BLOCKED. A blocked plan can be resumed with `resume --reason`, preserving its TODOs and cycle history. Two isolated, read-only reviewer subagents handle spec/scope and defect/regression passes.
 
 ### Ownership model
 
