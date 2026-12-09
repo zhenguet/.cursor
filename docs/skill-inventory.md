@@ -150,7 +150,7 @@ Upstream-origin skills are tracked in [`docs/skill-upstream-lock.json`](skill-up
 
 The current refresh checked these upstream heads on **2026-12-09**:
 
-UI/UX Pro Max is distributed here as the extracted skill subtree, not as its full upstream repository. Five upstream regression tests require repository-root scripts, source snapshots, or both plugin and CLI install trees; those tests now skip explicitly in standalone installs. The remaining skill-local tests and catalog validator still run in CI.
+UI/UX Pro Max is distributed here as the extracted skill subtree, not as its full upstream repository. Five upstream test modules require repository-root refresh/evaluator scripts, source snapshots, or both plugin and CLI install trees; only checks that need those absent assets are skipped in standalone installs. Quick Reference assertions validate the packaged local reference file. The remaining skill-local tests and catalog validator still run in CI.
 
 | Source repository | Pinned commit | Refresh result |
 |---|---|---|
@@ -164,7 +164,7 @@ UI/UX Pro Max is distributed here as the extracted skill subtree, not as its ful
 
 - `synced`: files were copied from the pinned source revision, with only required local naming/provenance metadata retained.
 - `verified-current`: local source files already matched the pinned upstream tree.
-- `workspace-adapted`: upstream capabilities were merged with workspace scope, Git, approval, E2E, or secret-handling rules.
+- `workspace-adapted`: upstream content is retained with documented workspace-specific naming/provenance, routing, safety/approval, or runtime-integration changes.
 - `partially-synced`: all mapped upstream files were checked/synced; workspace-only supporting content remains.
 
 Do not replace a `workspace-adapted` skill wholesale with upstream content. In particular, Vercel token handling and deployment, implementation, research, handoff, and pre-commit workflows contain intentional workspace guardrails. These adaptations are not upstream verbatim copies.
