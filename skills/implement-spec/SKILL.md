@@ -1,40 +1,42 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
+description: Implement an approved specification and its linked ticket graph. User-invoked only; preserve the spec scope and require explicit authorization for branch, PR, or issue-tracker mutations.
 disable-model-invocation: true
 ---
 
-You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
+# Implement an Approved Spec and Ticket Graph
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+## Preconditions
 
-The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
+1. The user explicitly invokes this workflow.
+2. An authoritative spec exists and has been approved. If its scope or acceptance criteria are unresolved, return to planning; do not infer missing product decisions.
+3. Read the linked tickets and blocking relationships. Treat them as a task graph, not a flat sequence.
+4. Reuse an existing approved plan for the same spec/scope. Preserve its TODOs and progress.
+5. Apply `.cursor/AGENTS.md` and `prompts/autonomous-execution.md`. This skill does not replace scope, approval, review, testing, or completion gates.
 
-The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
+## Build the task graph
 
-Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
+- Identify tickets with all prerequisites satisfied (the frontier).
+- Order implementation by vertical slices that produce independently verifiable behavior.
+- Keep each ticket mapped to spec requirements and acceptance criteria.
+- Record unclear or conflicting ticket/spec requirements as a decision; do not implement around them.
 
-**Implementer subagents** should be run in the background where possible for maximum concurrency.
+## Execute
 
-## Steps
+1. Confirm the current repository, branch, working tree, and relevant baseline.
+2. Do not create an integration branch, worktree, or ticket branch unless the user explicitly authorizes branch/worktree operations in the current turn.
+3. Implement only tickets in the approved spec scope. Use focused tests and repository conventions.
+4. Merge completed work only when the user has authorized the relevant branch operation. Otherwise work within the authorized current branch and stop before any merge.
+5. Recompute the ready frontier after each completed slice, using the existing plan TODO ledger to track progress.
+6. Run independent spec/scope and defect/regression reviews, resolve only in-scope findings, and execute required automated/E2E checks.
+7. Re-review and retest after corrections. Respect the three-cycle ceiling in `autonomous-execution.md`.
 
-1. Read the spec and tickets to understand the task graph.
+## External tracker and PR operations
 
-2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
+- Do not create/update PRs, mark a PR ready, close tickets, change ticket statuses, or add issue links unless explicitly requested.
+- A request to implement a spec is not blanket authorization to mutate the issue tracker.
+- If tracker updates are part of the requested definition of done, obtain explicit authorization before performing them.
 
-3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
+## Completion
 
-4. Use **implementer subagents** to implement each ticket, each in its own worktree on its own branch. Each implementer subagent:
-   - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
-
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
-
-6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
-
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single **implementer subagent**.
-
-8. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
-
-9. Clean up all **implementer subagent** worktrees.
+Report requirement/ticket coverage, merged or unmerged state, test evidence, unresolved blockers, and next ready tickets. Do not report the whole spec complete while required tickets or verification remain outstanding.
