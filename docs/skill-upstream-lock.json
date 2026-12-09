@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-09",
+  "purpose": "Pinned upstream revisions used to audit and refresh skills. Local adaptations intentionally retain workspace-specific approval, Git, scope, verification, and secret-handling controls.",
+  "sources": [
+    {
+      "id": "mattpocock",
+      "repository": "mattpocock/skills",
+      "ref": "main",
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "license": "not declared in this manifest; preserve upstream repository terms",
+      "url": "https://github.com/mattpocock/skills"
+    },
+    {
+      "id": "vercel",
+      "repository": "vercel-labs/agent-skills",
+      "ref": "main",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "license": "MIT",
+      "url": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "id": "trailofbits",
+      "repository": "trailofbits/skills",
+      "ref": "main",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/trailofbits/skills"
+    },
+    {
+      "id": "anthropic-cybersecurity-community",
+      "repository": "mukul975/Anthropic-Cybersecurity-Skills",
+      "ref": "main",
+      "commit": "54a798831d2266a3ca61ce68a7acb80b81160d57",
+      "license": "Apache-2.0",
+      "url": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+      "attributionNote": "Community-maintained project; not the official anthropics/skills repository."
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "ref": "main",
+      "commit": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
+      "license": "MIT",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    }
+  ],
+  "skills": [
+    {
+      "name": "ask-matt",
+      "source": "mattpocock",
+      "path": "skills/engineering/ask-matt/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "chief-of-staff",
+      "source": "mattpocock",
+      "path": "skills/in-progress/chief-of-staff/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "claude-handoff",
+      "source": "mattpocock",
+      "path": "skills/in-progress/claude-handoff/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "code-review",
+      "source": "mattpocock",
+      "path": "skills/engineering/code-review/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "codebase-design",
+      "source": "mattpocock",
+      "path": "skills/engineering/codebase-design/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "source": "mattpocock",
+      "path": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "domain-modeling",
+      "source": "mattpocock",
+      "path": "skills/engineering/domain-modeling/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "git-guardrails-claude-code",
+      "source": "mattpocock",
+      "path": "skills/misc/git-guardrails-claude-code/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "grill-me",
+      "source": "mattpocock",
+      "path": "skills/productivity/grill-me/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "grill-with-docs",
+      "source": "mattpocock",
+      "path": "skills/engineering/grill-with-docs/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "grilling",
+      "source": "mattpocock",
+      "path": "skills/productivity/grilling/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "handoff",
+      "source": "mattpocock",
+      "path": "skills/productivity/handoff/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "implement-spec",
+      "source": "mattpocock",
+      "path": "skills/engineering/implement-spec/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "implement",
+      "source": "mattpocock",
+      "path": "skills/engineering/implement/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "source": "mattpocock",
+      "path": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "loop-me",
+      "source": "mattpocock",
+      "path": "skills/in-progress/loop-me/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "migrate-to-shoehorn",
+      "source": "mattpocock",
+      "path": "skills/misc/migrate-to-shoehorn/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "pr",
+      "source": "mattpocock",
+      "path": "skills/engineering/pr/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "prototype",
+      "source": "mattpocock",
+      "path": "skills/engineering/prototype/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "research",
+      "source": "mattpocock",
+      "path": "skills/engineering/research/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "retro",
+      "source": "mattpocock",
+      "path": "skills/engineering/retro/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "scaffold-exercises",
+      "source": "mattpocock",
+      "path": "skills/misc/scaffold-exercises/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "source": "mattpocock",
+      "path": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "setup-pre-commit",
+      "source": "mattpocock",
+      "path": "skills/misc/setup-pre-commit/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "setup-ts-deep-modules",
+      "source": "mattpocock",
+      "path": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "tdd",
+      "source": "mattpocock",
+      "path": "skills/engineering/tdd/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "teach",
+      "source": "mattpocock",
+      "path": "skills/productivity/teach/SKILL.md",
+      "status": "partially-synced"
+    },
+    {
+      "name": "to-questionnaire",
+      "source": "mattpocock",
+      "path": "skills/productivity/to-questionnaire/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "to-spec",
+      "source": "mattpocock",
+      "path": "skills/engineering/to-spec/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "to-tickets",
+      "source": "mattpocock",
+      "path": "skills/engineering/to-tickets/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "triage",
+      "source": "mattpocock",
+      "path": "skills/engineering/triage/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "wayfinder",
+      "source": "mattpocock",
+      "path": "skills/engineering/wayfinder/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "wizard",
+      "source": "mattpocock",
+      "path": "skills/engineering/wizard/SKILL.md",
+      "status": "partially-synced"
+    },
+    {
+      "name": "writing-beats",
+      "source": "mattpocock",
+      "path": "skills/in-progress/writing-beats/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "writing-for-agents",
+      "source": "mattpocock",
+      "path": "skills/productivity/writing-for-agents/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "writing-fragments",
+      "source": "mattpocock",
+      "path": "skills/in-progress/writing-fragments/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "writing-shape",
+      "source": "mattpocock",
+      "path": "skills/in-progress/writing-shape/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "deploy-to-vercel",
+      "source": "vercel",
+      "path": "skills/deploy-to-vercel/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "vercel-cli-with-tokens",
+      "source": "vercel",
+      "path": "skills/vercel-cli-with-tokens/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "vercel-optimize",
+      "source": "vercel",
+      "path": "skills/vercel-optimize/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "web-design-guidelines",
+      "source": "vercel",
+      "path": "skills/web-design-guidelines/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "writing-guidelines",
+      "source": "vercel",
+      "path": "skills/writing-guidelines/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "source": "vercel",
+      "path": "skills/composition-patterns/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "source": "vercel",
+      "path": "skills/react-best-practices/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-react-native-skills",
+      "source": "vercel",
+      "path": "skills/react-native-skills/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-react-view-transitions",
+      "source": "vercel",
+      "path": "skills/react-view-transitions/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "trailofbits-sharp-edges",
+      "source": "trailofbits",
+      "path": "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+      "localPath": "skills/trailofbits-sharp-edges/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "trailofbits-variant-analysis",
+      "source": "trailofbits",
+      "path": "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+      "localPath": "skills/trailofbits-variant-analysis/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "anthropic-devsecops-security-scanning",
+      "source": "anthropic-cybersecurity-community",
+      "path": "skills/implementing-devsecops-security-scanning/SKILL.md",
+      "localPath": "skills/anthropic-devsecops-security-scanning/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "LICENSE",
+        "references/api-reference.md",
+        "scripts/agent.py"
+      ]
+    },
+    {
+      "name": "anthropic-malicious-npm-package-triage",
+      "source": "anthropic-cybersecurity-community",
+      "path": "skills/detecting-malicious-npm-packages/SKILL.md",
+      "localPath": "skills/anthropic-malicious-npm-package-triage/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "anthropic-opa-policy-as-code",
+      "source": "anthropic-cybersecurity-community",
+      "path": "skills/implementing-policy-as-code-with-open-policy-agent/SKILL.md",
+      "localPath": "skills/anthropic-opa-policy-as-code/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "LICENSE",
+        "assets/template.md",
+        "references/api-reference.md",
+        "references/standards.md",
+        "references/workflows.md",
+        "scripts/agent.py",
+        "scripts/process.py"
+      ]
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": "ui-ux-pro-max",
+      "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "localPath": "skills/ui-ux-pro-max/SKILL.md",
+      "status": "synced",
+      "note": "Synced changed and missing source files under the skill tree, including scripts, data catalogs, references, and tests."
+    }
+  ],
+  "localOnlySkills": [
+    "backend-contract-validation",
+    "backend-state-transition",
+    "cross-layer-contract",
+    "caveman",
+    "resolving-merge-conflicts",
+    "ui-design-to-code",
+    "ui-design-validator",
+    "ui-interaction-contract"
+  ],
+  "statusDefinitions": {
+    "synced": "Source files were copied from the pinned upstream commit; local names or provenance metadata may be retained.",
+    "verified-current": "Compared against the pinned upstream tree; local file blobs already matched.",
+    "workspace-adapted": "Upstream capability was merged with mandatory local scope, approval, Git, secret, or verification rules.",
+    "partially-synced": "The mapped upstream files were synced; local-only supporting material is retained and not removed."
+  }
+}
