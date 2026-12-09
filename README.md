@@ -33,6 +33,7 @@ This repository is intentionally general-purpose. Application-specific rules bel
 | Pre-coding evidence and failure analysis | [`prompts/reference-crosscheck.md`](prompts/reference-crosscheck.md) |
 | Review baseline | [`prompts/review-output-baseline.md`](prompts/review-output-baseline.md) |
 | Testing | [`prompts/testing.md`](prompts/testing.md) |
+| Context-heavy and multi-phase work | [`prompts/context-management.md`](prompts/context-management.md) |
 | Refactoring | [`prompts/refactor.md`](prompts/refactor.md) |
 | Frontend skill router | [`prompts/frontend-vercel-skills.md`](prompts/frontend-vercel-skills.md) |
 | Skill inventory | [`docs/skill-inventory.md`](docs/skill-inventory.md) |
@@ -53,7 +54,7 @@ conditional specialized skill
 validator / tests / runtime evidence
 ```
 
-One rule has one owner. Other files reference the owner instead of copying the policy.
+One rule has one owner. Other files reference the owner instead of copying the policy. `AGENTS.md` stays the lightweight kernel for scope, risk, approval, routing, and safety; context budgeting is delegated to `context-management.md` when its trigger applies.
 
 ## Approved-plan execution
 
@@ -78,7 +79,7 @@ Every plan also carries a visible T01–T12 execution checklist, a three-cycle l
 ### Ownership model
 
 - `AGENTS.md` — global risk, scope, approval, routing, context, Git/data safety, verification.
-- `prompts/` — task and stack orchestration.
+- `prompts/` — task and stack orchestration, including conditional context-management guidance.
 - `security-baseline.md` — shared security policy and invariants.
 - `contracts/` — machine-readable expected behavior.
 - `skills/` — reusable specialized capabilities; upstream content is treated as external dependency, and curated security skills preserve provenance.
