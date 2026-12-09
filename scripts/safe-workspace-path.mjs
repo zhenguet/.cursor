@@ -9,11 +9,6 @@ function assertInside(root, target, label) {
   return relative;
 }
 
-/**
- * Resolve a workspace-relative file path and reject symlinks in every
- * existing path component. This prevents plans or runtime state from
- * redirecting reads/writes outside the intended workspace.
- */
 export function resolveWorkspacePath(rootPath, inputPath, label = 'Path') {
   if (typeof inputPath !== 'string' || inputPath.trim() === '') {
     throw new Error(`${label} must be a non-empty workspace-relative path.`);
@@ -31,7 +26,6 @@ export function assertNoSymlinkPath(rootPath, targetPath, label = 'Path') {
   const relative = assertInside(root, resolved, label);
   let current = root;
   const segments = relative.split(path.sep);
-
   for (let index = 0; index < segments.length; index += 1) {
     current = path.join(current, segments[index]);
     let stat;
@@ -41,7 +35,6 @@ export function assertNoSymlinkPath(rootPath, targetPath, label = 'Path') {
       if (error?.code === 'ENOENT') return;
       throw new Error(`Unable to inspect ${label} path component ${current}: ${error.message}`);
     }
-
     if (stat.isSymbolicLink()) {
       throw new Error(`${label} contains a symbolic link and is not allowed: ${current}`);
     }

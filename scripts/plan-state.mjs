@@ -118,7 +118,8 @@ function replaceCycleRow(content, number, status, summary) {
 async function activate(options) {
   if (!options.plan) fail('Usage: activate --plan <workspace-relative-plan-path> [--conversation-id <id>]');
   const { resolved, relative } = resolveInsideRoot(options.plan);
-  assertNoSymlinkPath(ROOT, resolved, 'Plan file');
+  assertNoSymlinkPath(ROOT, STATE_DIR, 'Execution state directory');
+  assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
   if (!relative.endsWith('.plan.md')) fail('Execution plan must use the .plan.md extension.');
 
   let existing = null;
@@ -180,221 +181,33 @@ async function tickTodo(id, checked = true) {
   const pattern = new RegExp(`^(\\s*-\\s+\\[)[ xX](\\]\\s+\\[${id}\\])`, 'm');
   if (!pattern.test(section.text)) fail(`TODO item not found: ${id}`);
   const body = section.text.replace(pattern, `$1${checked ? 'x' : ' '}$2`);
+  assertNoSymlinkPath(ROOT, planPath, 'Active plan');
   await writeFile(planPath, `${before}${body}${after}`, 'utf8');
   console.log(`${checked ? 'Checked' : 'Unchecked'} ${id} in ${state.planPath}`);
 }
 
-
 function resetCycleEvidence(content) {
-  const evidenceLabels = [
+  const labels = [
     'Spec/scope reviewer',
     'Defect/regression reviewer',
     'Automated checks',
     'Frontend E2E',
     'Final diff scope audit'
   ];
-  let updated = content;
-  for (const label of evidenceLabels) {
-    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\async function startCycle(options) {');
-    const pattern = new RegExp(`^(-\\s*${escaped}:)\\s*.*#!/usr/bin/env node
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
-import { realpathSync } from 'node:fs';
-import path from 'node:path';
-import { assertNoSymlinkPath, resolveWorkspacePath } from './safe-workspace-path.mjs';
+  const seen = new Set();
+  const pattern = /^(-\\s*(Spec\\/scope reviewer|Defect\\/regression reviewer|Automated checks|Frontend E2E|Final diff scope audit):)\\s*.*$/gm;
+  const updated = content.replace(pattern, (_line, prefix, label) => {
+    seen.add(label);
+    return `${prefix} PENDING`;
+  });
+  const missing = labels.filter(label => !seen.has(label));
+  if (missing.length) fail('Verification Evidence is missing: ' + missing.join(', '));
 
-const ROOT = realpathSync(process.cwd());
-const STATE_DIR = path.join(ROOT, '.cursor', 'runtime');
-const STATE_PATH = path.join(STATE_DIR, 'active-plan.json');
-const TODO_HEADING = '## Agent Execution TODO';
-const CYCLE_HEADING = '## Review / Fix / Test Cycles';
-const REQUIRED_TODO_IDS = Array.from({ length: 12 }, (_, i) => `T${String(i + 1).padStart(2, '0')}`);
-const MAX_CYCLES = 3;
-
-function fail(message, code = 1) {
-  console.error(message);
-  process.exit(code);
-}
-
-function parseArgs(argv) {
-  const [command, ...tokens] = argv;
-  const options = {};
-  for (let i = 0; i < tokens.length; i += 1) {
-    const token = tokens[i];
-    if (!token.startsWith('--')) fail(`Unexpected argument: ${token}`);
-    const [rawKey, inlineValue] = token.slice(2).split('=', 2);
-    const key = rawKey.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-    const value = inlineValue ?? tokens[++i];
-    if (value === undefined || value.startsWith('--')) fail(`Missing value for --${rawKey}`);
-    options[key] = value;
-  }
-  return { command, options };
-}
-
-function resolveInsideRoot(inputPath) {
-  try {
-    return resolveWorkspacePath(ROOT, inputPath, 'Workspace file');
-  } catch (error) {
-    fail(error.message);
-  }
-}
-
-function getSection(content, heading) {
-  const start = content.indexOf(heading);
-  if (start < 0) fail(`Plan is missing required section: ${heading}`);
-  const bodyStart = start + heading.length;
-  const after = content.slice(bodyStart);
-  const nextHeading = after.search(/^##\s/m);
-  const end = nextHeading < 0 ? content.length : bodyStart + nextHeading;
-  return { start: bodyStart, end, text: content.slice(bodyStart, end) };
-}
-
-function parseTodos(content) {
-  const section = getSection(content, TODO_HEADING);
-  const todos = [];
-  const pattern = /^\s*-\s+\[([ xX])\]\s+\[(T\d{2})\]\s+(.+)$/gm;
-  for (const match of section.text.matchAll(pattern)) {
-    todos.push({ id: match[2], done: match[1].toLowerCase() === 'x', label: match[3].trim() });
-  }
-  const ids = new Set(todos.map(todo => todo.id));
-  const missing = REQUIRED_TODO_IDS.filter(id => !ids.has(id));
-  const duplicates = todos.map(todo => todo.id).filter((id, index, all) => all.indexOf(id) !== index);
-  if (missing.length || duplicates.length) {
-    fail(`Invalid plan TODO IDs. Missing: ${missing.join(', ') || 'none'}. Duplicated: ${duplicates.join(', ') || 'none'}.`);
-  }
-  return todos;
-}
-
-async function readState() {
-  try {
-    assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
-    return JSON.parse(await readFile(STATE_PATH, 'utf8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') fail('No active plan. Activate an approved plan first.', 2);
-    fail(`Cannot read execution state: ${error.message}`);
-  }
-}
-
-async function writeState(state) {
-  assertNoSymlinkPath(ROOT, STATE_DIR, 'Execution state directory');
-  await mkdir(STATE_DIR, { recursive: true });
-  assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
-  const temporary = `${STATE_PATH}.tmp`;
-  assertNoSymlinkPath(ROOT, temporary, 'Execution state temporary file');
-  state.updatedAt = new Date().toISOString();
-  await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
-  await rename(temporary, STATE_PATH);
-}
-
-async function readActivePlan() {
-  const state = await readState();
-  if (state.status !== 'active') fail(`Plan is not active (status: ${state.status}).`);
-  const { resolved } = resolveInsideRoot(state.planPath);
-  assertNoSymlinkPath(ROOT, resolved, 'Active plan');
-  const content = await readFile(resolved, 'utf8');
-  return { state, planPath: resolved, content, todos: parseTodos(content) };
-}
-
-function replaceWorkflowStatus(content, status, reason = '') {
-  const suffix = reason ? ` — ${reason.replaceAll('|', '/').replaceAll('\n', ' ')}` : '';
-  const line = `**Workflow status:** ${status}${suffix}`;
-  return /^\*\*Workflow status:\*\*.*$/m.test(content)
-    ? content.replace(/^\*\*Workflow status:\*\*.*$/m, line)
-    : `${line}\n\n${content}`;
-}
-
-function replaceCycleRow(content, number, status, summary) {
-  const section = getSection(content, CYCLE_HEADING);
-  const before = content.slice(0, section.start);
-  const after = content.slice(section.end);
-  const safeSummary = (summary || '—').replaceAll('|', '/').replaceAll('\n', ' ').trim();
-  const row = new RegExp(`^\\|\\s*${number}\\s*\\|[^\\n]*$`, 'm');
-  if (!row.test(section.text)) fail(`Plan cycle table is missing row ${number}.`);
-  const body = section.text.replace(row, `| ${number} | ${status} | ${safeSummary} |`);
-  return `${before}${body}${after}`;
-}
-
-async function activate(options) {
-  if (!options.plan) fail('Usage: activate --plan <workspace-relative-plan-path> [--conversation-id <id>]');
-  const { resolved, relative } = resolveInsideRoot(options.plan);
-  assertNoSymlinkPath(ROOT, resolved, 'Plan file');
-  if (!relative.endsWith('.plan.md')) fail('Execution plan must use the .plan.md extension.');
-
-  let existing = null;
-  try { existing = JSON.parse(await readFile(STATE_PATH, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  if (existing?.planPath === relative) {
-    if (existing.status === 'active') {
-      console.log(`Plan is already active: ${relative}. Resume its unchecked TODOs; execution state was preserved.`);
-      return;
-    }
-    if (existing.status === 'blocked') {
-      fail(`Plan is BLOCKED: ${relative}. Resolve the blocker, then run resume --reason <resolution>.`, 2);
-    }
-    if (existing.status === 'completed') {
-      fail(`Plan is already COMPLETED: ${relative}. Do not reactivate or recreate it for the same scope.`, 2);
-    }
-  }
-  if (existing?.status === 'active' && existing.planPath !== relative) {
-    fail(`Another plan is already active: ${existing.planPath}. Complete or block it before activating a new plan.`, 2);
-  }
-
-  let content = await readFile(resolved, 'utf8');
-  const todos = parseTodos(content);
-  const byId = new Map(todos.map(todo => [todo.id, todo]));
-  for (const id of ['T01', 'T02', 'T03']) {
-    if (!byId.get(id)?.done) fail(`Plan preparation item ${id} must be checked before approval.`);
-  }
-  for (const todo of todos.filter(item => !['T01', 'T02', 'T03'].includes(item.id))) {
-    if (todo.done) fail(`Execution item ${todo.id} must remain unchecked until it is completed.`);
-  }
-
-  const state = {
-    schemaVersion: 1,
-    planPath: relative,
-    status: 'active',
-    conversationId: options.conversationId ?? null,
-    cycleCount: 0,
-    cycles: [],
-    hookFollowups: 0,
-    activatedAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
-  };
-  const approvalRow = /^\s*-\s+\[ \]\s+\[T04\]/m;
-  if (!approvalRow.test(content)) fail('Plan approval TODO [T04] is missing or already checked.');
-  content = content.replace(approvalRow, line => line.replace('[ ]', '[x]'));
-  content = replaceWorkflowStatus(content, 'IN_PROGRESS');
-  assertNoSymlinkPath(ROOT, resolved, 'Plan file');
-  await writeFile(resolved, content, 'utf8');
-  await writeState(state);
-  console.log(`Activated approved plan: ${relative}`);
-  console.log(`TODO items: ${todos.length}. Review/fix/test cycle limit: ${MAX_CYCLES}.`);
-}
-
-async function tickTodo(id, checked = true) {
-  if (!/^T\d{2}$/.test(id)) fail(`Invalid TODO ID: ${id}`);
-  const { state, planPath, content } = await readActivePlan();
-  const section = getSection(content, TODO_HEADING);
-  const before = content.slice(0, section.start);
-  const after = content.slice(section.end);
-  const pattern = new RegExp(`^(\\s*-\\s+\\[)[ xX](\\]\\s+\\[${id}\\])`, 'm');
-  if (!pattern.test(section.text)) fail(`TODO item not found: ${id}`);
-  const body = section.text.replace(pattern, `$1${checked ? 'x' : ' '}$2`);
-  await writeFile(planPath, `${before}${body}${after}`, 'utf8');
-  console.log(`${checked ? 'Checked' : 'Unchecked'} ${id} in ${state.planPath}`);
-}
-
-, 'm');
-    if (!pattern.test(updated)) fail(`Verification Evidence is missing: ${label}`);
-    updated = updated.replace(pattern, '$1 PENDING');
-  }
   const section = getSection(updated, TODO_HEADING);
   const before = updated.slice(0, section.start);
   const after = updated.slice(section.end);
-  let body = section.text;
-  for (let number = 6; number <= 12; number += 1) {
-    const id = `T${String(number).padStart(2, '0')}`;
-    const pattern = new RegExp(`^(\\s*-\\s*\\[)[xX](\\]\\s+\\[${id}\\])`, 'm');
-    body = body.replace(pattern, '$1 $2');
-  }
+  const todoPattern = /^(\\s*-\\s+\\[)[xX](\\]\\s+\\[T(?:0[6-9]|1[0-2])\\])/gm;
+  const body = section.text.replace(todoPattern, '$1 $2');
   return `${before}${body}${after}`;
 }
 
