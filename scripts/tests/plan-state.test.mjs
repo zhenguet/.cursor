@@ -128,6 +128,12 @@ test('cycle PASS is rejected until both reviewers, automated checks, and fronten
   const rejected = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Must not pass'], root);
   assert.equal(rejected.status, 2);
   assert.match(rejected.stderr, /Spec\/scope reviewer/);
+  let currentPlan = await readFile(planPath, 'utf8');
+  currentPlan = currentPlan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  currentPlan = currentPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  currentPlan = currentPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  currentPlan = currentPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — documentation-only test fixture');
+  await writeFile(planPath, currentPlan, 'utf8');
   for (let i = 6; i <= 10; i += 1) {
     const id = `T${String(i).padStart(2, '0')}`;
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', id], root).status, 0);
@@ -141,6 +147,12 @@ test('completion requires all TODO items, a passing cycle, and verification evid
   assert.equal(activate(root).status, 0);
   assert.equal(markImplemented(root).status, 0);
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial checks'], root).status, 0);
+  let initialPlan = await readFile(planPath, 'utf8');
+  initialPlan = initialPlan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  initialPlan = initialPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  initialPlan = initialPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  initialPlan = initialPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — backend-only test');
+  await writeFile(planPath, initialPlan, 'utf8');
   for (let i = 6; i <= 10; i += 1) {
     const id = `T${String(i).padStart(2, '0')}`;
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', id], root).status, 0);
@@ -220,6 +232,13 @@ test('starting a new review cycle invalidates prior evidence and review TODOs', 
   assert.equal(activate(root).status, 0);
   assert.equal(markImplemented(root).status, 0);
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Cycle 1'], root).status, 0);
+  let firstPlan = await readFile(planPath, 'utf8');
+  firstPlan = firstPlan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  firstPlan = firstPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  firstPlan = firstPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  firstPlan = firstPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — no UI behavior changed');
+  firstPlan = firstPlan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
+  await writeFile(planPath, firstPlan, 'utf8');
   for (let i = 6; i <= 10; i += 1) {
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
   }

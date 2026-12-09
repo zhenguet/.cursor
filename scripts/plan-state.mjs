@@ -195,20 +195,24 @@ function resetCycleEvidence(content) {
     'Final diff scope audit'
   ];
   const seen = new Set();
-  const pattern = /^(-\\s*(Spec\\/scope reviewer|Defect\\/regression reviewer|Automated checks|Frontend E2E|Final diff scope audit):)\\s*.*$/gm;
-  const updated = content.replace(pattern, (_line, prefix, label) => {
-    seen.add(label);
-    return `${prefix} PENDING`;
+  const lines = content.split('\n').map(line => {
+    for (const label of labels) {
+      const prefix = \`- \${label}:\`;
+      if (line.startsWith(prefix)) {
+        seen.add(label);
+        return \`\${prefix} PENDING\`;
+      }
+    }
+    const todo = /^(\s*-\s+)\[([xX])\](\s+\[(T\d{2})\])/.exec(line);
+    if (todo) {
+      const number = Number(todo[4].slice(1));
+      if (number >= 6 && number <= 12) return \`\${todo[1]}[ ]\${todo[3]}\${line.slice(todo[0].length)}\`;
+    }
+    return line;
   });
   const missing = labels.filter(label => !seen.has(label));
   if (missing.length) fail('Verification Evidence is missing: ' + missing.join(', '));
-
-  const section = getSection(updated, TODO_HEADING);
-  const before = updated.slice(0, section.start);
-  const after = updated.slice(section.end);
-  const todoPattern = /^(\\s*-\\s+\\[)[xX](\\]\\s+\\[T(?:0[6-9]|1[0-2])\\])/gm;
-  const body = section.text.replace(todoPattern, '$1 $2');
-  return `${before}${body}${after}`;
+  return lines.join('\n');
 }
 
 async function startCycle(options) {
