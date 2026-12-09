@@ -9,6 +9,10 @@ disable-model-invocation: true
 
 Create one Markdown handoff file in the operating system's temporary directory (`$TMPDIR`, otherwise `/tmp`; use `%TEMP%` on Windows). Do not save temporary handoff notes inside the repository unless the user explicitly asks.
 
+## Snapshot freshness
+
+Start the document with the exact creation date and time in ISO 8601 format, including the timezone. State that repository, branch, pull-request, issue, and deployment facts are a snapshot taken at that time and must be rechecked before the next agent acts.
+
 ## Collect
 
 Use the current conversation and verified workspace state. Do not guess or recreate details that are not available.
