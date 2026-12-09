@@ -32,6 +32,7 @@ $requiredPaths = @(
   'prompts/autonomous-execution.md'
   'prompts/context-management.md'
   'prompts/skill-routing.md'
+  'docs/skill-upstream-lock.json'
   'prompts/security-baseline.md'
   'prompts/testing.md'
   'prompts/project-init.md'
@@ -254,6 +255,159 @@ foreach ($filePath in $instructionFiles) {
 $unreferencedSkills = $installedSkillNames.Keys | Where-Object { -not $referencedSkills.ContainsKey($_) } | Sort-Object
 if ($unreferencedSkills.Count -gt 0) {
   $warnings.Add("Skills not directly referenced by AGENTS.md/prompts: $($unreferencedSkills -join ', ')")
+}
+
+# Validate pinned upstream skill provenance and require complete skill coverage.
+$skillLockPath = Join-Path $rootPath 'docs/skill-upstream-lock.json'
+if (Test-Path -LiteralPath $skillLockPath) {
+  try {
+    $skillLock = Get-Content -LiteralPath $skillLockPath -Raw | ConvertFrom-Json
+    if ($skillLock.schemaVersion -ne 1) {
+      $errors.Add('docs/skill-upstream-lock.json must declare schemaVersion: 1')
+    }
+
+    $sourceIds = @{}
+    foreach ($source in @($skillLock.sources)) {
+      if ([string]::IsNullOrWhiteSpace($source.id) -or [string]::IsNullOrWhiteSpace($source.repository)) {
+        $errors.Add('Skill upstream source is missing id or repository')
+        continue
+      }
+      if ($source.commit -notmatch '^[0-9a-f]{40}
+$sizeLimits = @{
+  'AGENTS.md' = 24000
+  'prompts/skill-routing.md' = 12000
+  'prompts/context-management.md' = 6000
+  'prompts/frontend.md' = 8000
+  'prompts/backend.md' = 8000
+  'prompts/backend-node.md' = 8000
+  'prompts/security-baseline.md' = 8000
+  'prompts/project-init.md' = 5000
+  'prompts/project-init-fe.md' = 5000
+  'prompts/project-init-be.md' = 6000
+  'prompts/project-init-split.md' = 7000
+  'prompts/project-init-contract.md' = 5000
+  'prompts/ui-design-to-code.md' = 6000
+}
+
+foreach ($entry in $sizeLimits.GetEnumerator()) {
+  $targetPath = Join-Path $rootPath $entry.Key
+  if (Test-Path -LiteralPath $targetPath) {
+    $length = (Get-Item -LiteralPath $targetPath).Length
+    if ($length -gt $entry.Value) {
+      $errors.Add("Prompt exceeds size guardrail: $($entry.Key) ($length > $($entry.Value) bytes)")
+    }
+  }
+}
+
+# Canonical ownership smoke checks.
+$ownershipChecks = @(
+  @('AGENTS.md', 'existing plan reuse|reuse that file|first unchecked todo|materially different scope')
+  @('AGENTS.md', 'skill-routing.md|context-management.md|autonomous-execution.md')
+  @('prompts/skill-routing.md', 'core engineering|security|invocation discipline|guarded')
+  @('AGENTS.md', 'context-management.md|Autonomous execution|reference-crosscheck.md')
+  @('prompts/context-management.md', 'read-before-load|context lifecycle|graph and symbol discovery|evidence efficiency')
+  @('prompts/autonomous-execution.md', 'existing plan discovery and reuse|first unchecked task-specific todo|do not create a second|resume --reason')
+  @('prompts/review-output-baseline.md', 'severity|finding bar|invariant falsification|spec-scope-reviewer|defect-regression-reviewer|read-only')
+  @('prompts/reference-crosscheck.md', 'Implementation Risk Contract|counterexamples|verification mapping')
+  @('prompts/autonomous-execution.md', 'Agent Execution TODO|cycle-start|Verification Evidence|3 review/fix/test cycles')
+  @('prompts/security-baseline.md', 'authentication|authorization|security verification')
+  @('prompts/ui-design-to-code.md', 'Design Contract|ui-design-validator|frontend.md')
+  @('prompts/project-init-split.md', 'orchestration workflow|child workflows|API contract')
+)
+
+foreach ($check in $ownershipChecks) {
+  $relative = $check[0]
+  $targetPath = Join-Path $rootPath $relative
+  if (Test-Path -LiteralPath $targetPath) {
+    $text = (Get-Content -LiteralPath $targetPath -Raw).ToLowerInvariant()
+    $patterns = $check[1].Split('|')
+    foreach ($pattern in $patterns) {
+      if ($text -notlike "*$($pattern.ToLowerInvariant())*") {
+        $errors.Add("Canonical ownership smoke check failed: $relative missing '$pattern'")
+      }
+    }
+  }
+}
+
+if ($errors.Count -gt 0) {
+  Write-Host 'Workspace prompt validation: FAIL'
+  $errors | ForEach-Object { Write-Host "- $_" }
+  if ($warnings.Count -gt 0) {
+    Write-Host 'Warnings:'
+    $warnings | ForEach-Object { Write-Host "- $_" }
+  }
+  exit 1
+}
+
+Write-Host 'Workspace prompt validation: PASS'
+Write-Host "Prompts checked: $((Get-ChildItem -LiteralPath $promptPath -Filter '*.md' -File).Count)"
+Write-Host "Installed skills discovered: $($installedSkillNames.Count)"
+if ($warnings.Count -gt 0) {
+  Write-Host 'Warnings:'
+  $warnings | ForEach-Object { Write-Host "- $_" }
+}
+Write-Host 'Kernel, canonical owners, prompt references, skill references and bodies, hook config, plan execution state, context policy, size guardrails, and validator paths are consistent.'
+exit 0
+) {
+        $errors.Add("Skill upstream source has an invalid pinned commit: $($source.id)")
+      }
+      if ($sourceIds.ContainsKey($source.id)) {
+        $errors.Add("Duplicate skill upstream source id: $($source.id)")
+      } else {
+        $sourceIds[$source.id] = $true
+      }
+    }
+
+    $lockedSkills = @{}
+    foreach ($skill in @($skillLock.skills)) {
+      if ([string]::IsNullOrWhiteSpace($skill.name) -or [string]::IsNullOrWhiteSpace($skill.source)) {
+        $errors.Add('Skill lock entry is missing name or source')
+        continue
+      }
+      if (-not $sourceIds.ContainsKey($skill.source)) {
+        $errors.Add("Skill lock entry references an unknown source: $($skill.name) -> $($skill.source)")
+      }
+      if ($skill.status -notin @('synced', 'verified-current', 'workspace-adapted', 'partially-synced')) {
+        $errors.Add("Skill lock entry has an invalid sync status: $($skill.name)")
+      }
+      if ($lockedSkills.ContainsKey($skill.name)) {
+        $errors.Add("Duplicate skill lock entry: $($skill.name)")
+        continue
+      }
+
+      $localRelative = if ($skill.localPath) { $skill.localPath } else { "skills/$($skill.name)/SKILL.md" }
+      $localTarget = Join-Path $rootPath $localRelative
+      if (-not (Test-Path -LiteralPath $localTarget)) {
+        $errors.Add("Skill lock entry points to a missing local file: $($skill.name) -> $localRelative")
+      }
+      $lockedSkills[$skill.name] = $true
+    }
+
+    foreach ($localOnly in @($skillLock.localOnlySkills)) {
+      if ([string]::IsNullOrWhiteSpace($localOnly)) { continue }
+      if ($lockedSkills.ContainsKey($localOnly)) {
+        $errors.Add("Skill is both upstream-locked and local-only: $localOnly")
+      }
+      $localPath = Join-Path $skillsPath "$localOnly/SKILL.md"
+      if (-not (Test-Path -LiteralPath $localPath)) {
+        $errors.Add("Local-only skill is missing SKILL.md: $localOnly")
+      }
+      $lockedSkills[$localOnly] = $true
+    }
+
+    foreach ($installedName in $installedSkillNames.Keys) {
+      if (-not $lockedSkills.ContainsKey($installedName)) {
+        $errors.Add("Installed skill is missing from docs/skill-upstream-lock.json: $installedName")
+      }
+    }
+    foreach ($lockedName in $lockedSkills.Keys) {
+      if (-not $installedSkillNames.ContainsKey($lockedName)) {
+        $errors.Add("Skill lock references an uninstalled skill: $lockedName")
+      }
+    }
+  } catch {
+    $errors.Add("Invalid docs/skill-upstream-lock.json: $($_.Exception.Message)")
+  }
 }
 
 # Prompt-size guardrails.
