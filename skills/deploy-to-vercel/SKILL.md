@@ -9,6 +9,10 @@ metadata:
 # Deploy to Vercel
 
 ## Workspace authorization override
+## Legacy local resources
+
+This workspace retains older `resources/deploy.sh`, `resources/deploy-codex.sh`, and `Archive.zip` files from a previous version. They are not referenced by this upstream workflow. Do not execute them as a fallback unless the user explicitly requests that legacy path and its remote endpoint, payload behavior, and returned claim/deployment permissions have been reviewed for the current task.
+
 
 Follow `.cursor/AGENTS.md` before every side effect. A request to deploy does **not** by itself authorize a Git commit, push, branch/ref change, worktree creation, or PR mutation. Perform those Git operations only when the user explicitly requests them in the current turn. When Git integration would normally deploy by push but no Git write is authorized, use a direct CLI deployment if the requested deployment can be completed safely without changing Git history.
 
