@@ -214,7 +214,7 @@ if ($unreferencedSkills.Count -gt 0) {
 
 # Prompt-size guardrails.
 $sizeLimits = @{
-  'AGENTS.md' = 27000
+  'AGENTS.md' = 24000
   'prompts/context-management.md' = 6000
   'prompts/frontend.md' = 8000
   'prompts/backend.md' = 8000
