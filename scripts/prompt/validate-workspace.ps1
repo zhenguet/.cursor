@@ -119,7 +119,7 @@ foreach ($reviewer in @('spec-scope-reviewer.md', 'defect-regression-reviewer.md
 $planStatePath = Join-Path $rootPath 'scripts/plan-state.mjs'
 if (Test-Path -LiteralPath $planStatePath) {
   $planState = Get-Content -LiteralPath $planStatePath -Raw
-  foreach ($command in @('activate', 'tick', 'untick', 'cycle-start', 'cycle-finish', 'complete', 'block', 'status')) {
+  foreach ($command in @('activate', 'tick', 'untick', 'cycle-start', 'cycle-finish', 'complete', 'block', 'resume', 'status')) {
     if ($planState -notmatch "case '$command'") {
       $errors.Add("plan-state.mjs missing command: $command")
     }
@@ -238,6 +238,8 @@ foreach ($entry in $sizeLimits.GetEnumerator()) {
 
 # Canonical ownership smoke checks.
 $ownershipChecks = @(
+  @('AGENTS.md', 'existing plan reuse|reuse that file|first unchecked todo|materially different scope')
+  @('prompts/autonomous-execution.md', 'existing plan discovery and reuse|first unchecked task-specific todo|do not create a second|resume --reason')
   @('prompts/review-output-baseline.md', 'severity|finding bar|invariant falsification|spec-scope-reviewer|defect-regression-reviewer|read-only')
   @('prompts/reference-crosscheck.md', 'Implementation Risk Contract|counterexamples|verification mapping')
   @('prompts/autonomous-execution.md', 'Agent Execution TODO|cycle-start|Verification Evidence|3 review/fix/test cycles')
