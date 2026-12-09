@@ -46,11 +46,14 @@ ON_COLOR_PAIRS = (
 )
 
 SEARCH = SCRIPTS_DIR / "search.py"
-REPO = next(
+REPO = next((
     parent for parent in Path(__file__).resolve().parents
     if (parent / "cli" / "assets" / "skills" / "design-system" / "scripts"
         / "generate-tokens.cjs").is_file()
-)
+), None)
+FULL_CLI_REPO_AVAILABLE = REPO is not None
+if REPO is None:
+    REPO = Path(__file__).resolve().parents[2]
 GENERATE_TOKENS = (
     REPO / "cli" / "assets" / "skills" / "design-system" / "scripts"
     / "generate-tokens.cjs"
@@ -295,6 +298,7 @@ class TokenCliTest(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "Node.js is required to round-trip tokens through generate-tokens.cjs")
+@unittest.skipUnless(FULL_CLI_REPO_AVAILABLE, "requires the full upstream CLI bundle")
 class GenerateTokensRoundTripTest(unittest.TestCase):
     def test_cjs_css_matches_tokens_css_output(self):
         result = generate_design_system(
