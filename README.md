@@ -155,6 +155,29 @@ Use [`mcp.example.json`](mcp.example.json) as the portable baseline and provide 
 
 Never commit production database URIs, internal project paths, or read/write credentials into this general-purpose repository.
 
+## Operational scripts
+
+The optional Windows Cursor cleanup script is non-destructive by default:
+
+```powershell
+# Preview only (default)
+.\cleanup-cursor.ps1
+
+# Preview cache deletion actions
+.\cleanup-cursor.ps1 -Apply -WhatIf
+
+# Remove cache directories only
+.\cleanup-cursor.ps1 -Apply
+
+# Also clean Agent/chat history after a verified database backup
+.\cleanup-cursor.ps1 -Apply -CleanAgentHistory -Confirm
+
+# Remove the legacy state.vscdb.backup only when explicitly requested
+.\cleanup-cursor.ps1 -Apply -RemoveLegacyDatabaseBackup -Confirm
+```
+
+The script never force-closes Cursor. Close Cursor manually before applying cleanup. Agent/chat history and the legacy database backup are retained unless their explicit switches are supplied. The script supports -WhatIf and -Confirm; failed SQLite operations or backup verification stop the run and do not report success.
+
 ## Skill inventory
 
 See [`docs/skill-inventory.md`](docs/skill-inventory.md) for skill status and [`docs/skill-upstream-lock.json`](docs/skill-upstream-lock.json) for pinned upstream commits, source paths, and per-skill sync state. Upstream skills are updated from pinned source commits; workspace adaptations retain local safety rules.

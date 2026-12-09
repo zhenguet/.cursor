@@ -157,6 +157,29 @@ Dùng [`mcp.example.json`](mcp.example.json) làm baseline portable và cấu h�
 
 Không commit production database URI, internal project path hoặc credential có quyền read/write vào repository general-purpose này.
 
+## Script vận hành
+
+Script dọn cache Cursor trên Windows mặc định chỉ hiển thị kế hoạch, không xóa dữ liệu:
+
+```powershell
+# Chỉ xem trước, không thay đổi dữ liệu
+.\cleanup-cursor.ps1
+
+# Xem trước thao tác xóa cache
+.\cleanup-cursor.ps1 -Apply -WhatIf
+
+# Chỉ xóa các thư mục cache
+.\cleanup-cursor.ps1 -Apply
+
+# Xóa lịch sử Agent/chat sau khi tạo và xác minh backup database
+.\cleanup-cursor.ps1 -Apply -CleanAgentHistory -Confirm
+
+# Chỉ xóa state.vscdb.backup cũ khi yêu cầu rõ ràng
+.\cleanup-cursor.ps1 -Apply -RemoveLegacyDatabaseBackup -Confirm
+```
+
+Script không tự ép đóng Cursor. Hãy đóng Cursor thủ công trước khi chạy thao tác xóa. Lịch sử Agent/chat và backup database cũ được giữ mặc định, chỉ xóa khi truyền switch tương ứng. Script hỗ trợ -WhatIf và -Confirm; nếu SQLite hoặc bước xác minh backup thất bại, script dừng và không báo thành công.
+
 ## Skill inventory
 
 Xem [`docs/skill-inventory.md`](docs/skill-inventory.md) để biết trạng thái và mức độ đầy đủ của từng skill. [`docs/skill-upstream-lock.json`](docs/skill-upstream-lock.json) ghi lại repository, commit nguồn, đường dẫn và trạng thái đồng bộ của từng skill. Các bản workspace-adapted giữ nguyên quy tắc an toàn nội bộ, không bị ghi đè mù quáng bởi upstream.
