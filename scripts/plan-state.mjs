@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
+import { assertNoSymlinkPath, resolveWorkspacePath } from './safe-workspace-path.mjs';
 
-const ROOT = process.cwd();
+const ROOT = realpathSync(process.cwd());
 const STATE_DIR = path.join(ROOT, '.cursor', 'runtime');
 const STATE_PATH = path.join(STATE_DIR, 'active-plan.json');
 const TODO_HEADING = '## Agent Execution TODO';
@@ -31,12 +33,11 @@ function parseArgs(argv) {
 }
 
 function resolveInsideRoot(inputPath) {
-  const resolved = path.resolve(ROOT, inputPath);
-  const relative = path.relative(ROOT, resolved);
-  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
-    fail(`Path must point to a file inside the workspace: ${inputPath}`);
+  try {
+    return resolveWorkspacePath(ROOT, inputPath, 'Workspace file');
+  } catch (error) {
+    fail(error.message);
   }
-  return { resolved, relative: relative.split(path.sep).join('/') };
 }
 
 function getSection(content, heading) {
@@ -67,6 +68,7 @@ function parseTodos(content) {
 
 async function readState() {
   try {
+    assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
     return JSON.parse(await readFile(STATE_PATH, 'utf8'));
   } catch (error) {
     if (error.code === 'ENOENT') fail('No active plan. Activate an approved plan first.', 2);
@@ -75,9 +77,12 @@ async function readState() {
 }
 
 async function writeState(state) {
+  assertNoSymlinkPath(ROOT, STATE_DIR, 'Execution state directory');
   await mkdir(STATE_DIR, { recursive: true });
-  state.updatedAt = new Date().toISOString();
+  assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
   const temporary = `${STATE_PATH}.tmp`;
+  assertNoSymlinkPath(ROOT, temporary, 'Execution state temporary file');
+  state.updatedAt = new Date().toISOString();
   await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
   await rename(temporary, STATE_PATH);
 }
@@ -86,6 +91,7 @@ async function readActivePlan() {
   const state = await readState();
   if (state.status !== 'active') fail(`Plan is not active (status: ${state.status}).`);
   const { resolved } = resolveInsideRoot(state.planPath);
+  assertNoSymlinkPath(ROOT, resolved, 'Active plan');
   const content = await readFile(resolved, 'utf8');
   return { state, planPath: resolved, content, todos: parseTodos(content) };
 }
@@ -112,6 +118,8 @@ function replaceCycleRow(content, number, status, summary) {
 async function activate(options) {
   if (!options.plan) fail('Usage: activate --plan <workspace-relative-plan-path> [--conversation-id <id>]');
   const { resolved, relative } = resolveInsideRoot(options.plan);
+  assertNoSymlinkPath(ROOT, STATE_DIR, 'Execution state directory');
+  assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
   if (!relative.endsWith('.plan.md')) fail('Execution plan must use the .plan.md extension.');
 
   let existing = null;
@@ -157,6 +165,7 @@ async function activate(options) {
   if (!approvalRow.test(content)) fail('Plan approval TODO [T04] is missing or already checked.');
   content = content.replace(approvalRow, line => line.replace('[ ]', '[x]'));
   content = replaceWorkflowStatus(content, 'IN_PROGRESS');
+  assertNoSymlinkPath(ROOT, resolved, 'Plan file');
   await writeFile(resolved, content, 'utf8');
   await writeState(state);
   console.log(`Activated approved plan: ${relative}`);
@@ -172,8 +181,40 @@ async function tickTodo(id, checked = true) {
   const pattern = new RegExp(`^(\\s*-\\s+\\[)[ xX](\\]\\s+\\[${id}\\])`, 'm');
   if (!pattern.test(section.text)) fail(`TODO item not found: ${id}`);
   const body = section.text.replace(pattern, `$1${checked ? 'x' : ' '}$2`);
+  assertNoSymlinkPath(ROOT, planPath, 'Active plan');
   await writeFile(planPath, `${before}${body}${after}`, 'utf8');
   console.log(`${checked ? 'Checked' : 'Unchecked'} ${id} in ${state.planPath}`);
+}
+
+function resetCycleEvidence(content) {
+  const labels = [
+    'Spec/scope reviewer',
+    'Defect/regression reviewer',
+    'Automated checks',
+    'Frontend E2E',
+    'Final diff scope audit'
+  ];
+  const seen = new Set();
+  const lines = content.split('\n').map(line => {
+    for (const label of labels) {
+      const prefix = '- ' + label + ':';
+      if (line.startsWith(prefix)) {
+        seen.add(label);
+        return prefix + ' PENDING';
+      }
+    }
+    const todo = /^(\s*-\s+)\[([xX])\](\s+\[(T\d{2})\])/.exec(line);
+    if (todo) {
+      const number = Number(todo[4].slice(1));
+      if (number >= 6 && number <= 12) {
+        return todo[1] + '[ ]' + todo[3] + line.slice(todo[0].length);
+      }
+    }
+    return line;
+  });
+  const missing = labels.filter(label => !seen.has(label));
+  if (missing.length) fail('Verification Evidence is missing: ' + missing.join(', '));
+  return lines.join('\n');
 }
 
 async function startCycle(options) {
@@ -186,6 +227,7 @@ async function startCycle(options) {
   if (last && last.result === 'PASS') fail('The previous cycle passed; the plan should be completed, not restarted.');
   state.cycleCount += 1;
   const reason = options.reason ?? 'Review/fix/test cycle';
+  const resetContent = resetCycleEvidence(content);
   state.cycles.push({
     number: state.cycleCount,
     status: 'IN_PROGRESS',
@@ -195,7 +237,9 @@ async function startCycle(options) {
     result: null,
     summary: null
   });
-  await writeFile(planPath, replaceCycleRow(content, state.cycleCount, 'IN_PROGRESS', reason), 'utf8');
+  const cycleContent = replaceCycleRow(resetContent, state.cycleCount, 'IN_PROGRESS', reason);
+  assertNoSymlinkPath(ROOT, planPath, 'Active plan');
+  await writeFile(planPath, cycleContent, 'utf8');
   await writeState(state);
   console.log(`Started cycle ${state.cycleCount}/${MAX_CYCLES}.`);
 }
@@ -204,7 +248,7 @@ async function finishCycle(options) {
   const result = String(options.result ?? '').toUpperCase();
   if (!['PASS', 'FINDINGS', 'BLOCKED'].includes(result)) fail('Usage: cycle-finish --result PASS|FINDINGS|BLOCKED --summary <text>');
   if (!options.summary?.trim()) fail('Cycle summary is required.');
-  const { state, planPath, content } = await readActivePlan();
+  const { state, planPath, content, todos } = await readActivePlan();
   const cycle = state.cycles.at(-1);
   if (!cycle || cycle.status !== 'IN_PROGRESS') fail('No in-progress cycle to finish.');
   if (result === 'PASS') {
@@ -216,7 +260,14 @@ async function finishCycle(options) {
       ['Frontend E2E', /^-\s+Frontend E2E:\s+(?:PASS|N\/A\s+—\s+.+)\s*$/m]
     ];
     const missing = cycleChecks.filter(([, pattern]) => !pattern.test(evidence)).map(([label]) => label);
-    if (missing.length) fail('Cannot mark cycle PASS. Missing verification evidence: ' + missing.join(', '), 2);
+    const requiredTodos = ['T06', 'T07', 'T08', 'T09', 'T10'];
+    const incompleteTodos = requiredTodos.filter(id => !todos.find(todo => todo.id === id)?.done);
+    if (missing.length || incompleteTodos.length) {
+      const reasons = [];
+      if (missing.length) reasons.push('verification evidence: ' + missing.join(', '));
+      if (incompleteTodos.length) reasons.push('unchecked TODOs: ' + incompleteTodos.join(', '));
+      fail('Cannot mark cycle PASS. ' + reasons.join('; '), 2);
+    }
   }
   cycle.status = result;
   cycle.result = result;
@@ -228,6 +279,7 @@ async function finishCycle(options) {
     state.blockReason = cycle.summary;
     nextContent = replaceWorkflowStatus(nextContent, 'BLOCKED', cycle.summary);
   }
+  assertNoSymlinkPath(ROOT, planPath, 'Active plan');
   await writeFile(planPath, nextContent, 'utf8');
   await writeState(state);
   console.log(`Cycle ${cycle.number} finished: ${result}.`);
@@ -257,6 +309,7 @@ async function complete() {
   if (!evidence.ok) fail(`Cannot complete: ${evidence.reason}.`, 2);
   state.status = 'completed';
   state.completedAt = new Date().toISOString();
+  assertNoSymlinkPath(ROOT, planPath, 'Active plan');
   await writeFile(planPath, replaceWorkflowStatus(content, 'COMPLETED'), 'utf8');
   await writeState(state);
   console.log(`COMPLETED: ${state.planPath}`);
@@ -267,6 +320,7 @@ async function resume(options) {
   const state = await readState();
   if (state.status !== 'blocked') fail(`Cannot resume a plan unless it is BLOCKED (current status: ${state.status}).`, 2);
   const { resolved } = resolveInsideRoot(state.planPath);
+  assertNoSymlinkPath(ROOT, resolved, 'Active plan');
   const content = await readFile(resolved, 'utf8');
   parseTodos(content);
   const lastCycle = state.cycles.at(-1);
@@ -279,6 +333,7 @@ async function resume(options) {
   state.resumeReason = options.reason.trim();
   state.resumedAt = new Date().toISOString();
   state.hookFollowups = 0;
+  assertNoSymlinkPath(ROOT, resolved, 'Active plan');
   await writeFile(resolved, replaceWorkflowStatus(content, 'IN_PROGRESS', `resumed: ${state.resumeReason}`), 'utf8');
   await writeState(state);
   console.log(`Resumed existing plan: ${state.planPath}. Existing TODOs and cycle history were preserved.`);
@@ -289,6 +344,7 @@ async function block(options) {
   const { state, planPath, content } = await readActivePlan();
   state.status = 'blocked';
   state.blockReason = options.reason.trim();
+  assertNoSymlinkPath(ROOT, planPath, 'Active plan');
   await writeFile(planPath, replaceWorkflowStatus(content, 'BLOCKED', state.blockReason), 'utf8');
   await writeState(state);
   console.log(`BLOCKED: ${state.blockReason}`);

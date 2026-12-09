@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
+import { assertNoSymlinkPath, resolveWorkspacePath } from '../scripts/safe-workspace-path.mjs';
 
-const ROOT = process.cwd();
+const ROOT = realpathSync(process.cwd());
 const STATE_DIR = path.join(ROOT, '.cursor', 'runtime');
 const STATE_PATH = path.join(STATE_DIR, 'active-plan.json');
 const MAX_FOLLOWUPS = 5;
@@ -18,9 +20,12 @@ async function readStdin() {
 }
 
 async function saveState(state) {
+  assertNoSymlinkPath(ROOT, STATE_DIR, 'Execution state directory');
   await mkdir(STATE_DIR, { recursive: true });
-  state.updatedAt = new Date().toISOString();
+  assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
   const temporary = `${STATE_PATH}.tmp`;
+  assertNoSymlinkPath(ROOT, temporary, 'Execution state temporary file');
+  state.updatedAt = new Date().toISOString();
   await writeFile(temporary, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
   await rename(temporary, STATE_PATH);
 }
@@ -60,7 +65,10 @@ async function main() {
   if (payload.status !== 'completed') { output(); return; }
 
   let state;
-  try { state = JSON.parse(await readFile(STATE_PATH, 'utf8')); } catch { output(); return; }
+  try {
+    assertNoSymlinkPath(ROOT, STATE_PATH, 'Execution state');
+    state = JSON.parse(await readFile(STATE_PATH, 'utf8'));
+  } catch { output(); return; }
   if (state.status !== 'active') { output(); return; }
   if (state.conversationId && payload.conversation_id && state.conversationId !== payload.conversation_id) { output(); return; }
   if (!state.conversationId && payload.conversation_id) {
@@ -68,9 +76,10 @@ async function main() {
     await saveState(state);
   }
 
-  const planPath = path.resolve(ROOT, state.planPath);
-  const relative = path.relative(ROOT, planPath);
-  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+  let planPath;
+  try {
+    planPath = resolveWorkspacePath(ROOT, state.planPath, 'Active plan').resolved;
+  } catch {
     state.status = 'blocked';
     state.blockReason = 'Active plan path escaped the workspace root.';
     await saveState(state);
@@ -79,7 +88,10 @@ async function main() {
   }
 
   let content;
-  try { content = await readFile(planPath, 'utf8'); } catch {
+  try {
+    assertNoSymlinkPath(ROOT, planPath, 'Active plan');
+    content = await readFile(planPath, 'utf8');
+  } catch {
     state.status = 'blocked';
     state.blockReason = `Active plan file is missing: ${state.planPath}`;
     await saveState(state);

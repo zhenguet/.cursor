@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -128,6 +128,18 @@ test('cycle PASS is rejected until both reviewers, automated checks, and fronten
   const rejected = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Must not pass'], root);
   assert.equal(rejected.status, 2);
   assert.match(rejected.stderr, /Spec\/scope reviewer/);
+  let currentPlan = await readFile(planPath, 'utf8');
+  currentPlan = currentPlan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  currentPlan = currentPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  currentPlan = currentPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  currentPlan = currentPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — documentation-only test fixture');
+  await writeFile(planPath, currentPlan, 'utf8');
+  for (let i = 6; i <= 10; i += 1) {
+    const id = `T${String(i).padStart(2, '0')}`;
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', id], root).status, 0);
+  }
+  const passed = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Fresh reviews and tests passed'], root);
+  assert.equal(passed.status, 0, passed.stderr);
 });
 
 test('completion requires all TODO items, a passing cycle, and verification evidence', async t => {
@@ -135,11 +147,25 @@ test('completion requires all TODO items, a passing cycle, and verification evid
   assert.equal(activate(root).status, 0);
   assert.equal(markImplemented(root).status, 0);
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial checks'], root).status, 0);
+  let initialPlan = await readFile(planPath, 'utf8');
+  initialPlan = initialPlan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  initialPlan = initialPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  initialPlan = initialPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  initialPlan = initialPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — backend-only test');
+  await writeFile(planPath, initialPlan, 'utf8');
+  for (let i = 6; i <= 10; i += 1) {
+    const id = `T${String(i).padStart(2, '0')}`;
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', id], root).status, 0);
+  }
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Reviews and tests passed'], root).status, 0);
 
   const premature = runScript(PLAN_STATE_SCRIPT, ['complete'], root);
   assert.equal(premature.status, 2);
   assert.match(premature.stderr, /Unchecked TODOs/);
+
+  let finalPlan = await readFile(planPath, 'utf8');
+  finalPlan = finalPlan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
+  await writeFile(planPath, finalPlan, 'utf8');
 
   for (let i = 5; i <= 12; i += 1) {
     const id = `T${String(i).padStart(2, '0')}`;
@@ -205,11 +231,70 @@ test('resume continues an already-started third cycle without opening a fourth',
   assert.match(fourthCycle.stderr, /Maximum of 3/);
 });
 
+test('starting a new review cycle invalidates prior evidence and review TODOs', async t => {
+  const { root, planPath } = await fixture(t);
+  assert.equal(activate(root).status, 0);
+  assert.equal(markImplemented(root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Cycle 1'], root).status, 0);
+  let firstPlan = await readFile(planPath, 'utf8');
+  firstPlan = firstPlan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  firstPlan = firstPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  firstPlan = firstPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  firstPlan = firstPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — no UI behavior changed');
+  firstPlan = firstPlan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
+  await writeFile(planPath, firstPlan, 'utf8');
+  for (let i = 6; i <= 10; i += 1) {
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
+  }
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'FINDINGS', '--summary', 'One in-scope finding requires correction'], root).status, 0);
+  const second = runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Cycle 2 after correction'], root);
+  assert.equal(second.status, 0, second.stderr);
+  const plan = await readFile(planPath, 'utf8');
+  const evidence = plan.split('## Verification Evidence')[1];
+  for (const label of ['Spec/scope reviewer', 'Defect/regression reviewer', 'Automated checks', 'Frontend E2E', 'Final diff scope audit']) {
+    assert.match(evidence, new RegExp(label.replace('/', '\\/') + ': PENDING'));
+  }
+  for (let i = 6; i <= 12; i += 1) {
+    assert.match(plan, new RegExp(`- \\[ \\] \\[T${String(i).padStart(2, '0')}\\]`));
+  }
+});
+
+test('plan activation rejects symlinked plan and runtime paths', async t => {
+  const first = await fixture(t);
+  const outsidePlan = path.join(first.root, 'outside.plan.md');
+  await writeFile(outsidePlan, await readFile(first.planPath, 'utf8'), 'utf8');
+  await rm(first.planPath);
+  await symlink(outsidePlan, first.planPath);
+  const linkedPlan = activate(first.root, first.relativePlan);
+  assert.notEqual(linkedPlan.status, 0);
+  assert.match(linkedPlan.stderr, /symbolic link/i);
+
+  const second = await fixture(t);
+  const outsideRuntime = path.join(second.root, 'outside-runtime');
+  await mkdir(outsideRuntime);
+  await symlink(outsideRuntime, path.join(second.root, '.cursor', 'runtime'));
+  const linkedRuntime = activate(second.root, second.relativePlan);
+  assert.notEqual(linkedRuntime.status, 0);
+  assert.match(linkedRuntime.stderr, /symbolic link/i);
+  assert.match(await readFile(second.planPath, 'utf8'), /AWAITING_APPROVAL/);
+});
+
 test('completed plans cannot be activated again for the same scope', async t => {
   const { root } = await fixture(t);
   assert.equal(activate(root).status, 0);
   assert.equal(markImplemented(root).status, 0);
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial checks'], root).status, 0);
+  const planPath = path.join(root, '.cursor', 'plans', 'task.plan.md');
+  let plan = await readFile(planPath, 'utf8');
+  plan = plan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  plan = plan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  plan = plan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  plan = plan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — no UI behavior changed');
+  plan = plan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
+  await writeFile(planPath, plan, 'utf8');
+  for (let i = 6; i <= 10; i += 1) {
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
+  }
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Checks passed'], root).status, 0);
   for (let i = 5; i <= 12; i += 1) {
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
