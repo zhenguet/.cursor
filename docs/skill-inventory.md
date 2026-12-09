@@ -10,20 +10,23 @@ It answers three questions:
 2. Is it relevant to software development?
 3. Should it be auto-routed, conditionally routed, or kept manual-only?
 
-This is **inventory/reference material**, not a second global policy source. `AGENTS.md` remains the canonical owner for routing policy.
+This is **inventory/reference material**, not the routing policy source. `prompts/skill-routing.md` owns skill selection; `AGENTS.md` owns global safety, risk, scope, and approval.
 
 ## Status definitions
 
+The canonical status vocabulary and invocation rules live in `prompts/skill-routing.md`:
+
 | Status | Meaning |
 |---|---|
-| `ROUTED` | Reachable from `AGENTS.md` or a primary prompt for normal software work. |
-| `CONDITIONAL` | Software-relevant, but only load when the task signal matches. |
-| `MANUAL` | Useful software workflow, but user-invoked or operational; do not load automatically. |
-| `INDIRECT` | Normally reached through another skill/workflow rather than direct task routing. |
-| `NON-CORE` | Not a core software-development capability; keep available only for its specialized purpose. |
-| `GUARDED` | Software-relevant but contains behavior that conflicts with workspace kernel rules; do not auto-route until explicitly reconciled. |
+| `CORE` | Recurring engineering capability, loaded only when its trigger matches |
+| `CONDITIONAL` | Specialized capability loaded only for a defined task signal |
+| `MANUAL` | User-invoked workflow; never auto-run |
+| `DELEGATOR` | Intentionally small wrapper that calls another skill |
+| `TOOL-SPECIFIC` | Depends on a named runtime such as Claude Code |
+| `NON-CORE` | Specialized utility outside normal software implementation |
+| `GUARDED` | Contains side effects or conflicting defaults; requires the AGENTS.md safety gate |
 
-`Unused` means **not auto-routed by the normal implementation/review prompts**. It does not mean the skill can never be invoked manually.
+`Not auto-routed` does not mean missing or empty. A skill can be manual, conditional, tool-specific, non-core, or a deliberate delegator.
 
 ## Current routing / usage inventory
 
@@ -31,31 +34,31 @@ This is **inventory/reference material**, not a second global policy source. `AG
 
 | Skill | Status | Software relevance | Current entry point / use |
 |---|---|---|---|
-| `backend-contract-validation` | ROUTED | High | `backend.md`, `backend-node.md` |
-| `backend-state-transition` | ROUTED | High | `backend.md`, `backend-node.md` |
-| `code-review` | ROUTED | High | `AGENTS.md` review routing |
-| `codebase-design` | ROUTED | High | `AGENTS.md`, `refactor.md` when boundary design changes |
-| `cross-layer-contract` | ROUTED | High | `frontend.md`, backend prompts, UI workflow |
-| `diagnosing-bugs` | ROUTED | High | `AGENTS.md` hard bug/regression routing |
-| `domain-modeling` | ROUTED/CONDITIONAL | High | `AGENTS.md` and advanced planning workflows |
-| `improve-codebase-architecture` | ROUTED | High | `AGENTS.md`, `refactor.md` when cross-cutting |
-| `tdd` | ROUTED | High | `AGENTS.md`, `testing.md` when test-first |
-| `ui-design-to-code` | ROUTED | High | UI design workflow |
-| `ui-design-validator` | ROUTED | High | UI design workflow |
-| `ui-interaction-contract` | ROUTED | High | FE/UI interaction workflows |
+| `backend-contract-validation` | CORE | High | `backend.md`, `backend-node.md` |
+| `backend-state-transition` | CORE | High | `backend.md`, `backend-node.md` |
+| `code-review` | CORE | High | `AGENTS.md` review routing |
+| `codebase-design` | CONDITIONAL | High | `AGENTS.md`, `refactor.md` when boundary design changes |
+| `cross-layer-contract` | CORE | High | `frontend.md`, backend prompts, UI workflow |
+| `diagnosing-bugs` | CORE | High | `AGENTS.md` hard bug/regression routing |
+| `domain-modeling` | CONDITIONAL | High | `AGENTS.md` and advanced planning workflows |
+| `improve-codebase-architecture` | MANUAL | High | Explicit architecture scan; invokes only after the user selects work |
+| `tdd` | CONDITIONAL | High | `AGENTS.md`, `testing.md` when test-first |
+| `ui-design-to-code` | CONDITIONAL | High | UI design workflow |
+| `ui-design-validator` | CONDITIONAL | High | UI design workflow |
+| `ui-interaction-contract` | CORE | High | FE/UI interaction workflows |
 | `ui-ux-pro-max` | CONDITIONAL | High | FE design/UX decision when its trigger matches |
 | `vercel-composition-patterns` | CONDITIONAL | High for React | `frontend-vercel-skills.md` |
 | `vercel-react-best-practices` | CONDITIONAL | High for React/Next | `frontend-vercel-skills.md` |
 | `vercel-react-native-skills` | CONDITIONAL | High for React Native | `frontend-vercel-skills.md` |
 | `vercel-react-view-transitions` | CONDITIONAL | High for React/Next motion | `frontend-vercel-skills.md`, `animation-checklist.md` |
 | `web-design-guidelines` | CONDITIONAL | High for web UX/a11y | `frontend-vercel-skills.md` |
-| `vercel-optimize` | MANUAL/CONDITIONAL | High for deployed Vercel audits | `vercel-optimize.md` |
-| `deploy-to-vercel` | MANUAL | High for deployment | Explicit deployment request |
-| `vercel-cli-with-tokens` | MANUAL | High for Vercel auth/setup | Explicit credential/CLI setup |
+| `vercel-optimize` | MANUAL | High for deployed Vercel audits | `vercel-optimize.md` |
+| `deploy-to-vercel` | GUARDED | High for deployment | Explicit deployment request; Git push remains separately gated |
+| `vercel-cli-with-tokens` | GUARDED | High for Vercel auth/setup | Explicit setup; token values must never be printed or requested in chat |
 | `setup-ts-deep-modules` | MANUAL | High for TypeScript architecture | Explicit deep-module/package-boundary setup |
-| `resolving-merge-conflicts` | MANUAL | High | Explicit merge/rebase conflict |
-| `setup-pre-commit` | MANUAL | High | Explicit pre-commit/Husky setup |
-| `migrate-to-shoehorn` | MANUAL | Medium/High | Explicit migration task |
+| `resolving-merge-conflicts` | GUARDED | High | Resolve only; no automatic abort, commit, or rebase continuation |
+| `setup-pre-commit` | GUARDED | High | Explicit setup; verify without creating a commit |
+| `migrate-to-shoehorn` | CONDITIONAL | Medium/High | Explicit migration task |
 
 ### Security — curated upstream-derived skills
 
@@ -73,19 +76,19 @@ These skills were selected from high-signal public security skill repositories a
 
 | Skill | Status | Software relevance | Use |
 |---|---|---|---|
-| `prototype` | MANUAL | High | Prototype UI/state/logic to answer a design question |
-| `research` | MANUAL | High | Technical/API/documentation research |
+| `prototype` | CONDITIONAL | High | Prototype UI/state/logic to answer a design question |
+| `research` | CONDITIONAL | High | Primary-source research in the current session with citations |
 | `to-spec` | MANUAL | High | Turn discussion into an implementation spec |
 | `to-tickets` | MANUAL | High | Break approved work into tracer-bullet tickets |
-| `implement-spec` | MANUAL/GUARDED | High | Implement an approved to-spec/to-tickets graph; do not auto-route (may conflict with explicit Git-write policy depending on tracker workflow) |
+| `implement-spec` | GUARDED | High | Implement an approved to-spec/to-tickets graph; do not auto-route (may conflict with explicit Git-write policy depending on tracker workflow) |
 | `pr` | MANUAL | High | Draft PR body from a fixed template |
 | `retro` | MANUAL | Medium/High | Session retrospective for agent-environment improvements |
 | `triage` | MANUAL | High | Issue/PR triage and agent-ready briefs |
 | `wayfinder` | MANUAL | High | Very large multi-session engineering planning |
-| `grill-me` | CONDITIONAL | Medium/High | Clarify and challenge plans/decisions |
-| `grill-with-docs` | CONDITIONAL | Medium/High | Plan interrogation with documentation context |
-| `grilling` | CONDITIONAL | Medium/High | Requirement/domain clarification |
-| `handoff` | MANUAL | Medium | Agent/human handoff workflow |
+| `grill-me` | DELEGATOR | Medium/High | Clarify and challenge plans/decisions |
+| `grill-with-docs` | DELEGATOR | Medium/High | Plan interrogation with documentation context |
+| `grilling` | CONDITIONAL | Medium/High | User asks to challenge a plan or decision |
+| `handoff` | MANUAL | Medium | Portable handoff file with verified state and next steps |
 | `chief-of-staff` | MANUAL/NON-CORE | Medium | Long-running multi-subagent coordination; user-invoked only |
 
 ### Runtime / toolchain / platform — software-relevant but specialized
@@ -94,66 +97,52 @@ These skills were selected from high-signal public security skill repositories a
 |---|---|---|---|
 | `setup-matt-pocock-skills` | MANUAL | Medium | Install/configure the upstream skill collection |
 | `wizard` | MANUAL | High | Credentials, infrastructure, third-party setup, one-off cutover/migration |
-| `git-guardrails-claude-code` | NON-CORE | Medium | Claude Code-specific Git guardrails; not a Cursor core workflow |
-| `claude-handoff` | NON-CORE | Medium | Claude-specific handoff |
+| `git-guardrails-claude-code` | TOOL-SPECIFIC | Medium | Claude Code-specific Git hooks; not a Cursor core workflow |
+| `claude-handoff` | TOOL-SPECIFIC | Medium | Claude Code background-agent handoff only |
 
 ### Non-core / educational / writing / meta skills
 
 | Skill | Status | Software relevance | Reason |
 |---|---|---|---|
 | `ask-matt` | NON-CORE | Low/Medium | External expert/persona consultation rather than engineering capability |
-| `caveman` | NON-CORE | Low | Output/token compression, not software engineering |
+| `caveman` | CORE | Low | Required workspace communication mode for chat; not applied to persisted artifacts |
 | `loop-me` | NON-CORE | Low/Medium | Generic process loop rather than software-specific capability |
-| `scaffold-exercises` | NON-CORE | Medium | Educational exercise/scaffolding rather than production engineering |
+| `scaffold-exercises` | CONDITIONAL | Medium | Only when scaffolding coding exercises/course material |
 | `teach` | NON-CORE | Medium | Teaching/learning workflow |
 | `to-questionnaire` | NON-CORE | Medium | Requirements/questionnaire workflow; useful in product discovery but not implementation core |
 | `wait-what` | NON-CORE | Unknown until task signal | Meta/interaction utility; not part of normal software routing |
 | `writing-beats` | NON-CORE | Low | Long-form writing workflow |
-| `writing-for-agents` | NON-CORE | Medium | Documentation/agent-content authoring, not implementation |
+| `writing-for-agents` | CONDITIONAL | Medium | Author/edit agent instructions, prompts, skills, or CLAUDE.md |
 | `writing-fragments` | NON-CORE | Low | Writing fragments |
-| `writing-guidelines` | NON-CORE | Medium | Documentation/content quality; not core coding |
+| `writing-guidelines` | CONDITIONAL | Medium | Explicit prose/documentation style audit |
 | `writing-shape` | NON-CORE | Low/Medium | Writing structure |
-| `implement` | GUARDED | High | Software implementation skill, but its current SKILL.md instructs the agent to commit automatically; that conflicts with `.cursor/AGENTS.md` Git-write policy. Do not auto-route it. |
+| `implement` | GUARDED | High | User-invoked implementation entry; rewritten to obey approved-plan and explicit Git-write policy |
 
-## Skills intentionally not used by normal FE/BE implementation
+## Content completeness audit
 
-These are **not missing** from the workspace. They are intentionally outside normal auto-routing because they are specialized or user-invoked.
+The current tree contains **61 skill directories and 61 `SKILL.md` files**. No skill directory is missing its entry file. A file that is not auto-routed is not necessarily empty or incomplete.
 
-```text
-ask-matt
-caveman
-chief-of-staff
-claude-handoff
-git-guardrails-claude-code
-handoff
-implement-spec
-loop-me
-migrate-to-shoehorn
-pr
-prototype
-research
-resolving-merge-conflicts
-retro
-scaffold-exercises
-setup-matt-pocock-skills
-setup-pre-commit
-setup-ts-deep-modules
-teach
-to-questionnaire
-to-spec
-to-tickets
-triage
-wayfinder
-wait-what
-wizard
-writing-beats
-writing-for-agents
-writing-fragments
-writing-guidelines
-writing-shape
-```
+Short entries are intentional only when their role is narrow:
 
-Security skills are deliberately excluded from this manual-only list because they are now conditionally routed by `project-init-fe.md`, `project-init-be.md`, `AGENTS.md`, and `security-baseline.md`.
+| Skill | Current role | Why it stays short |
+|---|---|---|
+| `grill-me` | DELEGATOR | Calls the full `grilling` interview workflow |
+| `grill-with-docs` | DELEGATOR | Calls `grilling` and `domain-modeling`; avoids duplicating their procedures |
+| `wait-what` | NON-CORE command | A one-shot request to re-explain a previous answer, not a multi-step engineering workflow |
+
+The following entries were strengthened because their previous content was too thin, relied on unavailable background execution, or contained unsafe defaults:
+
+| Skill | Problem addressed |
+|---|---|
+| `research` | Replaced assumed background-agent delegation with a synchronous, primary-source research workflow and evidence table |
+| `resolving-merge-conflicts` | Removed unconditional abort/continue/commit behavior; added conflict-intent and verification steps |
+| `handoff` | Added verified workspace state, scope, checks, Git state, redaction, and next-action structure |
+| `implement` | Aligned implementation with approved-plan, scope, review/test, and Git authorization gates |
+| `implement-spec` | Gated branch/worktree, PR, merge, and external tracker mutations |
+| `setup-pre-commit` | Removed automatic commit; verification no longer needs to create one |
+| `vercel-cli-with-tokens` | Prevented token output and added explicit approval for project/environment/billing mutations |
+
+Do not inflate deliberate wrappers or command skills just to meet a file-size target. Enrich skills when they lack an executable workflow, evidence rules, safety boundaries, or completion criteria.
 
 ## Missing / stale routing discovered during sync review
 
@@ -189,4 +178,4 @@ After every upstream skill sync or security-skill addition:
 5. Resolve routing drift in `AGENTS.md` / `prompts/`, not inside upstream-derived skills.
 6. For local adaptations, preserve source attribution and document what was intentionally omitted or changed.
 
-This inventory is documentation, not an execution contract.
+Routing authority is `prompts/skill-routing.md`. This inventory records the installed tree, completeness findings, and provenance; do not copy its whole table into `AGENTS.md`.
