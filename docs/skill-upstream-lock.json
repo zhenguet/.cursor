@@ -47,6 +47,41 @@
   ],
   "skills": [
     {
+      "name": "anthropic-devsecops-security-scanning",
+      "source": "anthropic-cybersecurity-community",
+      "path": "skills/implementing-devsecops-security-scanning/SKILL.md",
+      "localPath": "skills/anthropic-devsecops-security-scanning/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "LICENSE",
+        "references/api-reference.md",
+        "scripts/agent.py"
+      ]
+    },
+    {
+      "name": "anthropic-malicious-npm-package-triage",
+      "source": "anthropic-cybersecurity-community",
+      "path": "skills/detecting-malicious-npm-packages/SKILL.md",
+      "localPath": "skills/anthropic-malicious-npm-package-triage/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "anthropic-opa-policy-as-code",
+      "source": "anthropic-cybersecurity-community",
+      "path": "skills/implementing-policy-as-code-with-open-policy-agent/SKILL.md",
+      "localPath": "skills/anthropic-opa-policy-as-code/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "LICENSE",
+        "assets/template.md",
+        "references/api-reference.md",
+        "references/standards.md",
+        "references/workflows.md",
+        "scripts/agent.py",
+        "scripts/process.py"
+      ]
+    },
+    {
       "name": "ask-matt",
       "source": "mattpocock",
       "path": "skills/engineering/ask-matt/SKILL.md",
@@ -75,6 +110,12 @@
       "source": "mattpocock",
       "path": "skills/engineering/codebase-design/SKILL.md",
       "status": "synced"
+    },
+    {
+      "name": "deploy-to-vercel",
+      "source": "vercel",
+      "path": "skills/deploy-to-vercel/SKILL.md",
+      "status": "workspace-adapted"
     },
     {
       "name": "diagnosing-bugs",
@@ -119,15 +160,15 @@
       "status": "workspace-adapted"
     },
     {
-      "name": "implement-spec",
-      "source": "mattpocock",
-      "path": "skills/engineering/implement-spec/SKILL.md",
-      "status": "workspace-adapted"
-    },
-    {
       "name": "implement",
       "source": "mattpocock",
       "path": "skills/engineering/implement/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "implement-spec",
+      "source": "mattpocock",
+      "path": "skills/engineering/implement-spec/SKILL.md",
       "status": "workspace-adapted"
     },
     {
@@ -227,15 +268,85 @@
       "status": "synced"
     },
     {
+      "name": "trailofbits-sharp-edges",
+      "source": "trailofbits",
+      "path": "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+      "localPath": "skills/trailofbits-sharp-edges/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "trailofbits-variant-analysis",
+      "source": "trailofbits",
+      "path": "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+      "localPath": "skills/trailofbits-variant-analysis/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
       "name": "triage",
       "source": "mattpocock",
       "path": "skills/engineering/triage/SKILL.md",
       "status": "verified-current"
     },
     {
+      "name": "ui-ux-pro-max",
+      "source": "ui-ux-pro-max",
+      "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "localPath": "skills/ui-ux-pro-max/SKILL.md",
+      "status": "synced",
+      "note": "Synced changed and missing source files under the skill tree, including scripts, data catalogs, references, and tests."
+    },
+    {
+      "name": "vercel-cli-with-tokens",
+      "source": "vercel",
+      "path": "skills/vercel-cli-with-tokens/SKILL.md",
+      "status": "workspace-adapted"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "source": "vercel",
+      "path": "skills/composition-patterns/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-optimize",
+      "source": "vercel",
+      "path": "skills/vercel-optimize/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "source": "vercel",
+      "path": "skills/react-best-practices/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-react-native-skills",
+      "source": "vercel",
+      "path": "skills/react-native-skills/SKILL.md",
+      "status": "verified-current"
+    },
+    {
+      "name": "vercel-react-view-transitions",
+      "source": "vercel",
+      "path": "skills/react-view-transitions/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "wait-what",
+      "source": "mattpocock",
+      "path": "skills/productivity/wait-what/SKILL.md",
+      "status": "verified-current"
+    },
+    {
       "name": "wayfinder",
       "source": "mattpocock",
       "path": "skills/engineering/wayfinder/SKILL.md",
+      "status": "synced"
+    },
+    {
+      "name": "web-design-guidelines",
+      "source": "vercel",
+      "path": "skills/web-design-guidelines/SKILL.md",
       "status": "synced"
     },
     {
@@ -263,121 +374,16 @@
       "status": "verified-current"
     },
     {
-      "name": "writing-shape",
-      "source": "mattpocock",
-      "path": "skills/in-progress/writing-shape/SKILL.md",
-      "status": "verified-current"
-    },
-    {
-      "name": "deploy-to-vercel",
-      "source": "vercel",
-      "path": "skills/deploy-to-vercel/SKILL.md",
-      "status": "workspace-adapted"
-    },
-    {
-      "name": "vercel-cli-with-tokens",
-      "source": "vercel",
-      "path": "skills/vercel-cli-with-tokens/SKILL.md",
-      "status": "workspace-adapted"
-    },
-    {
-      "name": "vercel-optimize",
-      "source": "vercel",
-      "path": "skills/vercel-optimize/SKILL.md",
-      "status": "verified-current"
-    },
-    {
-      "name": "web-design-guidelines",
-      "source": "vercel",
-      "path": "skills/web-design-guidelines/SKILL.md",
-      "status": "synced"
-    },
-    {
       "name": "writing-guidelines",
       "source": "vercel",
       "path": "skills/writing-guidelines/SKILL.md",
       "status": "verified-current"
     },
     {
-      "name": "vercel-composition-patterns",
-      "source": "vercel",
-      "path": "skills/composition-patterns/SKILL.md",
+      "name": "writing-shape",
+      "source": "mattpocock",
+      "path": "skills/in-progress/writing-shape/SKILL.md",
       "status": "verified-current"
-    },
-    {
-      "name": "vercel-react-best-practices",
-      "source": "vercel",
-      "path": "skills/react-best-practices/SKILL.md",
-      "status": "verified-current"
-    },
-    {
-      "name": "vercel-react-native-skills",
-      "source": "vercel",
-      "path": "skills/react-native-skills/SKILL.md",
-      "status": "verified-current"
-    },
-    {
-      "name": "vercel-react-view-transitions",
-      "source": "vercel",
-      "path": "skills/react-view-transitions/SKILL.md",
-      "status": "synced"
-    },
-    {
-      "name": "trailofbits-sharp-edges",
-      "source": "trailofbits",
-      "path": "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
-      "localPath": "skills/trailofbits-sharp-edges/SKILL.md",
-      "status": "workspace-adapted"
-    },
-    {
-      "name": "trailofbits-variant-analysis",
-      "source": "trailofbits",
-      "path": "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
-      "localPath": "skills/trailofbits-variant-analysis/SKILL.md",
-      "status": "workspace-adapted"
-    },
-    {
-      "name": "anthropic-devsecops-security-scanning",
-      "source": "anthropic-cybersecurity-community",
-      "path": "skills/implementing-devsecops-security-scanning/SKILL.md",
-      "localPath": "skills/anthropic-devsecops-security-scanning/SKILL.md",
-      "status": "workspace-adapted",
-      "dependencies": [
-        "LICENSE",
-        "references/api-reference.md",
-        "scripts/agent.py"
-      ]
-    },
-    {
-      "name": "anthropic-malicious-npm-package-triage",
-      "source": "anthropic-cybersecurity-community",
-      "path": "skills/detecting-malicious-npm-packages/SKILL.md",
-      "localPath": "skills/anthropic-malicious-npm-package-triage/SKILL.md",
-      "status": "workspace-adapted"
-    },
-    {
-      "name": "anthropic-opa-policy-as-code",
-      "source": "anthropic-cybersecurity-community",
-      "path": "skills/implementing-policy-as-code-with-open-policy-agent/SKILL.md",
-      "localPath": "skills/anthropic-opa-policy-as-code/SKILL.md",
-      "status": "workspace-adapted",
-      "dependencies": [
-        "LICENSE",
-        "assets/template.md",
-        "references/api-reference.md",
-        "references/standards.md",
-        "references/workflows.md",
-        "scripts/agent.py",
-        "scripts/process.py"
-      ]
-    },
-    {
-      "name": "ui-ux-pro-max",
-      "source": "ui-ux-pro-max",
-      "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "localPath": "skills/ui-ux-pro-max/SKILL.md",
-      "status": "synced",
-      "note": "Synced changed and missing source files under the skill tree, including scripts, data catalogs, references, and tests."
     }
   ],
   "localOnlySkills": [
