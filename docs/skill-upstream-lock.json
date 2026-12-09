@@ -295,7 +295,7 @@
       "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
       "localPath": "skills/ui-ux-pro-max/SKILL.md",
       "status": "workspace-adapted",
-      "note": "Upstream skill source/data/scripts/tests synced. Five tests that require the full repository root or both plugin/CLI install trees skip when this skill is tested as a standalone extracted folder; all skill-local tests still run."
+      "note": "The standalone extracted skill does not include upstream repository-root refresh/evaluator scripts or both CLI/plugin install trees; only tests requiring those absent assets are skipped. Packaged Quick Reference checks run against the local references/quick-reference.md."
     },
     {
       "name": "vercel-cli-with-tokens",
@@ -402,7 +402,7 @@
   "statusDefinitions": {
     "synced": "Source files were copied from the pinned upstream commit; local names or provenance metadata may be retained.",
     "verified-current": "Compared against the pinned upstream tree; local file blobs already matched.",
-    "workspace-adapted": "Upstream capability was merged with mandatory local scope, approval, Git, secret, or verification rules.",
+    "workspace-adapted": "Upstream capability is retained with documented workspace-specific changes to naming/provenance, routing, safety/approval behavior, or standalone runtime integration.",
     "partially-synced": "The mapped upstream files were synced; local-only supporting material is retained and not removed."
   }
 }
