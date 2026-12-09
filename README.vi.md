@@ -35,6 +35,7 @@ Repository này được thiết kế như thư viện dùng chung. Rule riêng 
 | Testing | [`prompts/testing.md`](prompts/testing.md) |
 | Công việc nhiều giai đoạn / context lớn | [`prompts/context-management.md`](prompts/context-management.md) |
 | Refactor | [`prompts/refactor.md`](prompts/refactor.md) |
+| Skill router | [`prompts/skill-routing.md`](prompts/skill-routing.md) |
 | Frontend skill router | [`prompts/frontend-vercel-skills.md`](prompts/frontend-vercel-skills.md) |
 | Skill inventory | [`docs/skill-inventory.md`](docs/skill-inventory.md) |
 | Security provenance | [`docs/security-skill-provenance.md`](docs/security-skill-provenance.md) |
