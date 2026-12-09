@@ -33,6 +33,17 @@ jobs:
       - name: Test plan execution state and stop hook
         run: node --test scripts/tests/*.test.mjs
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate UI UX Pro Max catalogs
+        run: python skills/ui-ux-pro-max/scripts/validate_data.py
+
+      - name: Test UI UX Pro Max skill
+        run: python -m unittest discover -s skills/ui-ux-pro-max/scripts/tests -p "test_*.py" -v
+
       - name: Validate workspace
         shell: pwsh
         run: ./scripts/prompt/validate-workspace.ps1
