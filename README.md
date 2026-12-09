@@ -38,6 +38,7 @@ This repository is intentionally general-purpose. Application-specific rules bel
 | Skill router | [`prompts/skill-routing.md`](prompts/skill-routing.md) |
 | Frontend skill router | [`prompts/frontend-vercel-skills.md`](prompts/frontend-vercel-skills.md) |
 | Skill inventory | [`docs/skill-inventory.md`](docs/skill-inventory.md) |
+| Pinned upstream skill versions | [`docs/skill-upstream-lock.json`](docs/skill-upstream-lock.json) |
 | Security provenance | [`docs/security-skill-provenance.md`](docs/security-skill-provenance.md) |
 | Workspace validator | [`scripts/prompt/validate-workspace.ps1`](scripts/prompt/validate-workspace.ps1) |
 
@@ -156,7 +157,7 @@ Never commit production database URIs, internal project paths, or read/write cre
 
 ## Skill inventory
 
-See [`docs/skill-inventory.md`](docs/skill-inventory.md) for `ROUTED`, `CONDITIONAL`, `MANUAL`, `INDIRECT`, `GUARDED`, and `NON-CORE` skills.
+See [`docs/skill-inventory.md`](docs/skill-inventory.md) for skill status and [`docs/skill-upstream-lock.json`](docs/skill-upstream-lock.json) for pinned upstream commits, source paths, and per-skill sync state. Upstream skills are updated from pinned source commits; workspace adaptations retain local safety rules.
 
 Do not treat an unreferenced skill as broken simply because it is not part of the default workflow.
 
