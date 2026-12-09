@@ -30,6 +30,7 @@ $requiredPaths = @(
   'prompts/reference-crosscheck.md'
   'prompts/review-output-baseline.md'
   'prompts/autonomous-execution.md'
+  'prompts/context-management.md'
   'prompts/security-baseline.md'
   'prompts/testing.md'
   'prompts/project-init.md'
@@ -213,7 +214,8 @@ if ($unreferencedSkills.Count -gt 0) {
 
 # Prompt-size guardrails.
 $sizeLimits = @{
-  'AGENTS.md' = 30000
+  'AGENTS.md' = 27000
+  'prompts/context-management.md' = 6000
   'prompts/frontend.md' = 8000
   'prompts/backend.md' = 8000
   'prompts/backend-node.md' = 8000
@@ -239,6 +241,8 @@ foreach ($entry in $sizeLimits.GetEnumerator()) {
 # Canonical ownership smoke checks.
 $ownershipChecks = @(
   @('AGENTS.md', 'existing plan reuse|reuse that file|first unchecked todo|materially different scope')
+  @('AGENTS.md', 'context-management.md|Autonomous execution|reference-crosscheck.md')
+  @('prompts/context-management.md', 'read-before-load|context lifecycle|graph and symbol discovery|evidence efficiency')
   @('prompts/autonomous-execution.md', 'existing plan discovery and reuse|first unchecked task-specific todo|do not create a second|resume --reason')
   @('prompts/review-output-baseline.md', 'severity|finding bar|invariant falsification|spec-scope-reviewer|defect-regression-reviewer|read-only')
   @('prompts/reference-crosscheck.md', 'Implementation Risk Contract|counterexamples|verification mapping')
@@ -279,5 +283,5 @@ if ($warnings.Count -gt 0) {
   Write-Host 'Warnings:'
   $warnings | ForEach-Object { Write-Host "- $_" }
 }
-Write-Host 'Kernel, canonical owners, prompt references, skill references, hook config, plan execution state, size guardrails, and validator paths are consistent.'
+Write-Host 'Kernel, canonical owners, prompt references, skill references, hook config, plan execution state, context policy, size guardrails, and validator paths are consistent.'
 exit 0
