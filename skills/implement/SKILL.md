@@ -1,17 +1,36 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec or set of tickets."
+description: Execute an explicitly requested implementation from an authoritative spec, approved plan, or issue. Use only when the user invokes this workflow; respect the workspace approval and scope gates.
 disable-model-invocation: true
 ---
 
-Implement the work described by the user in the spec or tickets.
+# Implement an Approved Task
 
-If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+This is a user-invoked entry workflow, not permission to bypass workspace policy.
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+## Entry checks
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+1. Identify the authoritative request, issue/spec, repository, and target branch.
+2. Search for an existing plan by task ID and scope. Reuse it and continue its unchecked TODOs; never create a duplicate plan for the same scope.
+3. Follow `.cursor/AGENTS.md` for risk classification, scope, and approval. Standard/High work and explicitly requested plans require approval before implementation.
+4. If the plan is `AWAITING_APPROVAL`, stop and present it. If `BLOCKED`, resolve the blocker. If `COMPLETED`, do not rerun the same scope.
+5. For approved plan work, load `prompts/autonomous-execution.md`, `prompts/review-output-baseline.md`, and `prompts/testing.md`. These own the TODO lifecycle, independent reviews, cycle limits, and completion gate.
 
-Once done, call the Skill tool with "code-review" to review the work.
+## Implementation
 
-Commit your work to the current branch.
+1. Convert each acceptance criterion into an observable requirement and map changes/tests to it.
+2. Inspect the target path, direct callers/consumers, relevant contracts/tests, and only the peers needed to resolve a decision.
+3. Implement the smallest change that satisfies approved requirements. Do not include adjacent cleanup or speculative enhancements.
+4. Use `tdd` when test-first is requested or a clear test-first seam exists.
+5. Run targeted checks during implementation. For approved plans, follow the full review/fix/test lifecycle and tick the existing plan immediately after each item is actually complete.
+6. Review the final diff against the spec and report out-of-scope findings separately.
+
+## Git and external side effects
+
+- Do not create or switch branches, create worktrees, commit, push, rewrite history, or create/update PRs unless the user explicitly authorizes that action in the current turn.
+- Do not close tickets, change issue states, or write to external trackers unless explicitly requested.
+- Do not interpret invocation of this skill as blanket authorization for those side effects.
+
+## Completion report
+
+Report changed files, requirement coverage, actual checks and results, unresolved findings, blockers, and residual risk. Never claim completion when required checks have not passed.
