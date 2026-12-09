@@ -1,13 +1,29 @@
-﻿---
+---
+
 name: anthropic-malicious-npm-package-triage
-description: >-
-  Defensively triages npm packages and lockfiles for malicious install scripts, credential exfiltration, obfuscation, and supply-chain compromise. Use when vetting a dependency, investigating a supply-chain advisory, or reviewing package.json/lockfile risk.
+description: Triage npm packages and lockfiles for install-script malware, credential exfiltration, and worming behavior using GuardDog, manual tarball inspection, and dynamic detonation with network/filesystem monitoring. Use when vetting a new dependency, reviewing a package.json/package-lock.json during code review, checking lockfiles against a supply-chain advisory's known-bad versions, or investigating a host suspected of installing a trojanized package.
+domain: cybersecurity
+subdomain: supply-chain-security
+tags:
+- supply-chain-security
+- npm
+- malware-analysis
+- guarddog
+- install-scripts
+- exfiltration
+- static-analysis
+- threat-detection
+version: '1.0'
+author: mahipal
+license: Apache-2.0
+nist_csf:
+- DE.CM-09
+mitre_attack:
+- T1195.002
 source: https://github.com/mukul975/Anthropic-Cybersecurity-Skills/tree/main/skills/detecting-malicious-npm-packages
 source-license: Apache-2.0
 license: Apache-2.0
-adaptation: Workspace adaptation of detecting-malicious-npm-packages; local skill name and provenance frontmatter retained.
-subdomain: application-security
-domain: cybersecurity
+adaptation: Workspace-local skill name/provenance retained; body synced from upstream commit 54a798831d2266a3ca61ce68a7acb80b81160d57.
 ---
 # Detecting Malicious npm Packages
 
@@ -15,7 +31,7 @@ domain: cybersecurity
 
 ## Overview
 
-The npm registry is the largest software package ecosystem in the world and the most heavily targeted by supply-chain attackers. Malicious packages reach victims through typosquatting (`expresss`, `crossenv`), dependency confusion, account/maintainer takeover (the 2025 Shai-Hulud worm and the `event-stream` compromise are canonical examples), and starjacking. The defining danger of npm is that `npm install` automatically runs `preinstall`, `install`, and `postinstall` lifecycle scripts with the developer's full privileges **before any application code is invoked** â€” so simply installing a package is enough to be compromised. Roughly 2% of npm packages use install scripts, which makes them both common and a powerful malware delivery vehicle.
+The npm registry is the largest software package ecosystem in the world and the most heavily targeted by supply-chain attackers. Malicious packages reach victims through typosquatting (`expresss`, `crossenv`), dependency confusion, account/maintainer takeover (the 2025 Shai-Hulud worm and the `event-stream` compromise are canonical examples), and starjacking. The defining danger of npm is that `npm install` automatically runs `preinstall`, `install`, and `postinstall` lifecycle scripts with the developer's full privileges **before any application code is invoked** — so simply installing a package is enough to be compromised. Roughly 2% of npm packages use install scripts, which makes them both common and a powerful malware delivery vehicle.
 
 Typical malicious behaviors are: exfiltrating environment variables, `~/.npmrc` tokens, SSH keys, and cloud credentials to an attacker-controlled URL; opening reverse shells; dropping cryptominers; reading and posting `process.env`; obfuscating payloads with base64/eval; and self-propagating (worming) by stealing the maintainer's npm token and republishing trojanized versions of other packages they own.
 
@@ -59,7 +75,7 @@ This skill provides a repeatable triage workflow centered on **GuardDog** (Datad
 
 | Technique ID | Technique Name | Relevance |
 |--------------|----------------|-----------|
-| T1195.002 | Supply Chain Compromise: Compromise Software Supply Chain | Core technique â€” trojanized npm package delivered through the registry. |
+| T1195.002 | Supply Chain Compromise: Compromise Software Supply Chain | Core technique — trojanized npm package delivered through the registry. |
 | T1059.007 | Command and Scripting Interpreter: JavaScript | Malicious install scripts / module code execute attacker JavaScript. |
 | T1552.001 | Unsecured Credentials: Credentials In Files | Packages steal `~/.npmrc`, `.env`, SSH keys, and cloud credential files. |
 | T1041 | Exfiltration Over C2 Channel | Stolen secrets posted to attacker HTTP(S) endpoints. |
@@ -94,7 +110,7 @@ guarddog npm scan ./package/
 ```
 
 ### 3. Verify an entire dependency tree
-`verify` scans every dependency declared in a manifest â€” ideal for code review.
+`verify` scans every dependency declared in a manifest — ideal for code review.
 ```bash
 guarddog npm verify /path/to/repo/package.json
 ```
@@ -144,7 +160,7 @@ osv-scanner --lockfile=package-lock.json
 Run the install inside a disposable, network-monitored sandbox.
 ```bash
 # In a throwaway container / VM with egress capture running (tcpdump -w capture.pcap):
-npm install ./some-pkg.tgz            # scripts WILL run â€” sandbox only
+npm install ./some-pkg.tgz            # scripts WILL run — sandbox only
 # Baseline-diff the filesystem afterwards for writes outside node_modules,
 # and inspect capture.pcap for unexpected DNS / HTTP beacons.
 ```
