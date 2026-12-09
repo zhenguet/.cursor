@@ -85,6 +85,13 @@ test('activation checks preparation items and checks approval item T04', async t
   const state = await readState(root);
   assert.equal(state.status, 'active');
   assert.equal(state.cycleCount, 0);
+
+  const repeatedActivation = activate(root);
+  assert.equal(repeatedActivation.status, 0, repeatedActivation.stderr);
+  assert.match(repeatedActivation.stdout, /already active/);
+  const preservedState = await readState(root);
+  assert.equal(preservedState.cycleCount, 0);
+  assert.equal(preservedState.status, 'active');
 });
 
 test('cycle manager refuses a fourth review/fix/test cycle', async t => {
@@ -146,6 +153,47 @@ test('completion requires all TODO items, a passing cycle, and verification evid
   assert.equal(state.status, 'completed');
   const plan = await readFile(planPath, 'utf8');
   assert.match(plan, /Workflow status:\*\* COMPLETED/);
+});
+
+test('resuming a blocked plan preserves its TODOs and review-cycle history', async t => {
+  const { root, planPath } = await fixture(t);
+  assert.equal(activate(root).status, 0);
+  assert.equal(markImplemented(root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial review'], root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'FINDINGS', '--summary', 'External dependency unavailable'], root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['block', '--reason', 'Waiting for dependency'], root).status, 0);
+
+  const before = await readState(root);
+  const resumed = runScript(PLAN_STATE_SCRIPT, ['resume', '--reason', 'Dependency is available again'], root);
+  assert.equal(resumed.status, 0, resumed.stderr);
+  assert.match(resumed.stdout, /Existing TODOs and cycle history were preserved/);
+
+  const after = await readState(root);
+  assert.equal(after.status, 'active');
+  assert.equal(after.cycleCount, before.cycleCount);
+  assert.equal(after.cycles.length, before.cycles.length);
+  assert.equal(after.cycles[0].result, 'FINDINGS');
+  assert.equal(after.blockReason, null);
+  assert.equal(after.resumeReason, 'Dependency is available again');
+  const plan = await readFile(planPath, 'utf8');
+  assert.match(plan, /\[x\] \[T04\]/);
+  assert.match(plan, /\[x\] \[T05\]/);
+  assert.match(plan, /Workflow status:\*\* IN_PROGRESS/);
+});
+
+test('completed plans cannot be activated again for the same scope', async t => {
+  const { root } = await fixture(t);
+  assert.equal(activate(root).status, 0);
+  assert.equal(markImplemented(root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial checks'], root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Checks passed'], root).status, 0);
+  for (let i = 5; i <= 12; i += 1) {
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
+  }
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['complete'], root).status, 0);
+  const repeated = activate(root);
+  assert.equal(repeated.status, 2);
+  assert.match(repeated.stderr, /already COMPLETED/);
 });
 
 test('stop hook requests continuation only for an active incomplete plan', async t => {
