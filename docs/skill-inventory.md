@@ -150,6 +150,8 @@ Upstream-origin skills are tracked in [`docs/skill-upstream-lock.json`](skill-up
 
 The current refresh checked these upstream heads on **2026-12-09**:
 
+UI/UX Pro Max is distributed here as the extracted skill subtree, not as its full upstream repository. Five upstream regression tests require repository-root scripts, source snapshots, or both plugin and CLI install trees; those tests now skip explicitly in standalone installs. The remaining skill-local tests and catalog validator still run in CI.
+
 | Source repository | Pinned commit | Refresh result |
 |---|---|---|
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `9169c92c5e536f285f006f878095963b4afc675e` | Updated changed upstream files; preserved workspace adaptations for handoff, implement, implement-spec, research, and setup-pre-commit |
