@@ -14,10 +14,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = next(
+REPO = next((
     parent for parent in Path(__file__).resolve().parents
     if (parent / "scripts" / "generate-catalog-summary.py").is_file()
-)
+), None)
+FULL_REPO_AVAILABLE = REPO is not None
+if REPO is None:
+    REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "src/ui-ux-pro-max/data"
 SNAPSHOT_FILES = (
     "google-fonts.csv",
@@ -35,6 +38,7 @@ def _load_generator():
     return module
 
 
+@unittest.skipUnless(FULL_REPO_AVAILABLE, "requires the full upstream repository checkout")
 class CatalogSummaryLineEndingsTest(unittest.TestCase):
     def test_digest_is_identical_for_lf_and_crlf(self):
         digest = _load_generator().digest
