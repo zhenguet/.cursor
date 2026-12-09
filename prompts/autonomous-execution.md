@@ -6,6 +6,23 @@ Load this workflow for every approved implementation plan, regardless of risk le
 
 Global scope, risk, approval, and completion policy lives in `AGENTS.md`. Review findings live in `review-output-baseline.md`; test design and E2E requirements live in `testing.md`.
 
+## Existing plan discovery and reuse
+
+This check is mandatory before creating or presenting another implementation plan:
+
+1. Check the plan supplied by the user first. Then inspect `.cursor/runtime/active-plan.json` (when present) and search the target workspace's plan locations, including `.cursor/plans/` and `plans/`, using the exact issue/task ID, feature name, and requested scope.
+2. Compare the plan's authoritative source and requirements with the current request. A matching task and scope means **reuse the existing plan file**. Do not create a second `*.plan.md`, clone the plan under another filename, or restart its checklist just to make a fresh plan.
+3. Preserve every existing task-specific TODO and its checked state. If the plan lacks the standard `Agent Execution TODO`, `Review / Fix / Test Cycles`, or `Verification Evidence` blocks, add or reconcile those blocks **in the same file**; do not replace or discard existing task TODOs. Assign stable IDs to unnumbered actionable items when needed.
+4. Follow the existing plan status:
+   - `AWAITING_APPROVAL`: present/link the existing plan and wait for approval. Do not implement merely because TODOs exist.
+   - `IN_PROGRESS` or otherwise approved: continue the first unchecked task-specific TODO in dependency order. Skip checked items; do not repeat completed work unless new evidence invalidates it (then reopen the relevant item and record why).
+   - `BLOCKED`: inspect the recorded blocker and obtain the required evidence or decision first. Resume the same plan after the blocker is resolved; never create a duplicate to get around the block.
+   - `COMPLETED`: report that the existing plan is complete. Create another plan only for a materially different scope explicitly requested by the user.
+5. When runtime state already points to the matching active plan, inspect it with `node .cursor/scripts/plan-state.mjs status` and continue it. Do not call `activate` again; use the resume command only for a plan whose runtime state is BLOCKED.
+6. Create a new plan only after confirming that no existing plan covers the current task and scope.
+
+The existing plan's task TODOs are the implementation backlog. Execute them in their declared dependency order, mark each item immediately after it is actually complete, and keep the same plan file as the user-visible progress ledger.
+
 ## Plan requirements
 
 Every implementation `*.plan.md` MUST include all sections below. The plan is the visible task ledger for both the user and the agent.
