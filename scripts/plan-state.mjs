@@ -270,7 +270,7 @@ async function resume(options) {
   const content = await readFile(resolved, 'utf8');
   parseTodos(content);
   const lastCycle = state.cycles.at(-1);
-  if (state.cycleCount >= MAX_CYCLES && lastCycle?.result !== 'PASS') {
+  if (state.cycleCount >= MAX_CYCLES && lastCycle?.result !== 'PASS' && lastCycle?.status !== 'IN_PROGRESS') {
     fail(`Cannot resume review work: the maximum of ${MAX_CYCLES} review/fix/test cycles has been reached.`, 2);
   }
 
