@@ -5,9 +5,7 @@ metadata:
   author: vercel
   version: "1.0.0"
 source: https://github.com/vercel-labs/agent-skills/tree/main/skills/vercel-cli-with-tokens
-source-license: MIT
-license: MIT
-adaptation: Workspace-safe adaptation of the upstream Vercel CLI workflow. Token output, implicit project mutations, and unauthorized Git writes are intentionally blocked.
+adaptation: Workspace-safe adaptation of the upstream Vercel CLI workflow. The upstream repository does not declare a repository-wide license. Token output, implicit project mutations, and unauthorized Git writes are intentionally blocked.
 ---
 
 # Vercel CLI with Tokens
