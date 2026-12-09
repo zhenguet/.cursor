@@ -79,6 +79,7 @@ These skills are curated security capabilities. Load them only when the concern 
 | `research` | CONDITIONAL | User asks for technical/API/product research against primary sources; use foreground tools and cite findings |
 | `to-spec` | MANUAL | User explicitly asks to turn an agreed discussion into a project spec |
 | `to-tickets` | MANUAL | User explicitly asks to split an approved spec/plan into vertical tracer tickets |
+| `implement` | GUARDED | Explicitly invoked implementation entry; follow approved-plan and explicit Git authorization gates |
 | `implement-spec` | GUARDED | Explicitly invoked only; follow approved scope and AGENTS.md Git/branch/PR authorization |
 | `grill-me` | DELEGATOR | User explicitly invokes the short interview wrapper; delegates to `grilling` |
 | `grill-with-docs` | DELEGATOR | User explicitly invokes the interview + documentation wrapper; delegates to `grilling` and `domain-modeling` |
