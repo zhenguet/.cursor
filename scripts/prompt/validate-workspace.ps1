@@ -174,7 +174,7 @@ foreach ($entry in $installedSkillNames.GetEnumerator()) {
     $errors.Add("Skill instruction body is unexpectedly short (<500 bytes): $skillName")
   }
 
-  $quotedSkillName = $tick + $skillName + $tick
+  $quotedSkillName = [string][char]96 + $skillName + [string][char]96
   if (-not $skillRouterText.Contains($quotedSkillName)) {
     $errors.Add("Skill is not classified in prompts/skill-routing.md: $skillName")
   }
