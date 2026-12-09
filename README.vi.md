@@ -71,7 +71,9 @@ spec / Jira task / báo cáo lỗi
 
 Vòng review/fix/test giới hạn tối đa **3 chu kỳ cho mỗi plan** và dừng sớm khi không có bằng chứng hoặc tiến triển mới. Nếu còn lỗi chưa xử lý hoặc môi trường bắt buộc không khả dụng, báo NEEDS_DECISION / BLOCKED, không báo hoàn thành. Finding ngoài phạm vi được ghi riêng để xử lý ở task khác.
 
-Mỗi plan có checklist TODO cố định (T01–T12), bảng theo dõi 3 chu kỳ và mục Verification Evidence. Agent đánh dấu từng việc ngay khi hoàn tất bằng `scripts/plan-state.mjs`; người dùng có thể theo dõi trực tiếp trong file plan. Sau khi duyệt plan, agent kích hoạt state và Cursor Stop Hook tự nhắc tiếp tục khi còn TODO. Hook chỉ chạy khi có plan active và giới hạn tối đa 5 lượt follow-up; hết giới hạn sẽ chuyển BLOCKED.
+Trước khi tạo plan, agent phải tìm plan hiện có theo task ID và phạm vi. Nếu đã có plan trùng task/phạm vi thì dùng lại chính file đó, không tạo bản sao. Với plan đã duyệt/đang thực hiện, agent tiếp tục từ TODO chưa hoàn tất đầu tiên theo dependency, giữ nguyên các mục đã xong. Nếu thiếu checklist chuẩn, agent bổ sung ngay trong file plan hiện tại và không thay thế TODO riêng của task. Trạng thái chờ duyệt và BLOCKED vẫn phải tuân thủ; không tạo plan mới để né các gate này.
+
+Mỗi plan có checklist TODO cố định (T01–T12), bảng theo dõi 3 chu kỳ và mục Verification Evidence. Agent đánh dấu từng việc ngay khi hoàn tất bằng `scripts/plan-state.mjs`; người dùng có thể theo dõi trực tiếp trong file plan. Sau khi duyệt plan, agent kích hoạt state và Cursor Stop Hook tự nhắc tiếp tục khi còn TODO. Hook chỉ chạy khi có plan active và giới hạn tối đa 5 lượt follow-up; hết giới hạn sẽ chuyển BLOCKED. Có thể tiếp tục plan BLOCKED bằng lệnh `resume --reason`; TODO và lịch sử chu kỳ được giữ nguyên.
 
 Review sử dụng hai reviewer subagent read-only, context tách biệt: `spec-scope-reviewer` và `defect-regression-reviewer`. Không được tự nhận review độc lập nếu runtime không cung cấp reviewer riêng.
 
