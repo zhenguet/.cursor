@@ -284,6 +284,17 @@ test('completed plans cannot be activated again for the same scope', async t => 
   assert.equal(activate(root).status, 0);
   assert.equal(markImplemented(root).status, 0);
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Initial checks'], root).status, 0);
+  const planPath = path.join(root, '.cursor', 'plans', 'task.plan.md');
+  let plan = await readFile(planPath, 'utf8');
+  plan = plan.replace('Spec/scope reviewer: PENDING', 'Spec/scope reviewer: PASS');
+  plan = plan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
+  plan = plan.replace('Automated checks: PENDING', 'Automated checks: PASS');
+  plan = plan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — no UI behavior changed');
+  plan = plan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
+  await writeFile(planPath, plan, 'utf8');
+  for (let i = 6; i <= 10; i += 1) {
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
+  }
   assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Checks passed'], root).status, 0);
   for (let i = 5; i <= 12; i += 1) {
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);

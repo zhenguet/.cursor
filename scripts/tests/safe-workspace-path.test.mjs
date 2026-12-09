@@ -19,8 +19,8 @@ test('resolves an existing workspace-relative regular file', async t => {
 test('rejects traversal and absolute paths', async t => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'cursor-path-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  assert.throws(() => resolveWorkspacePath(root, '../outside'), /inside the workspace/);
-  assert.throws(() => resolveWorkspacePath(root, path.join(root, 'outside')), /inside the workspace/);
+  assert.throws(() => resolveWorkspacePath(root, '../outside'), /dot-segments/);
+  assert.throws(() => resolveWorkspacePath(root, path.join(root, 'outside')), /workspace-relative/);
 });
 
 test('rejects a symlink in an existing path component', async t => {
