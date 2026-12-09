@@ -103,7 +103,7 @@ If Chrome DevTools MCP, the target environment, or required test data is unavail
 
 ## Autonomous test gate
 
-Testing is part of the approved-plan execution lifecycle, not a separate user-triggered task. After both review passes have resolved all actionable IN-SCOPE findings, execute the planned test suite automatically. If a test exposes an IN-SCOPE defect, record the failure, correct it within the approved scope, re-run both review passes, and test again. Follow the maximum cycle count and no-progress stop conditions in AGENTS.md. Do not extend the loop by repeatedly rerunning unchanged commands.
+Testing is part of the approved-plan execution lifecycle, not a separate user-triggered task. After both review passes have resolved all actionable IN-SCOPE findings, execute the planned test suite automatically. If a test exposes an IN-SCOPE defect, record the failure, correct it within the approved scope, re-run both review passes, and test again. Follow the maximum cycle count and no-progress stop conditions in prompts/autonomous-execution.md. Do not extend the loop by repeatedly rerunning unchanged commands.
 
 For an approved plan, record actual verification results in the plan's `Verification Evidence` section and tick T09/T10 only after the corresponding checks pass. The plan-state `complete` command rejects missing reviewer verdicts, test results, frontend E2E status, or final scope audit. An E2E N/A entry MUST include a concrete reason showing why the change cannot affect runtime/UI behavior.
 
