@@ -13,6 +13,12 @@ export function resolveWorkspacePath(rootPath, inputPath, label = 'Path') {
   if (typeof inputPath !== 'string' || inputPath.trim() === '') {
     throw new Error(`${label} must be a non-empty workspace-relative path.`);
   }
+  if (path.isAbsolute(inputPath) || /^[A-Za-z]:[\\/]/.test(inputPath) || inputPath.startsWith('\\\\')) {
+    throw new Error(`${label} must be workspace-relative: ${inputPath}`);
+  }
+  if (inputPath.split(/[\\/]+/).some(segment => segment === '.' || segment === '..')) {
+    throw new Error(`${label} must not contain dot-segments: ${inputPath}`);
+  }
   const root = realpathSync(rootPath);
   const resolved = path.resolve(root, inputPath);
   const relative = assertInside(root, resolved, label);

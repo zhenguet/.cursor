@@ -3,7 +3,7 @@ name: Validate Workspace
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 
 concurrency:

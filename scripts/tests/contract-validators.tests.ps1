@@ -76,7 +76,7 @@ try {
     layout = @{
       containers = @(@{
         id = 'form'; display = 'grid'; columns = @('1fr', '2fr'); rows = @('auto', 'auto')
-        expectedItemOrder = @('title', 'save'); sameRowGroups = @(@('title', 'save'))
+        expectedItemOrder = @('title', 'save'); sameRowGroups = ,@('title', 'save')
       })
     }
   }

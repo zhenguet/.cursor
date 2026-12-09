@@ -309,6 +309,7 @@ async function complete() {
   if (!evidence.ok) fail(`Cannot complete: ${evidence.reason}.`, 2);
   state.status = 'completed';
   state.completedAt = new Date().toISOString();
+  assertNoSymlinkPath(ROOT, planPath, 'Active plan');
   await writeFile(planPath, replaceWorkflowStatus(content, 'COMPLETED'), 'utf8');
   await writeState(state);
   console.log(`COMPLETED: ${state.planPath}`);

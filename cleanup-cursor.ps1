@@ -34,7 +34,8 @@ if (-not $Apply) {
 }
 if (-not (Test-Path -LiteralPath $cursorRoot -PathType Container)) { throw "Cursor data directory was not found: $cursorRoot" }
 $runningCursor = @(Get-Process -Name Cursor, CursorHelper -ErrorAction SilentlyContinue)
-if ($runningCursor.Count -gt 0) { throw 'Close Cursor manually before cleanup. This script will not terminate Cursor processes.' }
+if ($runningCursor.Count -gt 0 -and -not $WhatIfPreference) { throw 'Close Cursor manually before cleanup. This script will not terminate Cursor processes.' }
+if ($runningCursor.Count -gt 0 -and $WhatIfPreference) { Write-Warning 'Cursor is running; preview only. Close Cursor before applying cleanup.' }
 
 Write-Host '[1/3] Cache directories' -ForegroundColor Cyan
 foreach ($cachePath in $cachePaths) {
@@ -95,5 +96,6 @@ if ($RemoveLegacyDatabaseBackup) {
     } else { Write-Host "Legacy backup not present: $legacyBackup" -ForegroundColor DarkGray }
 } else { Write-Host 'Retained legacy state.vscdb.backup.' -ForegroundColor DarkGray }
 Write-Host ''
-Write-Host 'Cleanup operations finished. Review each operation result above.' -ForegroundColor Cyan
+if ($WhatIfPreference) { Write-Host 'WhatIf preview finished. No changes were made.' -ForegroundColor Yellow }
+else { Write-Host 'Cleanup operations finished. Review each operation result above.' -ForegroundColor Cyan }
 Write-Host 'Manually created state.vscdb.manual-backup-* files are retained.' -ForegroundColor Green
