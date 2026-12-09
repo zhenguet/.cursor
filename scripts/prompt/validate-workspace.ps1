@@ -45,6 +45,7 @@ $requiredPaths = @(
   'prompts/frontend-vercel-skills.md'
   'scripts/plan-state.mjs'
   'scripts/tests/plan-state.test.mjs'
+  'scripts/prompt/validate-skill-lock.mjs'
   'skills/ui-design-validator/SKILL.md'
   'skills/ui-interaction-contract/SKILL.md'
   'skills/cross-layer-contract/SKILL.md'
