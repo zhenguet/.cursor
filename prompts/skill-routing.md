@@ -11,7 +11,7 @@ Load it when:
 
 Do not load it for unrelated Trivial/Quick edits when the domain prompt already gives an exact skill route. Do not load every selected skill speculatively.
 
-`AGENTS.md` owns global risk, scope, approval, safety, and Git-write policy. Domain prompts own stack workflows. `frontend-vercel-skills.md` remains the detailed frontend skill router. `skill-inventory.md` documents status and provenance.
+`AGENTS.md` owns global risk, scope, approval, safety, and Git-write policy. Domain prompts own stack workflows. `frontend-vercel-skills.md` remains the detailed frontend skill router. `docs/skill-inventory.md` documents status and provenance.
 
 ## Status model
 
