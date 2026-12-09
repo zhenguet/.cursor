@@ -292,8 +292,8 @@
       "source": "ui-ux-pro-max",
       "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
       "localPath": "skills/ui-ux-pro-max/SKILL.md",
-      "status": "synced",
-      "note": "Synced changed and missing source files under the skill tree, including scripts, data catalogs, references, and tests."
+      "status": "workspace-adapted",
+      "note": "Upstream skill source/data/scripts/tests synced. Five tests that require the full repository root or both plugin/CLI install trees skip when this skill is tested as a standalone extracted folder; all skill-local tests still run."
     },
     {
       "name": "vercel-cli-with-tokens",
