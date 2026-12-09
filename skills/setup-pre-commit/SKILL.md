@@ -1,52 +1,26 @@
 ---
 name: setup-pre-commit
-description: Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Use when user wants to add pre-commit hooks, set up Husky, configure lint-staged, or add commit-time formatting/typechecking/testing.
+description: Set up Husky pre-commit hooks with lint-staged, formatting, type checking, and tests. Use when the user explicitly asks to configure commit-time checks.
 ---
 
 # Setup Pre-Commit Hooks
 
-## What This Sets Up
+## Scope
 
-- **Husky** pre-commit hook
-- **lint-staged** running Prettier on all staged files
-- **Prettier** config (if missing)
-- **typecheck** and **test** scripts in the pre-commit hook
+Configure repository checks that run before a developer's future commits. This workflow does not need to create a commit to prove that the hooks are wired correctly.
 
 ## Steps
 
-### 1. Detect package manager
+1. **Inspect the repository.** Detect package manager from lockfiles, inspect existing Husky/lint-staged/Prettier configuration, and preserve existing scripts/hooks.
+2. **Plan minimal changes.** Reuse existing tooling. Do not replace a working hook configuration or package manager.
+3. **Install only missing dependencies.** Use the detected package manager and the repository's existing package scripts.
+4. **Configure Husky.** Use the version-appropriate setup command. Preserve existing hooks and lifecycle scripts.
+5. **Configure lint-staged.** Run formatting only on staged files; avoid global globs or commands that rewrite unrelated files.
+6. **Add verification commands.** Include typecheck/test only when those scripts exist and are safe/fast enough for a pre-commit hook. Avoid duplicating expensive CI checks unnecessarily.
+7. **Verify without committing.** Run the hook command or lint-staged against a controlled temporary/staged fixture when feasible. Inspect the final diff and confirm no unrelated files changed.
+8. **Document usage.** Explain how the user's future commits will invoke the hook and how to diagnose a failure.
 
-Check for `package-lock.json` (npm), `pnpm-lock.yaml` (pnpm), `yarn.lock` (yarn), `bun.lockb` (bun). Use whichever is present. Default to npm if unclear.
-
-### 2. Install dependencies
-
-Install as devDependencies:
-
-```
-husky lint-staged prettier
-```
-
-### 3. Initialize Husky
-
-```bash
-npx husky init
-```
-
-This creates `.husky/` dir and adds `prepare: "husky"` to package.json.
-
-### 4. Create `.husky/pre-commit`
-
-Write this file (no shebang needed for Husky v9+):
-
-```
-npx lint-staged
-npm run typecheck
-npm run test
-```
-
-**Adapt**: Replace `npm` with detected package manager. If repo has no `typecheck` or `test` script in package.json, omit those lines and tell the user.
-
-### 5. Create `.lintstagedrc`
+## Example lint-staged configuration
 
 ```json
 {
@@ -54,38 +28,15 @@ npm run test
 }
 ```
 
-### 6. Create `.prettierrc` (if missing)
+Adapt the configuration to the repository's file types and existing formatter. Do not overwrite an existing `.prettierrc` or equivalent configuration.
 
-Only create if no Prettier config exists. Use these defaults:
+## Safety
 
-```json
-{
-  "useTabs": false,
-  "tabWidth": 2,
-  "printWidth": 80,
-  "singleQuote": false,
-  "trailingComma": "es5",
-  "semi": true,
-  "arrowParens": "always"
-}
-```
+- Follow `.cursor/AGENTS.md` for approval and scope.
+- Do not run `git commit`, `git push`, create a branch, or open a PR. The user asked to configure hooks, not to create a commit.
+- Do not stage unrelated files.
+- If a verification method requires a real commit, explain the limitation and let the user explicitly request that commit.
 
-### 7. Verify
+## Completion
 
-- [ ] `.husky/pre-commit` exists and is executable
-- [ ] `.lintstagedrc` exists
-- [ ] `prepare` script in package.json is `"husky"`
-- [ ] `prettier` config exists
-- [ ] Run `npx lint-staged` to verify it works
-
-### 8. Commit
-
-Stage all changed/created files and commit with message: `Add pre-commit hooks (husky + lint-staged + prettier)`
-
-This will run through the new pre-commit hooks: a good smoke test that everything works.
-
-## Notes
-
-- Husky v9+ doesn't need shebangs in hook files
-- `prettier --ignore-unknown` skips files Prettier can't parse (images, etc.)
-- The pre-commit runs lint-staged first (fast, staged-only), then full typecheck and tests
+Report changed config files, dependencies added, commands run, verification result, and any manual step the user still needs to perform.
