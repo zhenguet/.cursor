@@ -33,6 +33,9 @@ jobs:
       - name: Test plan execution state and stop hook
         run: node --test scripts/tests/*.test.mjs
 
+      - name: Validate upstream skill lock
+        run: node scripts/prompt/validate-skill-lock.mjs
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
