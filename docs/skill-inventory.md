@@ -144,6 +144,29 @@ The following entries were strengthened because their previous content was too t
 
 Do not inflate deliberate wrappers or command skills just to meet a file-size target. Enrich skills when they lack an executable workflow, evidence rules, safety boundaries, or completion criteria.
 
+## Upstream freshness
+
+Upstream-origin skills are tracked in [`docs/skill-upstream-lock.json`](skill-upstream-lock.json). The lock records the repository commit, source path, local path, license family, and sync state for each skill.
+
+The current refresh checked these upstream heads on **2026-12-09**:
+
+| Source repository | Pinned commit | Refresh result |
+|---|---|---|
+| [mattpocock/skills](https://github.com/mattpocock/skills) | `9169c92c5e536f285f006f878095963b4afc675e` | Updated changed upstream files; preserved workspace adaptations for handoff, implement, implement-spec, research, and setup-pre-commit |
+| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | `5a37a6329fbad3666c3207392a6a7c0110e92efb` | Updated deploy-to-vercel, React View Transitions, and Web Design Guidelines; preserved guarded token workflow |
+| [trailofbits/skills](https://github.com/trailofbits/skills) | `149d7b21f4067765b82e67029730b42d228ef4b4` | Updated both security skill bodies; supporting references/resources matched the pinned source |
+| [mukul975/Anthropic-Cybersecurity-Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills) | `54a798831d2266a3ca61ce68a7acb80b81160d57` | Restored missing DevSecOps and OPA dependencies; source is a community repository, not the official Anthropic skills repository |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | `9ea32acb021f2a8cc1389cc941f9219c75d16e8e` | Synced stale skill guidance, catalogs, search/design scripts, and missing test coverage |
+
+### Sync status semantics
+
+- `synced`: files were copied from the pinned source revision, with only required local naming/provenance metadata retained.
+- `verified-current`: local source files already matched the pinned upstream tree.
+- `workspace-adapted`: upstream capabilities were merged with workspace scope, Git, approval, E2E, or secret-handling rules.
+- `partially-synced`: all mapped upstream files were checked/synced; workspace-only supporting content remains.
+
+Do not replace a `workspace-adapted` skill wholesale with upstream content. In particular, Vercel token handling and deployment, implementation, research, handoff, and pre-commit workflows contain intentional workspace guardrails. These adaptations are not upstream verbatim copies.
+
 ## Missing / stale routing discovered during sync review
 
 The previous `AGENTS.md` referenced skill names that no longer exist in the synced `skills/` tree:
