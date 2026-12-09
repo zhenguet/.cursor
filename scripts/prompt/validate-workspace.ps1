@@ -135,6 +135,8 @@ if (Test-Path -LiteralPath $skillsPath) {
     $skillFile = Join-Path $_.FullName 'SKILL.md'
     if (Test-Path -LiteralPath $skillFile) {
       $installedSkillNames[$_.Name] = $skillFile
+    } else {
+      $errors.Add("Skill directory is missing SKILL.md: $($_.Name)")
     }
   }
 }
