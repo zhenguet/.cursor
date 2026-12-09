@@ -89,6 +89,10 @@ Bug boundary: fix the reported symptom, its evidenced causal chain, and regressi
 
 Feature boundary: implement stated requirements and acceptance criteria only—not unrequested screens, fields, states, behavior, or design improvements.
 
+### Existing plan reuse
+
+Before drafting any plan, check user-provided plan files, the active plan state, and the target workspace's plan locations (including `.cursor/plans/` and `plans/`). Search by exact issue/task ID first, then feature and requested scope. If a plan already covers the same task and scope, reuse that file; **MUST NOT** create a duplicate plan merely to refresh its format or checklist. Preserve its task-specific TODOs and progress. For an approved/in-progress plan, resume from the first unchecked TODO in dependency order and skip completed items unless new evidence invalidates them. Keep the normal approval gate for plans awaiting approval; resolve a BLOCKED plan's blocker before resuming; do not bypass either state by creating a copy. A completed plan is not reopened for the same scope. Create a new plan only when no matching plan exists or the user requests materially different scope.
+
 ### Execution gate
 
 Choose execution style from the effective risk level, unless the user explicitly requests a plan:
