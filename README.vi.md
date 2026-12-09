@@ -159,7 +159,7 @@ Không commit production database URI, internal project path hoặc credential c
 
 ## Skill inventory
 
-Xem [`docs/skill-inventory.md`](docs/skill-inventory.md) để biết các skill `ROUTED`, `CONDITIONAL`, `MANUAL`, `INDIRECT`, `GUARDED` và `NON-CORE`.
+Xem [`docs/skill-inventory.md`](docs/skill-inventory.md) để biết trạng thái và mức độ đầy đủ của từng skill. [`docs/skill-upstream-lock.json`](docs/skill-upstream-lock.json) ghi lại repository, commit nguồn, đường dẫn và trạng thái đồng bộ của từng skill. Các bản workspace-adapted giữ nguyên quy tắc an toàn nội bộ, không bị ghi đè mù quáng bởi upstream.
 
 Một skill không được route mặc định không có nghĩa nó bị lỗi hoặc vô dụng.
 
