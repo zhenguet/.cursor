@@ -181,6 +181,30 @@ test('resuming a blocked plan preserves its TODOs and review-cycle history', asy
   assert.match(plan, /Workflow status:\*\* IN_PROGRESS/);
 });
 
+test('resume continues an already-started third cycle without opening a fourth', async t => {
+  const { root } = await fixture(t);
+  assert.equal(activate(root).status, 0);
+  assert.equal(markImplemented(root).status, 0);
+
+  for (let cycle = 1; cycle <= 2; cycle += 1) {
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', `Cycle ${cycle}`], root).status, 0);
+    assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'FINDINGS', '--summary', `Findings ${cycle}`], root).status, 0);
+  }
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Cycle 3'], root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['block', '--reason', 'Stop-hook follow-up limit'], root).status, 0);
+
+  const resumed = runScript(PLAN_STATE_SCRIPT, ['resume', '--reason', 'Continue the existing third cycle'], root);
+  assert.equal(resumed.status, 0, resumed.stderr);
+  const state = await readState(root);
+  assert.equal(state.status, 'active');
+  assert.equal(state.cycleCount, 3);
+  assert.equal(state.cycles[2].status, 'IN_PROGRESS');
+
+  const fourthCycle = runScript(PLAN_STATE_SCRIPT, ['cycle-start', '--reason', 'Must not start cycle 4'], root);
+  assert.equal(fourthCycle.status, 2);
+  assert.match(fourthCycle.stderr, /Maximum of 3/);
+});
+
 test('completed plans cannot be activated again for the same scope', async t => {
   const { root } = await fixture(t);
   assert.equal(activate(root).status, 0);
