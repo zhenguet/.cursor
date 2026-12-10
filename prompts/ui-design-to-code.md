@@ -45,23 +45,19 @@ A screenshot, Figma, or mockup does not waive the approval gate. When the user a
 
 ## Design extraction
 
-Before implementation, create the full **Markdown UI Design Breakdown** using `skills/ui-design-to-code/references/markdown-design-spec.template.md`, then create the machine-readable **Design Contract**. The Markdown breakdown is mandatory whenever a screenshot/Figma/mockup is supplied; a field inventory without row widths and project component mapping is incomplete. Embed it in the `*.plan.md` when planning. For direct implementation without a plan, or a design-extraction-only request, create a standalone `*.design.md` first (beside existing UI design/planning docs; default to `docs/ui-designs/<feature>.design.md`).
+Before code, create the mandatory Markdown UI Design Breakdown from `skills/ui-design-to-code/references/markdown-design-spec.template.md`, then create the machine-readable Design Contract. A field inventory alone is incomplete.
 
-The Markdown breakdown MUST include every visual row in order, each item's width fraction/percentage/grid span (or `UNKNOWN`), its semantic control type, and the exact existing project component/import path/verified props/call-site evidence. Do not guess `Select`, `Input`, `DatePicker`, `DateTimePicker`, or any other project component. Inspect the target code first; mark the mapping `NOT INSPECTED` when the source project is unavailable. If implementation was requested but the target project/component source cannot be inspected, stop at the mapping gate and report BLOCKED; do not code against guessed component APIs.
+- If planning, embed the breakdown in `*.plan.md`. For direct implementation or extraction-only, save `*.design.md` beside existing UI design docs (default: `docs/ui-designs/<feature>.design.md`).
+- Enumerate every visible row and item in order. Record each width as fraction + percentage + grid span/tracks, or `UNKNOWN`; preserve non-12-column layouts exactly.
+- Record the semantic control (`Select`, `TextInput`, `DatePicker`, `DateTimePicker`, etc.) separately from the exact project component, import path, verified props, and real usage evidence.
+- Inspect dependencies, component exports/types/implementations, and call sites. Never guess component APIs. Mark unavailable source `NOT INSPECTED`; if implementation was requested, stop and report `BLOCKED` until the target code can be inspected.
 
-Before implementation, create the Design Contract containing the information required to implement and validate the design:
+Then map the breakdown to the Design Contract:
 
-- complete visible element inventory
-- row-by-row Markdown/ASCII wireframe
-- per-item width fractions/percentages and grid spans
-- semantic control type vs exact project component/import path mapping with source evidence
-- element order and grouping
-- section hierarchy
-- layout model and important grid/flex relationships
-- row/column/span relationships when determinable
-- reference viewport when known
-- important geometry/spacing constraints
-- explicit requirements vs assumptions
+- complete element IDs/types/order/parent and section hierarchy
+- rows, columns, spans, same-row groups, and wrapping
+- grid/flex containers and expected item order
+- viewport, geometry, requirements, assumptions, and unknowns
 
 For important or repeated layouts, prefer machine-readable constraints, for example:
 
@@ -75,7 +71,7 @@ For important or repeated layouts, prefer machine-readable constraints, for exam
 }
 ```
 
-The contract is the implementation input and validation baseline; it is not optional documentation.
+The Design Contract is the implementation input and validation baseline; it is not optional documentation.
 
 ## Implementation rules
 
