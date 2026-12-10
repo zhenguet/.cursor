@@ -47,7 +47,7 @@ A screenshot, Figma, or mockup does not waive the approval gate. When the user a
 
 Before code, create the mandatory Markdown UI Design Breakdown from `skills/ui-design-to-code/references/markdown-design-spec.template.md`, then create the machine-readable Design Contract. A field inventory alone is incomplete.
 
-- If planning, embed the breakdown in `*.plan.md`. For direct implementation or extraction-only, save `*.design.md` beside existing UI design docs (default: `docs/ui-designs/<feature>.design.md`).
+- If planning, embed the breakdown in `*.plan.md`. For direct implementation or extraction-only, save a standalone design Markdown artifact beside existing UI design docs (default location: `docs/ui-designs/<feature>.design.md`).
 - Enumerate every visible row and item in order. Record each width as fraction + percentage + grid span/tracks, or `UNKNOWN`; preserve non-12-column layouts exactly.
 - Record the semantic control (`Select`, `TextInput`, `DatePicker`, `DateTimePicker`, etc.) separately from the exact project component, import path, verified props, and real usage evidence.
 - Inspect dependencies, component exports/types/implementations, and call sites. Never guess component APIs. Mark unavailable source `NOT INSPECTED`; if implementation was requested, stop and report `BLOCKED` until the target code can be inspected.
