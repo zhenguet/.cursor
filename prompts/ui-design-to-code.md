@@ -45,16 +45,19 @@ A screenshot, Figma, or mockup does not waive the approval gate. When the user a
 
 ## Design extraction
 
-Before implementation, create a concise **Design Contract** containing the information required to implement and validate the design:
+Before code, create the mandatory Markdown UI Design Breakdown from `skills/ui-design-to-code/references/markdown-design-spec.template.md`, then create the machine-readable Design Contract. A field inventory alone is incomplete.
 
-- complete visible element inventory
-- element order and grouping
-- section hierarchy
-- layout model and important grid/flex relationships
-- row/column/span relationships when determinable
-- reference viewport when known
-- important geometry/spacing constraints
-- explicit requirements vs assumptions
+- If planning, embed the breakdown in `*.plan.md`. For direct implementation or extraction-only, save a standalone design Markdown artifact beside existing UI design docs (default folder: `docs/ui-designs/`; use a feature-specific filename with the .design.md suffix).
+- Enumerate every visible row and item in order. Record each width as fraction + percentage + grid span/tracks, or `UNKNOWN`; preserve non-12-column layouts exactly.
+- Record the semantic control (`Select`, `TextInput`, `DatePicker`, `DateTimePicker`, etc.) separately from the exact project component, import path, verified props, and real usage evidence.
+- Inspect dependencies, component exports/types/implementations, and call sites. Never guess component APIs. Mark unavailable source `NOT INSPECTED`; if implementation was requested, stop and report `BLOCKED` until the target code can be inspected.
+
+Then map the breakdown to the Design Contract:
+
+- complete element IDs/types/order/parent and section hierarchy
+- rows, columns, spans, same-row groups, and wrapping
+- grid/flex containers and expected item order
+- viewport, geometry, requirements, assumptions, and unknowns
 
 For important or repeated layouts, prefer machine-readable constraints, for example:
 
@@ -68,7 +71,7 @@ For important or repeated layouts, prefer machine-readable constraints, for exam
 }
 ```
 
-The contract is the implementation input and validation baseline; it is not optional documentation.
+The Design Contract is the implementation input and validation baseline; it is not optional documentation.
 
 ## Implementation rules
 
@@ -97,6 +100,8 @@ If a requirement cannot be verified, report `UNKNOWN`, not `PASS`.
 ## Done
 
 - [ ] `frontend.md` loaded for FE implementation work.
+- [ ] Markdown UI Design Breakdown created with every row, width ratio, and semantic control.
+- [ ] Every project component mapping has verified source evidence or is marked NOT INSPECTED/UNKNOWN.
 - [ ] Design Contract extracted.
 - [ ] Existing implementation patterns inspected.
 - [ ] UI implemented without unrequested redesign.
