@@ -200,25 +200,45 @@ Do not invent a parallel design system.
 
 ---
 
-## Phase 3 — Extract the Design Contract
+## Phase 3 — Extract the Design Contract and Markdown UI Breakdown
 
-Before editing implementation code:
+Before editing implementation code, create the Markdown UI Design Breakdown using `references/markdown-design-spec.template.md`.
 
-1. Enumerate all required UI elements.
-2. Determine their order and hierarchy.
-3. Map every section to its layout container.
-4. Record grid/flex rows, columns, spans, and same-row constraints.
-5. Record important geometry and visual properties.
-6. Separate requirements, assumptions, and unknowns.
+This is mandatory whenever a screenshot, Figma frame, or mockup is supplied. The deliverable is a readable Markdown wireframe in the same style as a structured UI mockup: page/section headings, each visual row, each field/control, row widths, and notes. A generic element inventory alone is not enough.
 
-For complex forms, explicitly create a field matrix such as:
+For every visual row:
+
+1. Enumerate every visible item in exact left-to-right and top-to-bottom order.
+2. Give each item a stable UI ID and record its label/content and semantic control type.
+3. Record the item's width relative to its parent row (`2/3`, `1/2`, `1/4`, `1/6`, etc.), percentage, and grid span/track definition when determinable.
+4. State whether the ratio describes the whole field group or an inner label/control split.
+5. Keep non-12-grid layouts exact (e.g. five equal columns = `1/5` each); do not round them into false grid spans.
+6. Mark width, wrapping, responsive behavior, or control type `UNKNOWN` when the image does not support a reliable conclusion.
+7. Preserve sections, same-row groups, column order, table columns, toolbars, actions, and visible states.
+
+For a form, use a row table and a Markdown/ASCII row wireframe. For tables, list every column separately. For action bars, list button order and width. For nested fields, show both group width and internal layout where visible.
+
+The Markdown breakdown MUST include a separate **Project Component Mapping** table. Distinguish `Semantic control` (what the screenshot shows, e.g. Select, TextInput, DatePicker, DateTimePicker) from `Existing project component` (the exact symbol used in the target repository). Include exact import path/export, verified props/composition, a real usage reference, and a decision of `REUSE`, `EXTEND`, `NEW`, or `UNKNOWN`.
+
+Do not guess project components. Inspect the target project's dependencies, shared UI/component folders, export barrels, TypeScript prop types, implementation, and real call sites. If the project code is not available, mark the mapping `NOT INSPECTED`; never invent component names, props, or import paths. If the visual control could be either Select or searchable Combobox, or DatePicker versus DateTimePicker, explain the evidence and mark it `UNKNOWN` when unresolved.
+
+When the user asks for an implementation plan, embed the complete breakdown inside the `*.plan.md` under `## Markdown UI Design Breakdown`; do not create duplicate artifacts. When the user asks only for design extraction, create a standalone `*.design.md` with the same structure. Do not start implementation until the required Markdown breakdown and repository component mapping are complete enough to review.
+
+Then complete the machine-readable Design Contract from the Markdown breakdown:
+
+- stable element IDs/types/order/parent
+- row/column/span and same-row constraints
+- grid/flex containers and expected item order
+- reference viewport and relevant metadata
+
+For complex forms, the matrix must include:
 
 ```text
-| ID | Element | Type | Section | Order | Row | Column | Span | Required |
-|----|---------|------|---------|-------|-----|--------|------|----------|
+| ID | Element | Semantic type | Project component | Section | Order | Row | Width | Grid span | Required |
+|----|---------|---------------|-------------------|---------|-------|-----|-------|-----------|----------|
 ```
 
-Do not begin implementation until the design has been decomposed sufficiently to validate completeness and layout.
+Do not begin implementation until the design has been decomposed sufficiently to validate completeness, widths, row structure, and component reuse.
 
 ---
 
@@ -232,15 +252,17 @@ For every UI piece classify:
 Shared | Feature-level | Page-specific
 ```
 
-Identify:
+Identify and record:
 
-- Existing component candidates
-- Existing tokens/styles
-- New components required
+- Exact existing component symbol and import/export path for every mapped control
+- Source evidence: implementation/type definition plus at least one real usage where available
+- Required props, controlled-value contract, wrappers/form integration, and composition pattern
+- Existing design tokens/styles
+- Whether each item is `REUSE`, `EXTEND`, `NEW`, or `UNKNOWN`
 - Gaps between reference and repository conventions
 - Responsive behavior explicitly shown or reliably inferable
 
-Do not infer hidden product requirements from appearance alone.
+Keep the visual semantic type separate from the code component. A visual `Select` is not proof that the project uses a component named `Select`; a calendar icon is not proof of a DateTimePicker. Do not infer hidden product requirements from appearance alone.
 
 ---
 
@@ -525,6 +547,16 @@ Do not silently assume it is correct.
 Use this structure:
 
 ```text
+## Markdown UI Design Breakdown
+- Artifact: <path or embedded plan section>
+- Visual items/rows: X / X mapped
+- Width ratios: PASS / UNKNOWN
+
+## Project Component Mapping
+| UI ID | Semantic control | Project component | Import path | Decision |
+|---|---|---|---|---|
+| ... | ... | ... | ... | REUSE / EXTEND / NEW / UNKNOWN |
+
 ## Implemented
 - ...
 
@@ -600,7 +632,10 @@ Do not introduce unnecessary abstractions, dependencies, state systems, duplicat
 ## Non-negotiable Rules
 
 1. Inspect the existing codebase before coding.
-2. Extract a Design Contract before implementation.
+2. Produce a row-by-row Markdown UI Design Breakdown before implementation whenever a design reference is supplied.
+3. Record width ratios/spans per row and preserve non-12-column ratios exactly.
+4. Map every semantic control to a verified project component/import path or mark it NOT INSPECTED/UNKNOWN.
+5. Extract a Design Contract before implementation.
 3. Enumerate all required UI elements; do not omit fields.
 4. Preserve element order and hierarchy.
 5. Preserve grid/flex rows, columns, spans, and same-row relationships.

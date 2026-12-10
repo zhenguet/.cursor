@@ -45,9 +45,16 @@ A screenshot, Figma, or mockup does not waive the approval gate. When the user a
 
 ## Design extraction
 
-Before implementation, create a concise **Design Contract** containing the information required to implement and validate the design:
+Before implementation, create the full **Markdown UI Design Breakdown** using `skills/ui-design-to-code/references/markdown-design-spec.template.md`, then create the machine-readable **Design Contract**. The Markdown breakdown is mandatory whenever a screenshot/Figma/mockup is supplied; a field inventory without row widths and project component mapping is incomplete. Embed it in the `*.plan.md` when planning; use a standalone `*.design.md` only for a design-extraction-only request.
+
+The Markdown breakdown MUST include every visual row in order, each item's width fraction/percentage/grid span (or `UNKNOWN`), its semantic control type, and the exact existing project component/import path/verified props/call-site evidence. Do not guess `Select`, `Input`, `DatePicker`, `DateTimePicker`, or any other project component. Inspect the target code first; mark the mapping `NOT INSPECTED` when the source project is unavailable.
+
+Before implementation, create the Design Contract containing the information required to implement and validate the design:
 
 - complete visible element inventory
+- row-by-row Markdown/ASCII wireframe
+- per-item width fractions/percentages and grid spans
+- semantic control type vs exact project component/import path mapping with source evidence
 - element order and grouping
 - section hierarchy
 - layout model and important grid/flex relationships
@@ -97,6 +104,8 @@ If a requirement cannot be verified, report `UNKNOWN`, not `PASS`.
 ## Done
 
 - [ ] `frontend.md` loaded for FE implementation work.
+- [ ] Markdown UI Design Breakdown created with every row, width ratio, and semantic control.
+- [ ] Every project component mapping has verified source evidence or is marked NOT INSPECTED/UNKNOWN.
 - [ ] Design Contract extracted.
 - [ ] Existing implementation patterns inspected.
 - [ ] UI implemented without unrequested redesign.

@@ -49,6 +49,7 @@ $requiredPaths = @(
   'scripts/tests/safe-workspace-path.test.mjs'
   'scripts/tests/contract-validators.tests.ps1'
   'scripts/prompt/validate-skill-lock.mjs'
+  'skills/ui-design-to-code/references/markdown-design-spec.template.md'
   'skills/ui-design-validator/SKILL.md'
   'skills/ui-interaction-contract/SKILL.md'
   'skills/cross-layer-contract/SKILL.md'
@@ -298,7 +299,8 @@ $ownershipChecks = @(
   @('prompts/reference-crosscheck.md', 'Implementation Risk Contract|counterexamples|verification mapping')
   @('prompts/autonomous-execution.md', 'Agent Execution TODO|cycle-start|Verification Evidence|3 review/fix/test cycles')
   @('prompts/security-baseline.md', 'authentication|authorization|security verification')
-  @('prompts/ui-design-to-code.md', 'Design Contract|ui-design-validator|frontend.md')
+  @('prompts/ui-design-to-code.md', 'Markdown UI Design Breakdown|row widths|project component mapping|ui-design-validator|frontend.md')
+  @('prompts/ui-design-plan.md', 'Mandatory row width specification|Mandatory project component mapping|markdown-design-spec.template.md')
   @('prompts/project-init-split.md', 'orchestration workflow|child workflows|API contract')
 )
 

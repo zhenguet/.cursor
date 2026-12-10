@@ -43,7 +43,7 @@ The canonical status vocabulary and invocation rules live in `prompts/skill-rout
 | `domain-modeling` | CONDITIONAL | High | `prompts/skill-routing.md` and domain clarification workflows |
 | `improve-codebase-architecture` | MANUAL | High | Explicit architecture scan; invokes only after the user selects work |
 | `tdd` | CONDITIONAL | High | `prompts/skill-routing.md`, `testing.md` when test-first |
-| `ui-design-to-code` | CONDITIONAL | High | UI design workflow |
+| `ui-design-to-code` | CONDITIONAL | High | UI design workflow; mandatory row-by-row Markdown wireframe, per-item width ratios, and evidence-backed project component mapping |
 | `ui-design-validator` | CONDITIONAL | High | UI design workflow |
 | `ui-interaction-contract` | CORE | High | FE/UI interaction workflows |
 | `ui-ux-pro-max` | CONDITIONAL | High | FE design/UX decision when its trigger matches |
@@ -204,3 +204,8 @@ After every upstream skill sync or security-skill addition:
 6. For local adaptations, preserve source attribution and document what was intentionally omitted or changed.
 
 Routing authority is `prompts/skill-routing.md`. This inventory records the installed tree, completeness findings, and provenance; do not copy its whole table into `AGENTS.md`.
+
+
+### UI design Markdown extraction contract
+
+`ui-design-to-code` now requires a structured Markdown UI breakdown for every supplied screenshot/Figma/mockup. The breakdown enumerates each visual row and control, records per-item width fractions/percentages/grid spans (including non-12-column layouts), and maps semantic controls to exact project components/import paths/verified props using repository evidence. The reusable template lives at `skills/ui-design-to-code/references/markdown-design-spec.template.md`; planning prompts require this breakdown inside the approved UI plan.

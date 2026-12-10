@@ -33,7 +33,7 @@ The plan MUST contain:
 7. Grid/Flex constraints
 8. Same-row / From-To grouping constraints
 9. DOM/component hierarchy proposal
-10. Existing implementation references
+10. Existing implementation references and exact UI component mapping (symbol, import path, props, call-site evidence)
 11. Business logic / binding preservation constraints
 12. Responsive behavior when determinable
 13. UI Design Contract mapping
@@ -45,6 +45,36 @@ The plan MUST contain:
 The Out of scope register MUST list adjacent redesigns, UX polish, refactors, unrelated defects, and speculative enhancements unless required by an explicit approved requirement.
 
 Copy the complete TODO, cycle log, and verification evidence blocks from `autonomous-execution.md` without changing their IDs or required evidence labels. Mark T01–T03 checked only after plan preparation is complete; keep T04–T12 unchecked until each action is actually completed.
+
+## Mandatory row width specification
+
+The Markdown breakdown MUST make the width of every row item explicit. Ratios are relative to the usable width of that row's parent container:
+
+| Width | Percent | 12-column span |
+|---|---:|---:|
+| `2/3` | `66.67%` | `8/12` |
+| `1/2` | `50%` | `6/12` |
+| `1/3` | `33.33%` | `4/12` |
+| `1/4` | `25%` | `3/12` |
+| `1/6` | `16.67%` | `2/12` |
+| `1/1` | `100%` | `12/12` |
+
+Use exact fractions/percentages for non-12-column layouts (e.g. five equal cells are `1/5 = 20%` and `repeat(5, minmax(0, 1fr))`). Never coerce such layouts to approximate spans. State whether the ratio is the field-group width or an internal label/control split. The row's spans must be consistent; mark unmeasurable ratios `UNKNOWN` rather than guessing.
+
+For **each row**, provide an ordered table with: UI ID, label/content, visible control, width fraction, percentage, grid span/tracks, same-row/wrap behavior, and notes. Then draw the same row in Markdown/ASCII so the allocation can be reviewed visually.
+
+## Mandatory project component mapping
+
+Every visible control MUST have two distinct classifications:
+
+1. **Semantic control** — what the reference shows (`TextInput`, `NumberInput`, `Select`, searchable `Combobox`, `DatePicker`, `DateTimePicker`, `DateRangePicker`, `Checkbox`, `RadioGroup`, `Switch`, `Textarea`, `Button`, `Table`, `Pagination`, `Modal`, etc.).
+2. **Existing project component** — the exact component symbol actually available in the target frontend repository.
+
+Inspect the target project's package dependencies, component directories, export barrels, prop/type definitions, component implementation, and real call sites before naming a project component. Record exact import path/export, verified props/composition, a usage reference, and decision: `REUSE`, `EXTEND`, `NEW`, or `UNKNOWN`. A matching identifier from search results alone is not enough evidence.
+
+Do not treat a date-only calendar input as DateTimePicker. Do not treat every dropdown as a simple Select if the screenshot shows search, hierarchy, or async selection. Preserve a From–To range as one horizontal group when shown. When the target project is unavailable, write `NOT INSPECTED`; never invent a library, symbol, prop, or import path.
+
+Read `skills/ui-design-to-code/references/markdown-design-spec.template.md` for the exact output structure and detailed inspection rules.
 
 ## Design extraction rules
 
@@ -127,7 +157,8 @@ Search row 6:  [表示順1:1] [表示順2:1] [表示順3:1]
 
 ## Component/DOM plan
 
-For every major section, define the intended hierarchy:
+For every major section, define the intended hierarchy. Use verified component symbols from the target project when possible; keep semantic control labels separate from source component names. Include the per-control mapping table required above.
+
 
 ```text
 Page
