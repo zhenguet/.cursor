@@ -1,6 +1,6 @@
 ---
 name: ui-design-to-code
-description: Map a provided screenshot, Figma design, or mockup into the existing frontend codebase with high visual fidelity, component reuse, deterministic structural validation, geometric validation, and visual validation. Use when implementing or reviewing UI from a design reference — not for generating a new UI/UX design.
+description: Convert a provided screenshot, Figma design, or mockup into a mandatory row-by-row Markdown UI specification with width ratios and evidence-backed mapping to existing project components, then implement and validate it. Use for reproducing an existing UI design, not inventing a new visual direction.
 ---
 
 # UI Design → Existing Codebase
@@ -636,21 +636,21 @@ Do not introduce unnecessary abstractions, dependencies, state systems, duplicat
 3. Record width ratios/spans per row and preserve non-12-column ratios exactly.
 4. Map every semantic control to a verified project component/import path or mark it NOT INSPECTED/UNKNOWN.
 5. Extract a Design Contract before implementation.
-3. Enumerate all required UI elements; do not omit fields.
-4. Preserve element order and hierarchy.
-5. Preserve grid/flex rows, columns, spans, and same-row relationships.
-6. Treat unexpected wrapping as a layout failure when the reference keeps elements on the same row.
-7. Reuse existing components before creating new ones.
-8. Treat the provided design as the visual source of truth.
-9. Never confuse assumptions with requirements.
-10. Validate structure before relying on visual similarity.
-11. Use DOM/computed geometry validation when available.
-12. Use screenshot comparison when available.
-13. Do not declare PASS without evidence.
-14. Report UNKNOWN when a requirement cannot be verified.
-15. Any missing required element or major layout mismatch blocks final PASS.
-16. Do not redesign unless the user asks.
-17. Do not rewrite unrelated code or add unnecessary dependencies.
-18. Preserve business logic and repository conventions.
-19. Do not declare success merely because the code compiles.
-20. Prefer the simplest implementation that accurately represents the design.
+6. Enumerate all required UI elements; do not omit fields.
+7. Preserve element order and hierarchy.
+8. Preserve grid/flex rows, columns, spans, and same-row relationships.
+9. Treat unexpected wrapping as a layout failure when the reference keeps elements on the same row.
+10. Reuse existing components before creating new ones.
+11. Treat the provided design as the visual source of truth.
+12. Never confuse assumptions with requirements.
+13. Validate structure before relying on visual similarity.
+14. Use DOM/computed geometry validation when available.
+15. Use screenshot comparison when available.
+16. Do not declare PASS without evidence.
+17. Report UNKNOWN when a requirement cannot be verified.
+18. Any missing required element or major layout mismatch blocks final PASS.
+19. Do not redesign unless the user asks.
+20. Do not rewrite unrelated code or add unnecessary dependencies.
+21. Preserve business logic and repository conventions.
+22. Do not declare success merely because the code compiles.
+23. Prefer the simplest implementation that accurately represents the design.

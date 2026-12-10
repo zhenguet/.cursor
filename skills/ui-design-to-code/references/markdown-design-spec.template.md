@@ -5,7 +5,7 @@ This reference defines the mandatory Markdown artifact produced from a supplied 
 ## Output rule
 
 - When the task includes a UI implementation plan, put the complete breakdown in that `*.plan.md` under `## Markdown UI Design Breakdown`. Do not create a second file with duplicated content.
-- When the user asks only to convert/extract the design, create a standalone `*.design.md` using this template.
+- When the user asks only to convert/extract the design, create a standalone `*.design.md` using this template. Save it beside existing UI design/planning docs; if no convention exists, use `docs/ui-designs/<feature>.design.md`.
 - The Markdown breakdown is a required intermediate artifact before implementation. It must be detailed enough that another engineer can reconstruct the visible rows, grouping, widths, and controls without guessing from the screenshot again.
 - Keep the uploaded/linked design as the source of truth. Do not redesign or add fields.
 
@@ -57,7 +57,7 @@ These are semantic categories, not assumed project component names. The project 
 
 Copy this structure and replace all placeholders. Keep every visible UI item; do not collapse repeated fields into one row.
 
-```markdown
+````markdown
 # <Page / Screen name>
 
 ## 1. Source and page context
@@ -122,7 +122,7 @@ Repeat ROW 02, ROW 03, ... in exact visual order. Create separate sections for t
 - REQUIREMENT — directly visible or explicitly specified:
 - ASSUMPTION — inferred, with reason:
 - UNKNOWN — cannot be determined:
-```
+````
 
 ## Project component discovery procedure
 

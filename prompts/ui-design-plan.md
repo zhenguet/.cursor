@@ -177,7 +177,7 @@ Page
 └── DataTabs + Table
 ```
 
-Use actual component names from the repository when known. Otherwise use descriptive proposed names.
+Use exact project component symbols only when verified by source evidence. Otherwise mark the mapping `NOT INSPECTED` or `UNKNOWN`. A descriptive proposed name may be shown only when clearly labelled `PROPOSED`; never present it as an existing component.
 
 ## Layout contract
 
