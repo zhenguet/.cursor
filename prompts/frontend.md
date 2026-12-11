@@ -48,7 +48,7 @@ For a new page/route, complete the design/reference gate before editing the page
 - Prefer narrowing over casts; casts require a verified trust boundary.
 - Match request/response schemas, nullability, and enums exactly.
 - For HTTP APIs, treat each distinct method + route + relevant version/parameters as a separate operation when its contract differs. Do not reuse a request shape across operations unless their accepted fields and semantics are proven equivalent.
-- Treat the actual backend DTO/schema plus runtime whitelist configuration as the accepted request shape; a TypeScript interface or Swagger declaration alone is not sufficient evidence.
+- Compare structured API inputs against the receiving operation's actual runtime schema/parser/validator when available. Do not assume the receiver is a Java/Node backend or uses DTO/whitelist validation; generated TypeScript types and API documentation alone do not prove runtime behavior.
 - Keep the request payload limited to the operation's allowed fields; do not spread unrelated form state into a request.
 
 ### Data flow
@@ -114,8 +114,8 @@ Use upstream frontend/design skills for deeper performance or UX/a11y guidance w
 - [ ] Changed validators/parsers/normalizers include near-valid and normalization boundary cases when applicable.
 - [ ] Important invariants/counterexamples mapped to verification or residual risk.
 - [ ] Cross-layer contract checked when frontend work crosses an API or other meaningful integration boundary.
-- [ ] Each changed API operation has an exact request allow-list and was compared with the backend runtime DTO/validator when available.
-- [ ] Identity ownership, server-authoritative values, and omitted/null/empty semantics were checked where relevant.
+- [ ] Each changed structured API operation has a contract-derived input shape and was compared with the actual receiver validation when available.
+- [ ] Data provenance, ownership, system-of-record, and omitted/null/empty semantics were checked where relevant.
 - [ ] Interaction contract checked for user-visible actions/async flows.
 - [ ] Design validator checked when a design reference exists.
 - [ ] Relevant runtime/performance/accessibility checks completed.
