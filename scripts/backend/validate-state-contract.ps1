@@ -9,26 +9,35 @@ $failures = New-Object System.Collections.Generic.List[string]
 function Fail($Message) { $failures.Add($Message) }
 function Has-Property($Object, [string]$Name) { return $null -ne $Object -and $null -ne $Object.PSObject.Properties[$Name] }
 function Compare-StringSet([string]$Name, $Expected, $Actual) {
-  $expectedValues = @($Expected | ForEach-Object { [string]$_ } | Sort-Object -Unique)
-  $actualValues = @($Actual | ForEach-Object { [string]$_ } | Sort-Object -Unique)
-  if (($expectedValues -join '|') -ne ($actualValues -join '|')) { Fail "$Name mismatch: expected [$($expectedValues -join '|')], observed [$($actualValues -join '|')]" }
+  $expectedSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+  $actualSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+  foreach ($value in @($Expected)) { [void]$expectedSet.Add([string]$value) }
+  foreach ($value in @($Actual)) { [void]$actualSet.Add([string]$value) }
+
+  if (-not $expectedSet.SetEquals($actualSet)) {
+    $expectedJson = ConvertTo-Json -InputObject @($Expected) -Depth 10 -Compress
+    $actualJson = ConvertTo-Json -InputObject @($Actual) -Depth 10 -Compress
+    Fail "$Name mismatch: expected set [$expectedJson], observed set [$actualJson]"
+  }
 }
 if (-not (Test-Path -LiteralPath $ContractPath -PathType Leaf)) { Write-Output "FAIL: Contract not found: $ContractPath"; exit 1 }
 if (-not (Test-Path -LiteralPath $ObservedPath -PathType Leaf)) { Write-Output "FAIL: Observed evidence not found: $ObservedPath"; exit 1 }
 try { $contract = Get-Content -LiteralPath $ContractPath -Raw | ConvertFrom-Json; $observed = Get-Content -LiteralPath $ObservedPath -Raw | ConvertFrom-Json }
 catch { Write-Output "FAIL: Invalid contract/evidence JSON: $($_.Exception.Message)"; exit 1 }
 $states = @($contract.states | ForEach-Object { [string]$_ })
-foreach ($duplicate in @($states | Group-Object | Where-Object Count -gt 1)) { Fail "Contract contains duplicate state: $($duplicate.Name)" }
+foreach ($duplicate in @($states | Group-Object -CaseSensitive | Where-Object Count -gt 1)) { Fail "Contract contains duplicate state: $($duplicate.Name)" }
 $expectedTransitions = @($contract.transitions)
 $observedTransitions = @($observed.transitions)
 $expectedKeys = @()
 $observedKeys = @()
 foreach ($expected in $expectedTransitions) {
-  $key = [string]$expected.current + '|' + [string]$expected.action
+  $currentState = [string]$expected.current
+  $actionName = [string]$expected.action
+  $key = "$($currentState.Length):$currentState$($actionName.Length):$actionName"
   $expectedKeys += $key
-  if ($states.Count -gt 0 -and [string]$expected.current -notin $states) { Fail "Transition references unknown current state: $($expected.current)" }
-  if ($null -ne $expected.next -and $states.Count -gt 0 -and [string]$expected.next -notin $states) { Fail "Transition references unknown next state: $($expected.next)" }
-  $matches = @($observedTransitions | Where-Object { $_.current -eq $expected.current -and $_.action -eq $expected.action })
+  if ($states.Count -gt 0 -and $currentState -cnotin $states) { Fail "Transition references unknown current state: $($expected.current)" }
+  if ($null -ne $expected.next -and $states.Count -gt 0 -and [string]$expected.next -cnotin $states) { Fail "Transition references unknown next state: $($expected.next)" }
+  $matches = @($observedTransitions | Where-Object { $_.current -ceq $expected.current -and $_.action -ceq $expected.action })
   if ($matches.Count -eq 0) { Fail "Missing transition evidence: $($expected.current) + $($expected.action)"; continue }
   if ($matches.Count -gt 1) { Fail "Duplicate observed transition: $($expected.current) + $($expected.action)"; continue }
   $actual = $matches[0]
@@ -61,9 +70,13 @@ foreach ($expected in $expectedTransitions) {
     }
   }
 }
-foreach ($actual in $observedTransitions) { $observedKeys += ([string]$actual.current + '|' + [string]$actual.action) }
-foreach ($extra in @($observedKeys | Where-Object { $_ -notin $expectedKeys })) { Fail "Unexpected observed transition: $extra" }
-foreach ($duplicate in @($expectedKeys | Group-Object | Where-Object Count -gt 1)) { Fail "Contract contains duplicate transition: $($duplicate.Name)" }
+foreach ($actual in $observedTransitions) {
+  $currentState = [string]$actual.current
+  $actionName = [string]$actual.action
+  $observedKeys += "$($currentState.Length):$currentState$($actionName.Length):$actionName"
+}
+foreach ($extra in @($observedKeys | Where-Object { $_ -cnotin $expectedKeys })) { Fail "Unexpected observed transition: $extra" }
+foreach ($duplicate in @($expectedKeys | Group-Object -CaseSensitive | Where-Object Count -gt 1)) { Fail "Contract contains duplicate transition: $($duplicate.Name)" }
 if (Has-Property $observed 'states') { Compare-StringSet 'States' $states $observed.states }
 if ($failures.Count -gt 0) { Write-Output 'Backend State Validation: FAIL'; $failures | ForEach-Object { Write-Output "- $_" }; exit 1 }
 Write-Output 'Backend State Validation: PASS'
