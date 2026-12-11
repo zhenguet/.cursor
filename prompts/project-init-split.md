@@ -8,6 +8,8 @@ Use when a new project must be initialized as two independently runnable applica
 
 This is the **FE/BE orchestration workflow**. It owns the boundary and execution order; the focused FE, BE, and API-contract prompts own their respective details.
 
+When product requirements exist, load `requirement-traceability.md` before splitting FE/BE work; preserve requirement IDs and map external dependencies at the repository boundary.
+
 Read only the child prompts needed for the current initialization:
 
 - `project-init-fe.md` when the FE application is being initialized.

@@ -76,14 +76,18 @@ For REVIEW and while drafting a PLAN, do not edit. Approval of an implementation
 
 ## Scope contract
 
-Only the current user request and its supplied issue/spec/acceptance criteria/bug report define requested behavior. Repository conventions and engineering standards constrain implementation; they do not add product requirements.
+The current user request defines the requested work and scope. Applicable issues, specifications, acceptance criteria, bug reports, designs, contracts, and other artifacts identified or materially referenced by that request provide the detailed requirements. Repository conventions and engineering standards constrain implementation; they do not add product requirements.
 
 For every bug fix or feature:
-- Identify the authoritative source and its version/revision; convert each reported symptom or acceptance criterion into requirement IDs (R1, R2, ...) with expected behavior and evidence.
+- Identify the authoritative source and revision/ref. For every explicitly requested plan and Standard/High task, use the full source inventory and linked-source procedure in `requirement-traceability.md`; for direct Quick/Trivial work without a formal plan, keep a concise relevant-source ledger and record material UNKNOWNs. Follow relevant links needed to understand the requested behavior; do not stop at a short ticket summary when it points to a detailed source.
+- Decompose requirements into atomic, observable IDs (R1, R2, ...) with source evidence. Include applicable positive/negative behavior, constraints, states, roles, interfaces, data effects, failure behavior, and non-functional requirements.
+- Give every requirement an explicit disposition: IN_SCOPE, SATISFIED_EXISTING (with code/test evidence), EXTERNAL_DEPENDENCY (with owner and completion impact), SPEC_GAP/UNKNOWN, or OUT_OF_SCOPE (with evidence and reason). Do not silently omit a requirement.
+- For every plan, complete forward and reverse traceability: each in-scope requirement maps to TODOs and verification; each TODO maps to a requirement or necessary enabling/verification task. Obtain read-only plan-completeness review before presenting the plan. Canonical procedures: prompts/requirement-traceability.md and agents/plan-completeness-reviewer.md.
+- Do not classify a requirement as out of scope merely because its implementation belongs to another module, stack, repository, team, or service. Keep local deliverables and external dependencies explicit; identify what can proceed locally and what is required for integrated completion.
 - Define approved In scope and separate Out of scope items before coding. Adjacent defects, enhancements, cleanup, refactors, UX polish, and speculative hardening are out of scope unless required by an approved requirement.
 - Map every behavior-changing diff hunk to an approved requirement ID. Tests and supporting changes must identify the requirement/invariant they protect.
-- Do not infer new requirements from code, peers, architecture, or quality preferences. Report pre-existing out-of-scope issues separately; revert unrequested changes introduced by this diff.
-- If a scope expansion is necessary, obtain approval for a revised plan before making that change. If intent is ambiguous or sources conflict, stop for a decision. Surface critical security/data-loss findings outside scope immediately without silently absorbing them.
+- Do not infer product intent from code, peers, architecture, tests, or quality preferences. These sources establish observed behavior and technical constraints, not a replacement for the authoritative requirement. Report pre-existing out-of-scope issues separately; revert unrequested changes introduced by this diff.
+- If a scope expansion is necessary, obtain approval for a revised plan. If sources conflict, a required source is inaccessible, or intent is materially ambiguous, record the exact gap and stop for a decision. Surface critical security/data-loss findings outside scope immediately without silently absorbing them.
 
 Bug boundary: fix the reported symptom, its evidenced causal chain, and regression protection for that chain—not neighboring bugs.
 
@@ -132,13 +136,14 @@ Read this file first, then select the narrowest primary workflow.
 
 | Task | Primary prompt / workflow |
 |---|---|
-| Standard or High implementation/planning | `reference-crosscheck.md` + domain prompt |
+| Standard or High implementation/planning | `reference-crosscheck.md` + `requirement-traceability.md` + domain prompt |
+| Any explicitly requested implementation plan | `requirement-traceability.md` + `plan-completeness-reviewer.md` before presentation |
 | Approved plan execution after approval | Load `autonomous-execution.md`, `review-output-baseline.md`, and `testing.md`; reuse the planning/domain context as needed |
 | Security-sensitive implementation/review/planning | `security-baseline.md` + domain prompt; add a specialized security skill when its trigger matches |
 | Backend Java/Spring/GraphQL | `backend.md` |
 | Backend Node/Express/Prisma | `backend-node.md` |
 | Frontend React/Next/TypeScript | `frontend.md` |
-| UI from screenshot/Figma/mockup | `ui-design-plan.md` when planning; `ui-design-to-code.md` + `frontend.md` when implementing |
+| UI from screenshot/Figma/mockup | `ui-design-plan.md` + `requirement-traceability.md` when planning; `ui-design-to-code.md` + `frontend.md` when implementing |
 | New project with no reliable architecture baseline | `project-init.md` router |
 | FE-only project initialization | `project-init-fe.md` |
 | BE-only project initialization | `project-init-be.md` |
@@ -209,7 +214,9 @@ Load prompts/context-management.md for multi-phase, multi-repo, High-risk, graph
 
 ## Reference and approval
 
-Use prompts/reference-crosscheck.md for Standard/High evidence and defect-prevention analysis. It owns source selection, counterexamples, the risk contract, and verification mapping.
+Use prompts/reference-crosscheck.md for Standard/High evidence and defect-prevention analysis. Use prompts/requirement-traceability.md for the universal source inventory, requirement dispositions, bidirectional requirement↔TODO mapping, and pre-approval plan review. These rules apply across project types and stacks; technical evidence depth remains risk-proportional.
+
+Every explicitly requested plan must pass the source-to-requirement-to-TODO coverage gate and the read-only agents/plan-completeness-reviewer.md check before presentation.
 
 For Standard/High IMPLEMENT and any explicitly requested plan, present the plan and wait for OK before editing. Screenshot/Figma/mockup input does not waive approval. Skip the pause only when the user explicitly requests direct implementation without a plan. The approved scope is the implementation boundary.
 

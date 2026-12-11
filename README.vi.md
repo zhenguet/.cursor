@@ -31,6 +31,8 @@ Repository này được thiết kế như thư viện dùng chung. Rule riêng 
 | Khởi tạo FE/BE tách riêng | [`prompts/project-init-split.md`](prompts/project-init-split.md) |
 | Contract FE↔BE | [`prompts/project-init-contract.md`](prompts/project-init-contract.md) |
 | Evidence và failure analysis trước khi code | [`prompts/reference-crosscheck.md`](prompts/reference-crosscheck.md) |
+| Truy vết requirement dùng chung | [`prompts/requirement-traceability.md`](prompts/requirement-traceability.md) |
+| Review độ đầy đủ của plan trước khi trình duyệt | [`agents/plan-completeness-reviewer.md`](agents/plan-completeness-reviewer.md) |
 | Công việc nhiều repository / dependency theo giai đoạn | [`prompts/cross-repo-changes.md`](prompts/cross-repo-changes.md) |
 | Review staged / branch / working tree | [`prompts/staged-review.md`](prompts/staged-review.md) |
 | Audit và biên soạn prompt/rule/workflow | [`prompts/prompt-engineer.md`](prompts/prompt-engineer.md) |
@@ -68,8 +70,11 @@ Mỗi rule có một nơi sở hữu. Các file khác chỉ reference owner thay
 
 Với task Standard/High hoặc task có yêu cầu lập plan, plan đã duyệt là ranh giới thực thi:
 
-spec / Jira task / báo cáo lỗi
-→ danh sách requirement + phạm vi trong/ngoài rõ ràng
+yêu cầu người dùng + Jira/spec/design/contract + quyết định liên quan
+→ kiểm kê nguồn và revision
+→ requirement nguyên tử cùng disposition rõ ràng
+→ đối chiếu hai chiều requirement ↔ TODO ↔ verification
+→ reviewer độc lập, chỉ đọc, kiểm tra độ đầy đủ của plan
 → người dùng chốt plan một lần
 → tự động code
 → review spec/phạm vi + review độc lập lỗi/regression
@@ -84,12 +89,13 @@ Trước khi tạo plan, agent phải tìm plan hiện có theo task ID và ph�
 
 Mỗi plan có checklist TODO cố định (T01–T12), bảng theo dõi 3 chu kỳ và mục Verification Evidence. Agent đánh dấu từng việc ngay khi hoàn tất bằng `scripts/plan-state.mjs`; người dùng có thể theo dõi trực tiếp trong file plan. Sau khi duyệt plan, agent kích hoạt state và Cursor Stop Hook tự nhắc tiếp tục khi còn TODO. Hook chỉ chạy khi có plan active và giới hạn tối đa 5 lượt follow-up; hết giới hạn sẽ chuyển BLOCKED. Có thể tiếp tục plan BLOCKED bằng lệnh `resume --reason`; TODO và lịch sử chu kỳ được giữ nguyên.
 
-Review sử dụng hai reviewer subagent read-only, context tách biệt: `spec-scope-reviewer` và `defect-regression-reviewer`. Không được tự nhận review độc lập nếu runtime không cung cấp reviewer riêng.
+Mọi plan được kiểm tra trước khi trình duyệt bởi `plan-completeness-reviewer` trong context riêng, chỉ đọc. Sau khi code, hai reviewer read-only tiếp tục kiểm tra spec/phạm vi và lỗi/regression: `spec-scope-reviewer` và `defect-regression-reviewer`. Không được tự nhận review độc lập nếu runtime không cung cấp reviewer riêng.
 
 ### Ownership
 
 - `AGENTS.md` — risk, scope, approval, routing, context, Git/data safety, verification toàn cục.
 - `prompts/` — orchestration theo task và stack, gồm hướng dẫn context-management được load có điều kiện.
+- `agents/plan-completeness-reviewer.md` — audit độc lập trước khi trình duyệt: độ phủ nguồn, disposition requirement, truy vết TODO và phân loại scope.
 - `security-baseline.md` — security policy và security invariants dùng chung.
 - `contracts/` — expected behavior dạng máy đọc được.
 - `skills/` — capability chuyên biệt; nội dung upstream được coi là external dependency, còn curated security skills giữ provenance riêng.
