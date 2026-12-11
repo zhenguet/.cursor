@@ -78,7 +78,7 @@ When `graphify-out/graph.json` exists at the workspace root, collect:
 4. MCP `query_graph` or `graphify query` for shared/public ripple effects around changed symbols.
 5. Targeted test file reads for coverage on impacted paths (graphify does not expose a dedicated `tests_for` tool).
 
-If the graph is missing or insufficient, use the staged/provided diff plus targeted source, caller, consumer, and test reads for the same evidence goals.
+If the graph is missing or insufficient, use the **selected review diff** (branch/PR range, exact commit, staged snapshot, or working-tree snapshot as established in REQUIRED INPUT) plus targeted source, caller, consumer, and test reads for the same evidence goals.
 
 In all cases, run verification checks (lint/type/test/build) relevant to diff risk.
 
