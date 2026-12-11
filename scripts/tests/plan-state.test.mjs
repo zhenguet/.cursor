@@ -166,6 +166,7 @@ test('completion requires all TODO items, a passing cycle, and verification evid
   initialPlan = initialPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
   initialPlan = initialPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
   initialPlan = initialPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — backend-only test');
+  initialPlan = initialPlan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
   await writeFile(planPath, initialPlan, 'utf8');
   for (let i = 6; i <= 11; i += 1) {
     const id = `T${String(i).padStart(2, '0')}`;
