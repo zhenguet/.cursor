@@ -87,27 +87,29 @@ Rules:
 - Add test infrastructure only when existing tools are insufficient.
 - Mock-call assertions are valid only when the interaction itself is the contract.
 
-## Cross-layer API regression tests
+## Integration-boundary regression tests
 
-When the task includes a server-backed API boundary, use the operation matrix from the cross-layer-contract skill and the approved plan to derive tests. Keep each HTTP method + route separate.
+When a task changes or relies on a meaningful integration boundary, derive tests from the operation matrix in the cross-layer-contract skill and the approved plan. Use the protocol that actually exists; do not assume every project has HTTP endpoints or FE/BE applications.
 
 Select applicable cases:
 
-- Exact request keys for each operation; explicitly prove excluded fields are absent.
-- A field optional for one method but rejected by another method.
-- Omitted vs null vs empty-string vs empty-array behavior.
-- Full collection replacement vs omitted collection/no-op behavior.
-- An unrelated edit by a different authenticated actor preserves the record's assigned identity.
-- An explicit identity change sends the selected identity, not an arbitrary current-user fallback.
-- A returned/rejected record can be corrected and resubmitted without stale or out-of-contract values leaking into preview/submit.
-- Switching the selected site/resource/period while requests are pending prevents stale responses from populating the new context.
-- A DB-backed displayed value matches the active resource's API response rather than stale browser storage.
+- The producer emits the expected input/message shape; fields or arguments outside an explicit allow-list are absent.
+- Distinct operations use their own contract when their accepted inputs or semantics differ.
+- Runtime parsing/validation accepts valid input and rejects malformed or disallowed input according to the declared contract.
+- Omitted, null, empty, and default values behave differently only where the contract says they do.
+- Collection changes follow the documented replace/append/merge/clear semantics.
+- A change to one value preserves unrelated values owned by another actor or system, where that ownership distinction exists.
+- An explicit ownership or assignment change uses the intended source/value, not an unrelated caller identity or fallback.
+- A retry, replay, duplicate, delayed, or out-of-order delivery is safe where the boundary's delivery model makes it relevant.
+- A context/scope change cannot cause data from one tenant, workspace, account, environment, or resource to affect another, where such scoping exists.
+- Consumed or displayed data follows the documented system-of-record, cache, and freshness policy.
+- Outputs, acknowledgements, persisted state, and observable results agree with the contract.
 
-At the FE request boundary, assert the method, route, headers, and body keys. At the BE boundary, verify the runtime DTO/validator actually rejects or accepts the same fields as specified. Do not treat compile-time types as request validation.
+At each side of the boundary, test the actual implementation that exists: producer mapping/serialization, consumer parsing/runtime validation, downstream state changes, and error/retry handling. Compile-time types alone do not prove runtime validation.
 
-For frontend E2E, inspect the real network request after the relevant interaction. Exercise a returned/resubmit or partial-edit path when that behavior is in scope, not only a first-time happy path.
+Use frontend network assertions only when a frontend sends the operation. Use browser E2E only when a user-visible browser flow is part of the approved scope. For other projects, use the narrowest relevant integration, contract, CLI, file, service, or system test.
 
-If the BE source or runtime is unavailable in an FE-only task, test the FE allow-list and mark BE alignment UNKNOWN; do not claim complete cross-layer verification.
+If the counterpart source or runtime is unavailable, test the approved in-scope side and mark counterpart alignment UNKNOWN; do not claim complete integration verification.
 
 ## End-to-end verification for frontend work
 
