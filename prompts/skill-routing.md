@@ -35,7 +35,7 @@ A short skill is not automatically incomplete. A `DELEGATOR` can be intentionall
 | `backend-state-transition` | CORE | Workflow/status/approval lifecycle and mutation transition rules |
 | `code-review` | CORE | User requests branch, PR, commit-range, or WIP code review; review a fixed diff against spec and standards |
 | `codebase-design` | CONDITIONAL | Design/deepen a module interface, boundary, seam, or testability model |
-| `cross-layer-contract` | CORE | Any server-backed FE integration, API request/response or DTO change, public API review, or FE → API → BE → persistence/async flow. Audit each method + route separately, including runtime backend validation and field ownership. |
+| `cross-layer-contract` | CORE | A meaningful contract boundary between components/systems: API, RPC, GraphQL, event/message, file/CLI, persistence adapter, external integration, or independently consumed module interface. Do not route for ordinary private calls. |
 | `diagnosing-bugs` | CORE | Hard-to-reproduce defect, regression, crash, or performance degradation |
 | `domain-modeling` | CONDITIONAL | Domain vocabulary, glossary, bounded contexts, ADR, or ambiguous business concepts |
 | `grilling` | CONDITIONAL | User asks to challenge/interrogate a plan, decision, or idea before implementation |
