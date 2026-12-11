@@ -189,13 +189,16 @@ UNKNOWN is not PASS. A required contract failure blocks completion. Missing coun
 
 When a machine-readable contract is useful and supported by the project, use `contracts/cross-layer-contract.schema.json` and `scripts/cross-layer/validate-contract.ps1`.
 
-- Create one record per distinct operation or message contract.
-- Keep the declared input/output fields aligned with the approved schema.
-- Use field metadata for provenance, ownership, and update semantics when they materially affect behavior.
+- Prefer canonical `input` / `output` names. Legacy `request` / `response` aliases remain accepted for existing contracts; do not define both names for the same direction.
+- Model only directions that actually exist. A one-way event/message may contain input and no output; an output-only operation is also valid when that matches the boundary. Do not fabricate request, response, or error objects to satisfy a template.
+- Include `errors` only when the operation has a defined error contract. An absent error contract is different from claiming that every possible failure is modeled.
+- The top-level `version` identifies the contract document version; `operation.version` identifies the protocol/interface version when applicable.
+- Treat `metadata` as contract-significant. Keep descriptive notes outside it. The deterministic validator compares metadata on the operation, message, field, error, async-effect, and contract-document objects.
+- Validate every contract instance against the JSON Schema with `scripts/cross-layer/validate-json-schema.py` before running the semantic comparison. JSON parsing alone is not schema validation.
 - Use exact field-set comparison only where the boundary defines an exhaustive structured schema; do not force it onto unstructured protocols or private implementation details.
 - A validator result is evidence about the modeled contract; it does not replace checking the actual runtime consumer.
 
-A validator failure blocks PASS for the modeled contract. If a machine-readable contract is not appropriate, the operation matrix remains the evidence format for Standard/High-risk boundary changes.
+A schema or semantic validator failure blocks PASS for the modeled contract. If a machine-readable contract is not appropriate, the operation matrix remains the evidence format for Standard/High-risk boundary changes.
 
 ## Report
 
@@ -224,7 +227,8 @@ Produce a compact report proportional to the scope:
 - Scope/action:
 
 ### Verification
-- Contract/schema validation: PASS / FAIL / NOT RUN / N/A
+- JSON Schema validation: PASS / FAIL / NOT RUN / N/A
+- Semantic contract validation: PASS / FAIL / NOT RUN / N/A
 - Unit/integration tests: PASS / FAIL / NOT RUN
 - End-to-end evidence: PASS / FAIL / NOT AVAILABLE / N/A
 - Residual unknowns:
