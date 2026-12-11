@@ -8,7 +8,7 @@ Skip for Trivial and Quick work that passes the Quick gate in `AGENTS.md`. Do no
 
 The goal is to collect enough evidence to make implementation decisions confidently — not to hit a file count or reference quota.
 
-Global risk, approval, graph, and scope policies are defined only in `@.cursor/AGENTS.md`.
+Global scope, risk, approval, safety, and stop policy are defined in `@.cursor/AGENTS.md`. Detailed graph discovery, freshness, and context-efficiency procedures are owned by `context-management.md`; load that overlay when its trigger applies.
 
 ## Evidence standard
 
