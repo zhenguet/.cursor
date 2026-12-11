@@ -17,16 +17,32 @@ Do not load another review path unless the current task requires it.
 
 ## Evidence gate
 
-Establish:
+### Pin the review snapshot
 
-1. Actual staged/selected diff.
-2. Requirement and spec when available.
+Before reading changed code, establish exactly which snapshot the user asked to review:
+
+| Review intent | Required diff |
+|---|---|
+| Staged changes | `git diff --cached` plus staged file list |
+| Working-tree / WIP | staged + unstaged diffs and untracked files |
+| Branch / PR | full commit range from the merge-base with the selected base |
+| Single commit | commit diff against its parent |
+| Selected files | those files plus relevant callers/consumers; label the review as partial |
+
+Do not silently review only staged changes when the request is for a branch, PR, or WIP review. Do not include unrelated local changes in a deliberately staged-only review; report them separately only when they affect confidence in the requested snapshot.
+
+Record the resolved base/head refs, commit range, included untracked files, and any excluded changes. Confirm the selected diff is non-empty and belongs to the requested target.
+
+### Establish evidence
+
+1. Actual staged/selected diff and commit list.
+2. User request, originating requirement, and spec when available.
 3. Relevant pre-change context.
-4. Impacted flows/callers for shared/public changes.
+4. Impacted flows/callers/consumers for shared/public changes.
 5. Existing tests for changed high-risk behavior.
 6. Risk-matched verification results.
 
-Missing material evidence is `Unknown`; unresolved high-impact unknowns block approval.
+A missing formal spec does not block a standards/regression review; mark spec coverage `NOT AVAILABLE` and do not infer product requirements. Missing material evidence is `UNKNOWN`; unresolved high-impact unknowns block approval.
 
 ## Review passes
 
