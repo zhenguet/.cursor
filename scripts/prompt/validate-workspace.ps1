@@ -302,6 +302,17 @@ $ownershipChecks = @(
   @('prompts/ui-design-to-code.md', 'Markdown UI Design Breakdown|row widths|project component mapping|ui-design-validator|frontend.md')
   @('prompts/ui-design-plan.md', 'Mandatory row width specification|Mandatory project component mapping|markdown-design-spec.template.md')
   @('prompts/project-init-split.md', 'orchestration workflow|child workflows|API contract')
+  @('AGENTS.md', 'prompt-engineer.md|diagnosing-bugs')
+  @('prompts/cross-repo-changes.md', 'independent_now|adapter_or_mock|contract_decision_required|dependency_required|fe-first / one-sided implementation')
+  @('prompts/project-init-split.md', 'dependency-aware execution|fe can proceed first|integrated completion condition')
+  @('prompts/autonomous-execution.md', 'final full-diff scope audit before finishing the cycle as pass|t11|cycle-finish')
+  @('prompts/prompt-engineer.md', 'branch and omission audit|missing or partial input|dependency unavailable|completion')
+  @('prompts/review-multi-source-state.md', 'source-of-truth gate|unknown / spec_gap|present-empty')
+  @('prompts/staged-review.md', 'pin the review snapshot|working-tree / wip|branch / pr')
+  @('prompts/reference-crosscheck.md', 'graph evidence is discovery evidence, not source-of-truth proof')
+  @('prompts/review-output-baseline.md', 'global scope, risk classification, approval|autonomous-execution.md|context-management.md')
+  @('prompts/ui-design-plan.md', 'existing-plan reuse gate|do not create a duplicate')
+  @('prompts/ui-design-to-code.md', 'existing-plan reuse gate|reuse a matching plan')
 )
 
 foreach ($check in $ownershipChecks) {
