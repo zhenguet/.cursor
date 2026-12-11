@@ -4,7 +4,7 @@
 
 Read when reviewing staged changes against an originating requirement.
 
-Global risk, graph, evidence, safety, verification, and review-output policy live in `@.cursor/AGENTS.md` and `review-output-baseline.md`.
+Global scope, risk, approval, safety, Git permissions, and verification policy live in `@.cursor/AGENTS.md`. Detailed graph/context discovery lives in `context-management.md`; reference evidence workflow lives in `reference-crosscheck.md`; findings, severity, and review output live in `review-output-baseline.md`.
 
 ## Conditional dependencies
 
