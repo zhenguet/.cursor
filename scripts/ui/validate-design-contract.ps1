@@ -25,12 +25,12 @@ $expectedElements = @($contract.elements)
 $observedElements = @($observed.elements)
 $expectedIds = @($expectedElements | ForEach-Object { [string]$_.id })
 $observedIds = @($observedElements | ForEach-Object { [string]$_.id })
-foreach ($duplicate in @($expectedIds | Group-Object | Where-Object Count -gt 1)) { Fail "Contract contains duplicate element id: $($duplicate.Name)" }
-foreach ($duplicate in @($observedIds | Group-Object | Where-Object Count -gt 1)) { Fail "Observed evidence contains duplicate element id: $($duplicate.Name)" }
-@($expectedIds | Where-Object { $_ -notin $observedIds }) | ForEach-Object { Fail "Missing element: $_" }
-@($observedIds | Where-Object { $_ -notin $expectedIds }) | ForEach-Object { Fail "Unexpected element: $_" }
+foreach ($duplicate in @($expectedIds | Group-Object -CaseSensitive | Where-Object Count -gt 1)) { Fail "Contract contains duplicate element id: $($duplicate.Name)" }
+foreach ($duplicate in @($observedIds | Group-Object -CaseSensitive | Where-Object Count -gt 1)) { Fail "Observed evidence contains duplicate element id: $($duplicate.Name)" }
+@($expectedIds | Where-Object { $_ -cnotin $observedIds }) | ForEach-Object { Fail "Missing element: $_" }
+@($observedIds | Where-Object { $_ -cnotin $expectedIds }) | ForEach-Object { Fail "Unexpected element: $_" }
 foreach ($expected in $expectedElements) {
-  $actual = @($observedElements | Where-Object { $_.id -eq $expected.id }) | Select-Object -First 1
+  $actual = @($observedElements | Where-Object { $_.id -ceq $expected.id }) | Select-Object -First 1
   if (-not $actual) { continue }
   foreach ($property in @('type', 'order', 'parent', 'required', 'visible', 'row', 'column', 'columnSpan', 'rowSpan')) {
     if (Has-Property $expected $property) {
@@ -43,12 +43,12 @@ $expectedContainers = @($contract.layout.containers)
 $observedContainers = @($observed.layout.containers)
 $expectedContainerIds = @($expectedContainers | ForEach-Object { [string]$_.id })
 $observedContainerIds = @($observedContainers | ForEach-Object { [string]$_.id })
-foreach ($duplicate in @($expectedContainerIds | Group-Object | Where-Object Count -gt 1)) { Fail "Contract contains duplicate layout container id: $($duplicate.Name)" }
-foreach ($duplicate in @($observedContainerIds | Group-Object | Where-Object Count -gt 1)) { Fail "Observed evidence contains duplicate layout container id: $($duplicate.Name)" }
-@($expectedContainerIds | Where-Object { $_ -notin $observedContainerIds }) | ForEach-Object { Fail "Missing layout container: $_" }
-@($observedContainerIds | Where-Object { $_ -notin $expectedContainerIds }) | ForEach-Object { Fail "Unexpected layout container: $_" }
+foreach ($duplicate in @($expectedContainerIds | Group-Object -CaseSensitive | Where-Object Count -gt 1)) { Fail "Contract contains duplicate layout container id: $($duplicate.Name)" }
+foreach ($duplicate in @($observedContainerIds | Group-Object -CaseSensitive | Where-Object Count -gt 1)) { Fail "Observed evidence contains duplicate layout container id: $($duplicate.Name)" }
+@($expectedContainerIds | Where-Object { $_ -cnotin $observedContainerIds }) | ForEach-Object { Fail "Missing layout container: $_" }
+@($observedContainerIds | Where-Object { $_ -cnotin $expectedContainerIds }) | ForEach-Object { Fail "Unexpected layout container: $_" }
 foreach ($container in $expectedContainers) {
-  $actualContainer = @($observedContainers | Where-Object { $_.id -eq $container.id }) | Select-Object -First 1
+  $actualContainer = @($observedContainers | Where-Object { $_.id -ceq $container.id }) | Select-Object -First 1
   if (-not $actualContainer) { continue }
   if ([string]$container.display -cne [string]$actualContainer.display) { Fail "Layout display mismatch for $($container.id): expected [$($container.display)], observed [$($actualContainer.display)]" }
   foreach ($property in @('columns', 'rows', 'expectedItemOrder')) {
@@ -59,11 +59,11 @@ foreach ($container in $expectedContainers) {
   }
   foreach ($group in @($container.sameRowGroups)) {
     $groupIds = @($group | ForEach-Object { [string]$_ })
-    foreach ($duplicate in @($groupIds | Group-Object | Where-Object Count -gt 1)) { Fail "sameRowGroups for $($container.id) contains duplicate element: $($duplicate.Name)" }
-    foreach ($id in $groupIds) { if ($id -notin $expectedIds) { Fail "sameRowGroups for $($container.id) references unknown element: $id" } }
+    foreach ($duplicate in @($groupIds | Group-Object -CaseSensitive | Where-Object Count -gt 1)) { Fail "sameRowGroups for $($container.id) contains duplicate element: $($duplicate.Name)" }
+    foreach ($id in $groupIds) { if ($id -cnotin $expectedIds) { Fail "sameRowGroups for $($container.id) references unknown element: $id" } }
     $rows = @(
       foreach ($id in $groupIds) {
-        $item = @($observedElements | Where-Object { $_.id -eq $id }) | Select-Object -First 1
+        $item = @($observedElements | Where-Object { $_.id -ceq $id }) | Select-Object -First 1
         if (-not $item) { Fail "Missing observed element $id in same-row group [$($groupIds -join ', ')]"; continue }
         if (-not (Has-Property $item 'row')) { Fail "Missing row evidence for element $id in same-row group [$($groupIds -join ', ')]"; continue }
         [string]$item.row
