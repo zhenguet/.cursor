@@ -143,7 +143,7 @@ Read this file first, then select the narrowest primary workflow.
 | Backend Java/Spring/GraphQL | `backend.md` |
 | Backend Node/Express/Prisma | `backend-node.md` |
 | Frontend React/Next/TypeScript | `frontend.md` |
-| UI from screenshot/Figma/mockup | `ui-design-plan.md` when planning; `ui-design-to-code.md` + `frontend.md` when implementing |
+| UI from screenshot/Figma/mockup | `ui-design-plan.md` + `requirement-traceability.md` when planning; `ui-design-to-code.md` + `frontend.md` when implementing |
 | New project with no reliable architecture baseline | `project-init.md` router |
 | FE-only project initialization | `project-init-fe.md` |
 | BE-only project initialization | `project-init-be.md` |

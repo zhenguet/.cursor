@@ -8,6 +8,8 @@ Use when a new project must be initialized as two independently runnable applica
 
 This is the **FE/BE orchestration workflow**. It owns the boundary and execution order; the focused FE, BE, and API-contract prompts own their respective details.
 
+When the initialization request includes a defined product/feature outcome, load `requirement-traceability.md` before creating the work-unit matrix. Keep the product requirement ledger independent from the FE/BE ownership split: map each requirement to applicable local tasks and external dependencies rather than dropping it at the repository boundary. For architecture decisions that are still unknown in a new project, record UNKNOWN instead of inventing product requirements.
+
 Read only the child prompts needed for the current initialization:
 
 - `project-init-fe.md` when the FE application is being initialized.

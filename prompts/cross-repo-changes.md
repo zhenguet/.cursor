@@ -12,7 +12,9 @@ Examples:
 
 Do not use it for a change fully contained within one cohesive boundary merely because that repository deploys as a separate service.
 
-Global risk, approval, scope, Git, and verification policy remains in `AGENTS.md`. The operation-level semantics are owned by `project-init-contract.md` / `cross-layer-contract`.
+Global risk, approval, scope, Git, and verification policy remains in `AGENTS.md`. Before creating a per-repository plan or work-unit matrix, load `requirement-traceability.md`: inventory the relevant source artifacts, keep requirement IDs stable across repositories, and map every in-scope requirement to local TODOs and verification. The operation-level semantics are owned by `project-init-contract.md` / `cross-layer-contract`.
+
+An external owner or repository is a dependency classification, not a reason to drop the end-to-end requirement. Preserve one source requirement ledger, then split its implementation into local work units and explicit dependency gates.
 
 ## Required classification: what can proceed now?
 

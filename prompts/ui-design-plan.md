@@ -12,6 +12,12 @@ Produce a standalone Markdown implementation plan that lets another agent implem
 
 The plan MUST convert the visual reference into explicit, testable layout constraints. Do not write a generic component checklist.
 
+## Universal requirement coverage
+
+Before drafting the UI plan, load prompts/requirement-traceability.md and complete its source inventory, atomic requirement ledger, bidirectional requirement↔TODO audit, and pre-approval plan-completeness review. The visual reference is authoritative for observable layout/visual constraints; it does not automatically define business rules, data ownership, API semantics, permission behavior, persistence, or error handling. Inventory and reconcile the additional applicable user instructions, issue/specification, product decisions, interface contracts, and existing implementation evidence.
+
+The UI Design Breakdown is the UI-specific expansion of the generic requirement ledger, not a replacement for it. Every in-scope UI requirement must map to a task TODO and verification. Do not classify a UI requirement as out of scope because the data source or behavior is owned by another stack/repository; record the local work and external dependency separately.
+
 ## Required output artifact
 
 Before creating a plan, apply the existing-plan reuse gate in `AGENTS.md` and `autonomous-execution.md`: search by exact task/issue ID and requested UI scope, then reuse the matching plan file and preserve its task TODOs/check state. If the existing plan lacks the UI Design Breakdown, add it to that same plan. Do not create a duplicate `*.plan.md` for an already-planned task. Create a standalone Markdown implementation plan only when no matching plan exists or the user explicitly requests materially different scope:
@@ -42,7 +48,8 @@ The plan MUST contain:
 14. Verification checklist
 15. Unknowns / assumptions
 16. Authoritative UI requirements with requirement IDs and explicit In scope / Out of scope registers
-17. Agent Execution TODO, Review / Fix / Test Cycles, and Verification Evidence blocks from `autonomous-execution.md`
+17. Requirement Source Inventory, Requirement Traceability Matrix, and Plan Completeness Review from `requirement-traceability.md`
+18. Agent Execution TODO, Review / Fix / Test Cycles, and Verification Evidence blocks from `autonomous-execution.md`
 
 The Out of scope register MUST list adjacent redesigns, UX polish, refactors, unrelated defects, and speculative enhancements unless required by an explicit approved requirement.
 
