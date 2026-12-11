@@ -28,7 +28,7 @@ The existing plan's task TODOs are the implementation backlog. Execute them in t
 Every implementation `*.plan.md` MUST include all sections below. The plan is the visible task ledger for both the user and the agent.
 
 - Preserve task-specific requirements, file changes, dependencies, risks, assumptions, and out-of-scope observations above the execution ledger.
-- Mark T01–T03 complete while preparing the plan. They confirm the source, scope ledger, and risk contract (or a justified N/A for Quick/Trivial).
+- Mark T01–T03 complete only after the corresponding preparation gates actually pass. T01 confirms the applicable source inventory and revisions; T02 confirms atomic requirement dispositions, bidirectional source↔TODO coverage, and the pre-approval Plan Completeness Review; T03 confirms the risk contract or a justified N/A for Quick/Trivial.
 - Leave T04–T12 unchecked until the corresponding work is actually completed.
 - Add task-specific items as T13, T14, ... when needed. Never mark an item complete in advance.
 - After each item is completed, update its checkbox immediately with the plan-state command. Do not wait until the end to tick several items from memory.
@@ -43,8 +43,8 @@ Copy this block into every implementation plan, adapting only the status and tas
 
 ## Agent Execution TODO
 
-- [x] [T01] Authoritative source and requested behaviors are identified.
-- [x] [T02] In-scope requirements and separate out-of-scope register are complete.
+- [x] [T01] Applicable authoritative sources, material linked artifacts, and their revisions are inventoried.
+- [x] [T02] Atomic requirements have explicit dispositions; every in-scope requirement maps to TODOs and verification; every TODO maps back to a requirement or necessary enabling task; pre-approval Plan Completeness Review passed (or its unavailability is explicitly recorded).
 - [x] [T03] Risk contract is complete, or N/A is justified for Quick/Trivial work.
 - [ ] [T04] User approval received; execution state registered.
 - [ ] [T05] Approved implementation and supporting tests are complete.

@@ -26,6 +26,10 @@ There is **no fixed reference-count requirement**. Prefer the smallest sufficien
 
 Do not treat reference collection as completion. Do not implement Standard/High work until the reference map and defect-prevention gate are present in the approved plan, unless an explicit evidence-sufficient waiver is recorded.
 
+## Requirement traceability
+
+Before drafting or presenting any implementation plan, load and complete prompts/requirement-traceability.md. It owns source inventory, atomic requirement extraction, dispositions, forward/reverse coverage, the pre-approval reviewer, and the required plan ledger. This gate applies to all project types and all explicitly requested plans; the depth of unrelated technical investigation remains risk-proportional.
+
 ## Discovery order
 
 ### 1. User-provided context
@@ -35,6 +39,9 @@ Read first:
 - Tagged target files and folders
 - Attached spec, ticket, plan, or `*.plan.md` (an existing plan is a first-class input, not a reason to generate another)
 - Explicit legacy or peer references
+- Relevant linked specifications, contracts, design references, dependency tasks, and accepted review/decision comments identified by those sources
+
+Do not stop after reading a short ticket summary when it points to a detailed specification, design, interface contract, or acceptance source. Read each materially relevant linked source and record its revision in the source inventory; mark inaccessible references UNKNOWN instead of silently skipping them.
 
 Before drafting a plan, apply the existing-plan reuse gate in `AGENTS.md` and the discovery/status procedure in `autonomous-execution.md`. Search the target workspace for a plan matching the exact task ID and scope. Reuse and continue that plan's existing TODOs; create a new plan only when no matching plan exists or the requested scope is materially different.
 
@@ -299,7 +306,7 @@ Prefer **general failure classes over feature-specific examples**. When a bug re
 
 ## Output
 
-For Standard/High implementation, include this block before implementation. The approved Scope contract becomes the exact boundary for later implementation, review, and testing.
+For every explicitly requested implementation plan, include the Requirement Source Inventory, Requirement Traceability Matrix, and Plan Completeness Review result defined in prompts/requirement-traceability.md, regardless of project type or risk. For Standard/High implementation, also include the full Scope contract, Reference files crosscheck, and Implementation Risk Contract before approval. The approved Scope contract becomes the exact boundary for later implementation, review, and testing.
 
 Include this block:
 
@@ -401,7 +408,8 @@ For a new frontend page, continue with the new-page gate in `frontend-vercel-ski
 ## Done
 
 - [ ] Target repository resolved; context `CONTEXT.md` read when it exists.
-- [ ] User-provided context read first.
+- [ ] User-provided context and materially linked sources read first.
+- [ ] Universal requirement-traceability gate completed for every requested plan.
 - [ ] Five evidence questions answered or gaps recorded.
 - [ ] Each cited reference informs a decision.
 - [ ] Implementation Risk Contract completed before coding.

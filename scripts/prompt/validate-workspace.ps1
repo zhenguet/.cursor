@@ -24,6 +24,7 @@ $requiredPaths = @(
   'hooks/plan-stop-gate.mjs'
   'agents/spec-scope-reviewer.md'
   'agents/defect-regression-reviewer.md'
+  'agents/plan-completeness-reviewer.md'
   'prompts/frontend.md'
   'prompts/backend.md'
   'prompts/backend-node.md'
@@ -275,6 +276,8 @@ $sizeLimits = @{
   'prompts/project-init-split.md' = 7000
   'prompts/project-init-contract.md' = 5000
   'prompts/ui-design-to-code.md' = 6000
+  'prompts/reference-crosscheck.md' = 26000
+  'prompts/requirement-traceability.md' = 18000
 }
 
 foreach ($entry in $sizeLimits.GetEnumerator()) {
@@ -290,6 +293,7 @@ foreach ($entry in $sizeLimits.GetEnumerator()) {
 # Canonical ownership smoke checks.
 $ownershipChecks = @(
   @('AGENTS.md', 'existing plan reuse|reuse that file|first unchecked todo|materially different scope')
+  @('AGENTS.md', 'atomic, observable requirement ids|EXTERNAL_DEPENDENCY|plan-completeness-reviewer')
   @('AGENTS.md', 'skill-routing.md|context-management.md|autonomous-execution.md')
   @('prompts/skill-routing.md', 'core engineering|security|invocation discipline|guarded')
   @('AGENTS.md', 'context-management.md|Autonomous execution|reference-crosscheck.md')
@@ -297,12 +301,17 @@ $ownershipChecks = @(
   @('prompts/autonomous-execution.md', 'existing plan discovery and reuse|first unchecked task-specific todo|do not create a second|resume --reason')
   @('prompts/review-output-baseline.md', 'severity|finding bar|invariant falsification|spec-scope-reviewer|defect-regression-reviewer|read-only')
   @('prompts/reference-crosscheck.md', 'Implementation Risk Contract|counterexamples|verification mapping')
+  @('prompts/reference-crosscheck.md', 'requirement traceability|requirement-traceability.md')
+  @('prompts/requirement-traceability.md', 'source inventory|atomic requirements|bidirectional|plan completeness review')
+  @('agents/plan-completeness-reviewer.md', 'read-only|requirement coverage matrix|plan → requirement|out_of_scope|needs_revision|blocked')
+  @('prompts/autonomous-execution.md', 'applicable authoritative sources|atomic requirements|Plan Completeness Review')
   @('prompts/autonomous-execution.md', 'Agent Execution TODO|cycle-start|Verification Evidence|3 review/fix/test cycles')
   @('prompts/security-baseline.md', 'authentication|authorization|security verification')
   @('prompts/ui-design-to-code.md', 'Markdown UI Design Breakdown|row widths|project component mapping|ui-design-validator|frontend.md')
   @('prompts/ui-design-plan.md', 'Mandatory row width specification|Mandatory project component mapping|markdown-design-spec.template.md')
   @('prompts/project-init-split.md', 'orchestration workflow|child workflows|API contract')
   @('AGENTS.md', 'prompt-engineer.md|diagnosing-bugs')
+  @('rules/agents-workflow.mdc', 'pre-approval plan completeness')
   @('prompts/cross-repo-changes.md', 'independent_now|adapter_or_mock|contract_decision_required|dependency_required|fe-first / one-sided implementation')
   @('prompts/project-init-split.md', 'dependency-aware execution|fe can proceed first|integrated completion condition')
   @('prompts/autonomous-execution.md', 'final full-diff scope audit before finishing the cycle as pass|t11|cycle-finish')

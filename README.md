@@ -31,6 +31,8 @@ This repository is intentionally general-purpose. Application-specific rules bel
 | Split FE/BE initialization | [`prompts/project-init-split.md`](prompts/project-init-split.md) |
 | FE↔BE contract | [`prompts/project-init-contract.md`](prompts/project-init-contract.md) |
 | Pre-coding evidence and failure analysis | [`prompts/reference-crosscheck.md`](prompts/reference-crosscheck.md) |
+| Universal requirement traceability | [`prompts/requirement-traceability.md`](prompts/requirement-traceability.md) |
+| Pre-approval plan coverage review | [`agents/plan-completeness-reviewer.md`](agents/plan-completeness-reviewer.md) |
 | Cross-repository / phased dependency work | [`prompts/cross-repo-changes.md`](prompts/cross-repo-changes.md) |
 | Staged / branch / working-tree review | [`prompts/staged-review.md`](prompts/staged-review.md) |
 | Prompt, rule, and workflow audit | [`prompts/prompt-engineer.md`](prompts/prompt-engineer.md) |
@@ -68,8 +70,11 @@ One rule has one owner. Other files reference the owner instead of copying the p
 
 For Standard/High work, and any task where a plan is explicitly requested, the approved plan is the execution contract:
 
-spec / issue / bug report
-→ requirement ledger + explicit in-scope / out-of-scope register
+user request + issue/spec/design/contracts + relevant linked decisions
+→ source inventory with revisions
+→ atomic requirement ledger and explicit dispositions
+→ bidirectional requirement ↔ TODO ↔ verification audit
+→ independent read-only plan-completeness review
 → user approves the plan once
 → implementation
 → spec-and-scope review + independent defect-and-regression review
@@ -82,12 +87,13 @@ The correction loop is bounded to **3 review/fix/test cycles** per approved plan
 
 Before creating a plan, the agent searches the target workspace for an existing plan matching the task ID and scope. A matching plan is reused; it is never duplicated just to refresh its format. For an approved/in-progress plan, the agent resumes the first unchecked task TODO and preserves all completed work. Approval and BLOCKED gates remain in force. If the existing plan lacks the standard execution ledger, the agent adds it to the same file without replacing its task TODOs.
 
-Every plan also carries a visible T01–T12 execution checklist, a three-cycle log, and verification evidence. The agent ticks each item immediately after completion through `scripts/plan-state.mjs`. After approval, the plan is registered in local runtime state and the Cursor Stop Hook follows up while required TODOs remain. The hook runs only for an active plan and has a separate ceiling of five automatic follow-up turns; exhaustion marks the plan BLOCKED. A blocked plan can be resumed with `resume --reason`, preserving its TODOs and cycle history. Two isolated, read-only reviewer subagents handle spec/scope and defect/regression passes.
+Every plan also carries a visible T01–T12 execution checklist, a three-cycle log, and verification evidence. The agent ticks each item immediately after completion through `scripts/plan-state.mjs`. After approval, the plan is registered in local runtime state and the Cursor Stop Hook follows up while required TODOs remain. The hook runs only for an active plan and has a separate ceiling of five automatic follow-up turns; exhaustion marks the plan BLOCKED. A blocked plan can be resumed with `resume --reason`, preserving its TODOs and cycle history. A separate read-only plan-completeness-reviewer checks every requested plan before presentation. After implementation, two isolated, read-only reviewer subagents handle spec/scope and defect/regression passes.
 
 ### Ownership model
 
 - `AGENTS.md` — global risk, scope, approval, routing, context, Git/data safety, verification.
 - `prompts/` — task and stack orchestration, including conditional context-management guidance.
+- `agents/plan-completeness-reviewer.md` — independent pre-approval audit of source coverage, requirement dispositions, TODO traceability, and scope classification.
 - `security-baseline.md` — shared security policy and invariants.
 - `contracts/` — machine-readable expected behavior.
 - `skills/` — reusable specialized capabilities; upstream content is treated as external dependency, and curated security skills preserve provenance.
