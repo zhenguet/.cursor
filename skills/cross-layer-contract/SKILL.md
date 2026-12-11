@@ -1,221 +1,232 @@
 ---
 name: cross-layer-contract
-description: Audit contracts crossing frontend, API, backend, persistence, asynchronous processing, and external systems. Mandatory for server-backed FE/API integration and public API compatibility work, including tasks scoped to only one side.
+description: Validate contracts across independently evolving components, services, and systems. Use for API, RPC, event, file, persistence, and other integration boundaries when the task changes or relies on that boundary.
 ---
 
-# Cross-Layer Contract Validation
+# Integration Boundary Contract Validation
 
-Validate the expected contract and the observed implementation separately. The goal is to prove that every layer agrees on the same operation, payload, data ownership, state transition, and user-visible result.
+Validate the intended contract and the observed implementation separately. The goal is to establish that the relevant producer, boundary, consumer, and resulting behavior agree on the same inputs, outputs, ownership rules, state transitions, and failure semantics.
 
-## Trigger and ownership
+This is a reusable engineering capability, not a rule set for one product, repository, stack, or frontend/backend architecture. Do not assume that every project has a frontend, backend, HTTP API, database, authenticated user, or persistent business record.
 
-Load this skill when any of the following applies:
+## Trigger and scope
 
-- Frontend code calls or consumes a server-backed API.
-- A request/response type, API client, payload builder, mapper, endpoint, DTO, runtime validator, or public response shape changes.
-- A server-backed mutation, approval, persistence flow, or retry/resubmit flow changes.
-- A feature or bug spans FE, API, BE, persistence, or an asynchronous boundary.
-- A review needs to establish whether FE and BE actually implement the same contract.
+Load this skill when the task changes, depends on, or explicitly reviews a meaningful integration boundary, for example:
 
-This skill applies even when the requested repository scope is FE-only or BE-only. Inspect the other side when its source is available. When it is not available, mark that side UNKNOWN; do not silently treat the contract as verified.
+- A public or separately consumed API, RPC, GraphQL operation, SDK, plugin, or module interface.
+- A message, event, queue, webhook, scheduled job, or asynchronous hand-off.
+- A file import/export format, command-line interface, or inter-process exchange.
+- A persistence boundary, external service, or adapter whose contract affects another component.
+- Compatibility between independently versioned producers and consumers.
+- A defect that may arise because two components interpret the same input, output, state, or ownership differently.
+
+Do **not** load it for every ordinary function call or private implementation detail inside one cohesive component. Use it when the boundary is part of the requested change, is independently consumed, or is necessary to explain the observed defect.
+
+The audit is symmetric: inspect both sides when their source is available. If the task is intentionally scoped to one side or the counterpart is unavailable, implement only the approved scope and mark the unverified side UNKNOWN. Do not infer alignment from a type declaration or documentation alone.
 
 Ownership:
-- AGENTS.md owns global scope, approval, risk, and Git authorization.
-- reference-crosscheck.md owns the pre-implementation evidence gate and plan structure.
-- project-init-contract.md owns designing a new FE/BE contract.
-- This skill owns the detailed cross-layer audit and per-operation evidence matrix.
-- testing.md owns test execution and frontend E2E requirements.
+- `AGENTS.md` owns global scope, approval, risk, safety, and Git authorization.
+- `reference-crosscheck.md` owns the pre-implementation evidence gate and plan structure.
+- `project-init-contract.md` owns designing a new cross-application or integration contract.
+- This skill owns the detailed boundary audit and operation-level evidence.
+- `testing.md` owns test selection, execution, and UI E2E requirements where a UI exists.
 
-Do not duplicate this procedure in domain prompts. They should route here when the trigger matches.
+Domain prompts should route here when the trigger matches; do not duplicate this full procedure in every stack prompt.
 
 ## 1. Separate expected contract from observed implementation
 
-Never collapse these into one source.
+Never collapse requirements, documentation, and runtime behavior into one source.
 
-### Expected behavior sources
+### Expected contract sources
 
-Read the applicable sources, in this order:
+Read applicable sources in this order:
 
-1. Current user request, approved Jira/issue, acceptance criteria, and approved plan for requested scope.
-2. Feature/business-flow specification and UI interaction specification for user-visible behavior.
-3. Endpoint-specific API design and shared API conventions for protocol semantics.
-4. Existing tests as supporting evidence of intended compatibility, not as authority over an explicit current requirement.
+1. Current user request, approved issue/specification, acceptance criteria, and approved plan.
+2. Product or business-flow requirements that define the behavior crossing the boundary.
+3. Approved interface definition: API/RPC schema, event schema, file format, protocol, module contract, or compatibility policy.
+4. Repository conventions and existing tests as supporting compatibility evidence, not as authority over an explicit current requirement.
 
-Record file paths, links, revision/commit, and relevant sections. When sources disagree, keep each claim separate and report the conflict.
+Record source paths/links, revision or version, and relevant sections. When sources disagree, preserve each claim and report the conflict instead of choosing whichever is easiest to implement.
 
-### Observed frontend sources
+### Observed producer/caller
 
-Inspect the actual execution path:
+Inspect the real path that creates or initiates the interaction:
 
-- UI action and the state used at action time.
-- API client method, HTTP method, route, path/query parameters, and headers.
-- Request type, payload builder, serializer, and any spread/merge/default logic.
-- Response DTO/type, mapper, cache/query update, and user-visible result.
-- Error handling for validation, authorization, conflict, and retry cases.
-- Relevant tests and, when available, real network request/response evidence.
+- Trigger, caller, producer, command, or user action.
+- Values available at the point the boundary is crossed.
+- Mapping, defaults, serialization, filtering, headers/metadata, credentials, and context.
+- Retry, timeout, cancellation, ordering, or duplicate-delivery behavior when applicable.
+- Response, acknowledgement, or return-value handling.
 
-### Observed backend sources
+### Observed boundary and consumer/receiver
 
-Inspect the implementation that accepts and processes the request:
+Inspect the actual contract enforcement and downstream behavior that exist in this project:
 
-- Controller/router method and actual route binding.
-- Body/query/path DTO or schema used by that exact operation.
-- Runtime validation configuration, including whitelist and rejection of unknown properties, nested validation, transformation, and null handling.
-- Controller-to-service mapping and service behavior.
-- Response DTO/mapper and actual returned values.
-- Error mapping, authorization, and state checks.
-- Relevant backend tests and runtime evidence.
+- Route/handler, RPC method, GraphQL resolver, event subscriber, file parser, command handler, adapter, or module entry point.
+- Runtime schema/DTO/parser/validator and its configuration, when present.
+- Mapping and transformation between the incoming representation and internal domain types.
+- Authorization, ownership, state checks, persistence, and side effects when applicable.
+- Output/response/acknowledgement mapping and error behavior.
+- Relevant tests and runtime evidence.
 
-Swagger/OpenAPI output, TypeScript types, comments, or a sibling endpoint are useful evidence but MUST NOT substitute for the runtime DTO/validator and service path when those sources are available.
+Use the evidence appropriate to the boundary. For example:
+- HTTP: inspect the exact method, route, parameters, request/response schema, runtime validation, handler, and consumer.
+- GraphQL/RPC: inspect the exact operation or service method and its input/output schema.
+- Messaging: inspect producer, topic/event type and version, consumer, ordering, delivery, retry, and idempotency semantics.
+- Files/CLI: inspect the format or argument schema, parser, validation, compatibility, and observable result.
+- Persistence: inspect the repository/adapter boundary, constraints, transaction behavior, and the system-of-record rules.
 
-## 2. Build one contract record per operation
+OpenAPI, generated clients, TypeScript interfaces, comments, and design documents are useful evidence, but they do not prove runtime behavior when the actual handler, parser, validator, or consumer is available.
 
-Treat each distinct HTTP operation as a separate contract. The operation identity is method + route + relevant resource/context. The same route with PUT and POST is not one shared request contract. Preview and submit are separate operations even when their payloads overlap.
+## 2. Define one contract per distinct operation
 
-Do not create one union payload or one matrix row for multiple operations merely because they share a screen, component, API client, or TypeScript interface.
+Identify an operation by the details that make its behavior or compatibility distinct. Examples:
 
-For every applicable operation, record:
+- HTTP: method + route + relevant version or parameters.
+- GraphQL: operation name/type and its input/output shape.
+- RPC: service + method + version.
+- Messaging: topic/channel + event or message type + schema version.
+- File/CLI: command or file format + version + input/output contract.
+- Module: public entry point/interface + consumer-visible behavior.
 
-| Contract dimension | Required evidence |
+Do not merge operations into one union contract merely because they share a screen, component, client, schema file, handler, or implementation helper. Conversely, do not create artificial operation records for private calls that are not meaningful boundaries.
+
+For each applicable operation, record only the dimensions relevant to it:
+
+| Contract dimension | Evidence to capture |
 |---|---|
-| Operation | Method, route, path/query parameters, selected resource/site, and operation purpose |
-| Headers/auth | Required headers, selected role/permission, and authorization scope |
-| Request allow-list | Every permitted field, type, required/optional, nullable, enum, and validation constraint |
-| Excluded fields | Fields that MUST NOT be sent to this operation and the reason/evidence |
-| Omitted/null/empty semantics | Meaning of omitted key, explicit null, empty string, empty array, and default |
-| Collection semantics | Whether an array is a full replacement, append, merge, clear, or no-op |
-| Frontend implementation | Exact request builder/client method and the source of each value |
-| Backend implementation | Exact DTO/schema and runtime validator, controller binding, and service consumer |
-| Response | Fields, null/empty behavior, mapper, and user-visible consumption |
-| Errors/state | Error status/code, retryability, preconditions, state transition, and post-mutation result |
+| Operation identity | Name, type, method/route, channel, command, or interface, plus version where relevant |
+| Producer/caller | Exact implementation that emits or invokes the operation |
+| Consumer/receiver | Exact implementation that accepts or handles it |
+| Input shape | Allowed fields/arguments, types, required/optional, nullable, enums, and constraints |
+| Excluded input | Fields/arguments that must not cross this boundary, when an allow-list applies |
+| Absence/update semantics | Omitted, null, empty, default, clear, preserve, merge, or replace behavior where distinct |
+| Context/auth | Tenant, workspace, account, environment, permission, credential, or other scope only when it affects the contract |
+| Output | Response, event, file, return value, acknowledgement, and observable consumer behavior |
+| Failure behavior | Error representation, retryability, idempotency, ordering, timeout, and recovery when applicable |
+| State/side effects | Persistence, transaction, state transition, and external effects when applicable |
 
-The request field list is an exhaustive allow-list for that operation. An optional field is still an allowed field; it is not permission to send arbitrary form state. Document excluded fields separately and keep them out of the operation's payload.
+For structured inputs with a defined schema or allow-list, the permitted field/argument set must be explicit. Do not pass arbitrary form state, object properties, environment data, or unrelated metadata across the boundary. Distinct operations may have different input contracts even when they reuse the same internal data model.
 
-For example, do not assume a temporary-save PUT body is interchangeable with a preview or submit body. Give each method its own request contract and payload builder or an explicitly operation-aware builder that proves it emits only that operation's allow-list.
+For partial updates, establish the actual meaning of omitted, null, empty string, empty collection, and default values. Do not infer patch/replace behavior from a method name or implementation convenience. Verify collection semantics such as replace, append, merge, clear, or no-op only when collections are part of the operation.
 
-For partial writes, explicitly establish the semantics of omitted, null, empty string, and empty collection. Do not infer PATCH semantics from a PUT implementation or assume that omitted fields clear existing data. Check whether arrays replace the entire collection.
+## 3. Trace data provenance, ownership, and authority
 
-## 3. Trace data provenance and identity ownership
+For each behavior-significant value, identify the relevant properties:
 
-For every business-significant request field, identify:
+- Source of truth or system of record: database, service, device, local file, external provider, user input, cache, or derived computation.
+- Producer: who or what creates the value.
+- Meaning and owner: what the value represents and which component or actor is allowed to change it.
+- Update rule: whether it is immutable, derived, preserved, replaceable, or explicitly editable.
+- Absence semantics: what missing, null, empty, or default means at this boundary.
 
-- Source of truth: persisted record, authenticated actor, selected context, editable form input, server-derived value, or external system.
-- Who or what the field represents: current actor, assigned person, record owner, approver, selected site/resource, or another domain identity.
-- Whether an ordinary edit may change it.
-- What event explicitly authorizes a change.
-- What omission/null/empty means to the backend.
+Do not assume that two values with similar types have the same meaning. In particular, when a domain distinguishes the authenticated actor from a record subject, owner, assignee, approver, or creator, do not substitute one identity for another without an explicit contract rule. This is a conditional ownership check, not a blanket requirement that every project must contain identity fields.
 
-Do not conflate the authenticated actor with the person or resource represented by the record. The logged-in user's ID is not automatically the correct ID for every identity field in a record being edited.
+Do not assume that the server, database, browser, cache, or local device is always authoritative. Identify the system of record for each relevant value from the approved product/architecture contract. Treat caches and derived state according to the documented freshness, invalidation, offline, and reconciliation policy.
 
-When a user edits an unrelated field, preserve the persisted identity and other server-owned values unless the approved contract explicitly says the edit should replace them. Send a new identity only after the user has explicitly changed that identity through the intended product flow and the correct selected identity is available.
+When data is scoped by tenant, workspace, account, project, environment, device, resource, or another context, include only the dimensions that actually distinguish the data. Verify that context changes cannot leak data between scopes. For asynchronous work, check cancellation, correlation, ordering, or stale-result guards when an earlier operation could overwrite or affect a newer context.
 
-For multi-source state, load prompts/review-multi-source-state.md when it applies. Distinguish absent, present-empty, and present-value; do not restore stale data through falsy fallbacks.
+Do not invent ownership, persistence, or update semantics. If evidence does not establish them and the ambiguity can change behavior or data integrity, mark UNKNOWN and request the smallest necessary product/architecture decision.
 
-For server-backed persistent values:
+## 4. Reconcile differences without changing scope
 
-- The API/DB is authoritative unless the approved contract explicitly defines a local-first or offline model.
-- Browser storage may be a cache or draft, but must not silently override current server data.
-- Scope cached/query state by all identity dimensions that affect the record, such as selected site/resource and period.
-- On context changes, prevent data from the previous context being shown or submitted as current.
-- Cancel or guard stale requests so a late response for an old context cannot overwrite the active context.
-
-Do not invent ownership or update semantics. If the sources do not establish them, mark UNKNOWN and request a product decision when the ambiguity affects behavior or data integrity.
-
-## 4. Reconcile differences without changing product scope
-
-Compare expected and observed contracts field by field and operation by operation.
+Compare expected and observed contracts operation by operation.
 
 Classify each mismatch as:
 
-- SPEC_GAP: intended behavior is missing or ambiguous in the expected contract.
-- FE_MISMATCH: frontend request, mapping, state, or response handling differs from the expected contract.
-- BE_MISMATCH: backend runtime validation or behavior differs from the expected contract.
-- CROSS_LAYER_DRIFT: FE and BE disagree with each other.
-- UNKNOWN: evidence is unavailable or insufficient.
+- `SPEC_GAP`: intended behavior or compatibility rule is missing or ambiguous.
+- `PRODUCER_MISMATCH`: the caller/producer emits or invokes something different from the expected contract.
+- `CONSUMER_MISMATCH`: the receiver/consumer validates or interprets the input differently from the expected contract.
+- `BOUNDARY_DRIFT`: producer, consumer, schema, or deployed versions disagree with one another.
+- `UNKNOWN`: evidence is unavailable or insufficient.
 
-The current implementation is evidence of observed behavior, not automatic proof of intended behavior. Do not rewrite the expected contract to match an implementation bug.
+A mismatch may have more than one applicable classification; state the concrete evidence. The current implementation is evidence of observed behavior, not automatic proof of intended behavior. Do not rewrite the expected contract to match an implementation defect.
 
-If the approved specification is clear but backend behavior disagrees, preserve the expected behavior, report backend drift, and keep backend changes outside an FE-only task. If the expected behavior itself is contradictory or materially ambiguous, stop for the specific product decision. Do not silently add fields, endpoints, state transitions, or product behavior to make the integration work.
+If the approved scope covers only one side, report counterpart drift or UNKNOWN without silently expanding the task into another repository, service, or team. If the specification itself is contradictory or materially ambiguous, stop for the specific decision. Do not add unrequested fields, operations, state transitions, or product behavior merely to make integration succeed.
 
 ## 5. Verification matrix
 
-Map each applicable contract risk to a concrete test or runtime observation:
+Select verification cases that match the actual boundary and risk. Do not require every row for every task.
 
 | Risk / invariant | Minimum relevant evidence |
 |---|---|
-| Operation-specific payload | Assert exact request keys for each method; prove excluded fields are absent |
-| Backend allow-list | Verify the exact DTO/runtime validator for the operation; test unknown fields are rejected when that is the configured contract |
-| Field ownership | Edit a non-identity field as a different actor and verify the persisted identity is unchanged |
-| Explicit identity change | Change the assigned identity through the supported control and verify the intended ID/name is sent |
-| Omitted/null/empty semantics | Test each representation that has distinct contract meaning |
-| Collection mutation | Test replacement, clear, and omitted-key behavior as applicable |
-| Server-authoritative value | Compare displayed/submitted value with the active resource's API response, not stale browser state |
-| Context switching | Switch site/resource/period while requests are pending; verify the old result cannot populate or submit into the new context |
-| Workflow retry/resubmit | Exercise returned/rejected data through correction and resubmission, retaining values that are not meant to change |
-| Response consistency | Verify API response mapping, local cache/state update, and the resulting UI agree |
+| Structured input shape | Assert allowed fields/arguments and prove excluded data is absent |
+| Runtime enforcement | Exercise the actual parser/schema/validator/handler when one exists; verify unknown or malformed input according to its documented policy |
+| Data ownership | Change one field while preserving unrelated values whose ownership must remain unchanged |
+| Explicit ownership change | Verify that a change is made only through the authorized operation or control |
+| Absence/update semantics | Test omitted, null, empty, default, clear, merge, or replace cases where their meanings differ |
+| Collection behavior | Test replacement, append, merge, clear, and omitted-key behavior where applicable |
+| Source-of-truth/freshness | Compare consumed or displayed values with the system of record and its documented cache/offline policy |
+| Context isolation | Change a relevant scope/context while work is pending; verify data cannot cross into the wrong scope |
+| Async delivery | Test duplicate, retry, timeout, reordering, replay, and idempotency only where the delivery model makes them relevant |
+| State/side effects | Verify transaction boundaries, state transitions, and downstream effects where the operation mutates state |
+| Output consistency | Verify that the returned/acknowledged result and downstream observable state agree with the contract |
 
-Unit tests should verify payload construction and field filtering at the request boundary. Integration tests should verify the backend DTO/runtime validator and service semantics. Frontend E2E should inspect the actual request method, route, headers, and body, then verify the observable terminal UI state.
+Use the narrowest useful test level:
+- Unit tests for producer mapping, serializers, parsers, and field filtering.
+- Integration tests for the real boundary, runtime validation, consumer behavior, and persistence semantics.
+- End-to-end tests only when a complete user or system journey is needed to prove behavior. Browser/network E2E is specific to frontend flows; do not require it for backend-only, CLI, batch, library, or other non-UI projects.
 
-Do not require every row for every task. Select only rows relevant to the approved flow and record N/A with a reason for the rest. Do not replace unavailable backend or browser evidence with an assumption.
+When the counterpart source or runtime is unavailable, test the in-scope side and mark the missing evidence UNKNOWN. Do not replace it with an assumption or claim full integration verification.
 
 ## 6. Evidence and verdict
 
-For every operation, produce an expected-versus-observed matrix:
+For each relevant operation, produce an expected-versus-observed matrix:
 
-| Operation | Expected contract | Observed FE | Observed BE | Alignment | Evidence / unknown |
+| Operation/boundary | Expected contract | Observed producer | Observed consumer | Alignment | Evidence / unknown |
 |---|---|---|---|---|---|
 
 Use only these statuses:
 
-- PASS: concrete evidence shows all required layers match.
-- FAIL: concrete evidence shows a contract mismatch or incorrect behavior.
+- PASS: evidence proves the required in-scope contract and behavior match.
+- FAIL: evidence proves a contract mismatch or incorrect behavior.
 - UNKNOWN: source or verification is unavailable.
-- N/A: the operation is outside the approved scope, with a reason.
+- N/A: the operation or check does not apply to the approved scope, with a reason.
 
-UNKNOWN is not PASS. A required contract failure blocks completion. If a repository is intentionally unavailable because the task is FE-only, implement only the approved FE scope and report the backend alignment as UNKNOWN or BLOCKED according to the plan's dependency/completion criteria.
+UNKNOWN is not PASS. A required contract failure blocks completion. Missing counterpart evidence must remain visible in the plan and final report, with dependencies and completion impact stated separately.
 
 ## Deterministic validation
 
-When a machine-readable contract exists, use contracts/cross-layer-contract.schema.json and scripts/cross-layer/validate-contract.ps1.
+When a machine-readable contract is useful and supported by the project, use `contracts/cross-layer-contract.schema.json` and `scripts/cross-layer/validate-contract.ps1`.
 
-- Create one contract record per distinct operation.
-- Keep request.fields as that operation's exhaustive allow-list.
-- Do not place excluded fields in request.fields.
-- Include field-level source and update semantics in field metadata when identity or persistence ownership matters.
-- The validator's exact request/response field-set comparison is evidence; do not replace a failure with subjective review.
+- Create one record per distinct operation or message contract.
+- Keep the declared input/output fields aligned with the approved schema.
+- Use field metadata for provenance, ownership, and update semantics when they materially affect behavior.
+- Use exact field-set comparison only where the boundary defines an exhaustive structured schema; do not force it onto unstructured protocols or private implementation details.
+- A validator result is evidence about the modeled contract; it does not replace checking the actual runtime consumer.
 
-A validator failure blocks PASS. If no machine-readable contract is appropriate, the operation matrix above remains required evidence for Standard/High integration work.
+A validator failure blocks PASS for the modeled contract. If a machine-readable contract is not appropriate, the operation matrix remains the evidence format for Standard/High-risk boundary changes.
 
 ## Report
 
-Produce this compact report:
+Produce a compact report proportional to the scope:
 
-### Cross-Layer Contract
+### Integration Boundary
 
-| Operation | Request allow-list | Excluded fields | FE | BE | Errors/state | Overall |
-|---|---|---|---|---|---|---|
-| ... | ... | ... | PASS/FAIL/UNKNOWN | PASS/FAIL/UNKNOWN | ... | ... |
+| Operation | Input/schema | Producer | Consumer | Errors/state/effects | Overall |
+|---|---|---|---|---|---|
+| ... | ... | PASS/FAIL/UNKNOWN | PASS/FAIL/UNKNOWN | ... | ... |
 
-### Data Ownership and Provenance
-- Field / entity:
-- Source of truth:
-- Actor vs record owner:
-- Update event / preserve rule:
+### Data Provenance and Ownership
+- Value / field:
+- System of record:
+- Producer and owner:
+- Update/preservation rule:
 - Evidence:
-- Status: PASS / FAIL / UNKNOWN
+- Status: PASS / FAIL / UNKNOWN / N/A
 
 ### Mismatches
-- Classification: SPEC_GAP / FE_MISMATCH / BE_MISMATCH / CROSS_LAYER_DRIFT / UNKNOWN
-- Operation and field:
+- Classification: SPEC_GAP / PRODUCER_MISMATCH / CONSUMER_MISMATCH / BOUNDARY_DRIFT / UNKNOWN
+- Operation and value/field:
 - Expected:
 - Observed:
 - Evidence:
 - Scope/action:
 
 ### Verification
-- Contract validator: PASS / FAIL / NOT RUN
+- Contract/schema validation: PASS / FAIL / NOT RUN / N/A
 - Unit/integration tests: PASS / FAIL / NOT RUN
-- Frontend E2E/network evidence: PASS / FAIL / NOT AVAILABLE
+- End-to-end evidence: PASS / FAIL / NOT AVAILABLE / N/A
 - Residual unknowns:
 
 Overall: PASS / FAIL / PARTIAL
