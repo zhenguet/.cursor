@@ -31,6 +31,12 @@ Repository này được thiết kế như thư viện dùng chung. Rule riêng 
 | Khởi tạo FE/BE tách riêng | [`prompts/project-init-split.md`](prompts/project-init-split.md) |
 | Contract FE↔BE | [`prompts/project-init-contract.md`](prompts/project-init-contract.md) |
 | Evidence và failure analysis trước khi code | [`prompts/reference-crosscheck.md`](prompts/reference-crosscheck.md) |
+| Công việc nhiều repository / dependency theo giai đoạn | [`prompts/cross-repo-changes.md`](prompts/cross-repo-changes.md) |
+| Review staged / branch / working tree | [`prompts/staged-review.md`](prompts/staged-review.md) |
+| Audit và biên soạn prompt/rule/workflow | [`prompts/prompt-engineer.md`](prompts/prompt-engineer.md) |
+| Vòng đời thực thi plan đã duyệt | [`prompts/autonomous-execution.md`](prompts/autonomous-execution.md) |
+| Lập UI plan từ screenshot/Figma | [`prompts/ui-design-plan.md`](prompts/ui-design-plan.md) |
+| Triển khai UI từ design | [`prompts/ui-design-to-code.md`](prompts/ui-design-to-code.md) |
 | Review baseline | [`prompts/review-output-baseline.md`](prompts/review-output-baseline.md) |
 | Testing | [`prompts/testing.md`](prompts/testing.md) |
 | Công việc nhiều giai đoạn / context lớn | [`prompts/context-management.md`](prompts/context-management.md) |
