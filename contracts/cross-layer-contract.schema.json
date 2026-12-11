@@ -2,26 +2,52 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "cross-layer-contract.schema.json",
   "title": "Integration Boundary Contract",
+  "description": "A contract for one distinct operation across a meaningful component or system boundary. One-way operations need only the direction that exists.",
   "type": "object",
-  "required": ["version", "operation", "request", "response", "errors"],
+  "required": ["version", "operation"],
   "properties": {
-    "version": { "type": "string", "minLength": 1 },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of this contract document/format."
+    },
     "operation": {
       "type": "object",
       "required": ["name", "kind"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["REST", "GraphQL", "RPC", "event", "file", "CLI", "database", "module", "other"] },
+        "kind": {
+          "enum": ["REST", "GraphQL", "RPC", "event", "file", "CLI", "database", "module", "other"]
+        },
         "method": { "type": ["string", "null"] },
         "route": { "type": ["string", "null"] },
-        "metadata": { "type": "object" }
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Version of the actual protocol, API, event, file format, or public interface."
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Contract-significant metadata such as producer/consumer identity, compatibility, or operation semantics."
+        }
       },
       "additionalProperties": false
     },
-    "request": { "$ref": "#/$defs/message" },
-    "response": { "$ref": "#/$defs/message" },
+    "input": { "$ref": "#/$defs/message" },
+    "output": { "$ref": "#/$defs/message" },
+    "request": {
+      "$ref": "#/$defs/message",
+      "deprecated": true,
+      "description": "Legacy alias for input. Do not define both input and request."
+    },
+    "response": {
+      "$ref": "#/$defs/message",
+      "deprecated": true,
+      "description": "Legacy alias for output. Do not define both output and response."
+    },
     "errors": {
       "type": "array",
+      "description": "Include only when the boundary has a defined error/failure contract. Omit for a one-way operation with no meaningful producer-visible error response.",
       "items": {
         "type": "object",
         "required": ["code"],
@@ -72,8 +98,21 @@
         "additionalProperties": false
       }
     },
-    "metadata": { "type": "object" }
+    "metadata": {
+      "type": "object",
+      "description": "Contract-significant metadata. Descriptive notes that do not affect behavior should stay outside this object."
+    }
   },
+  "anyOf": [
+    { "required": ["input"] },
+    { "required": ["output"] },
+    { "required": ["request"] },
+    { "required": ["response"] }
+  ],
+  "allOf": [
+    { "not": { "required": ["input", "request"] } },
+    { "not": { "required": ["output", "response"] } }
+  ],
   "additionalProperties": false,
   "$defs": {
     "message": {
@@ -91,7 +130,10 @@
               "nullable": { "type": "boolean" },
               "required": { "type": "boolean" },
               "enum": { "type": "array", "items": { "type": "string" } },
-              "metadata": { "type": "object" }
+              "metadata": {
+                "type": "object",
+                "description": "Contract-significant field provenance, ownership, update, or semantic metadata."
+              }
             },
             "additionalProperties": false
           }
