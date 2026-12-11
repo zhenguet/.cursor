@@ -90,7 +90,7 @@ Do not consider animation complete based on code inspection alone. When a dev se
 - Check mobile viewport and reduced-motion mode.
 - Compare with the reference/design when available.
 
-If no preview tool is available in the session, skip this step. It is not a commit-blocking condition; apply it whenever genuinely feasible.
+Visual comparison and motion-polish inspection may be marked NOT AVAILABLE when no preview can be opened; that limitation does not waive the global runtime-verification gate. For animation changes that alter runtime behavior or user-visible UI, follow `AGENTS.md` and `testing.md`: run the affected journey through Chrome DevTools MCP after fixes and against the final diff. If the required browser/runtime is unavailable, report BLOCKED rather than treating static inspection as completion. A documentation-only change may use the global documented N/A rule.
 
 ## Before choosing animation for a new component
 
@@ -132,7 +132,8 @@ Use the simplest motion that effectively communicates the intended behavior.
 - [ ] Type checking passes.
 - [ ] Linting passes.
 - [ ] Relevant tests pass.
-- [ ] Visual behavior was checked when the environment allows it.
+- [ ] Required browser E2E passed for runtime/user-visible animation changes, or the task is explicitly BLOCKED under `AGENTS.md`.
+- [ ] Visual comparison was performed when a preview was available; otherwise its limitation is recorded separately from E2E status.
 - [ ] Final diff contains no unrelated changes.
 
 ## Visual quality review (quick check)
