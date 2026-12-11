@@ -114,7 +114,7 @@ test('cycle manager refuses a fourth review/fix/test cycle', async t => {
   assert.match(fourth.stderr, /Maximum of 3/);
 });
 
-test('cycle PASS is rejected until both reviewers, automated checks, and frontend E2E are evidenced', async t => {
+test('cycle PASS requires reviewers, automated checks, frontend E2E, and final diff audit', async t => {
   const { root } = await fixture(t);
   assert.equal(activate(root).status, 0);
   assert.equal(markImplemented(root).status, 0);
@@ -138,7 +138,21 @@ test('cycle PASS is rejected until both reviewers, automated checks, and fronten
     const id = `T${String(i).padStart(2, '0')}`;
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', id], root).status, 0);
   }
-  const passed = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Fresh reviews and tests passed'], root);
+  const missingAudit = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Must wait for final audit'], root);
+  assert.equal(missingAudit.status, 2);
+  assert.match(missingAudit.stderr, /T11/);
+
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', 'T11'], root).status, 0);
+  let auditedPlan = await readFile(planPath, 'utf8');
+  auditedPlan = auditedPlan.replace('Final diff scope audit: PASS', 'Final diff scope audit: PENDING');
+  await writeFile(planPath, auditedPlan, 'utf8');
+  const missingAuditEvidence = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Must have audit evidence'], root);
+  assert.equal(missingAuditEvidence.status, 2);
+  assert.match(missingAuditEvidence.stderr, /Final diff scope audit/);
+
+  auditedPlan = auditedPlan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
+  await writeFile(planPath, auditedPlan, 'utf8');
+  const passed = runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Fresh reviews, tests, and final audit passed'], root);
   assert.equal(passed.status, 0, passed.stderr);
 });
 
@@ -152,12 +166,13 @@ test('completion requires all TODO items, a passing cycle, and verification evid
   initialPlan = initialPlan.replace('Defect/regression reviewer: PENDING', 'Defect/regression reviewer: PASS');
   initialPlan = initialPlan.replace('Automated checks: PENDING', 'Automated checks: PASS');
   initialPlan = initialPlan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — backend-only test');
+  initialPlan = initialPlan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
   await writeFile(planPath, initialPlan, 'utf8');
-  for (let i = 6; i <= 10; i += 1) {
+  for (let i = 6; i <= 11; i += 1) {
     const id = `T${String(i).padStart(2, '0')}`;
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', id], root).status, 0);
   }
-  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Reviews and tests passed'], root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Reviews, tests, and final audit passed'], root).status, 0);
 
   const premature = runScript(PLAN_STATE_SCRIPT, ['complete'], root);
   assert.equal(premature.status, 2);
@@ -292,10 +307,10 @@ test('completed plans cannot be activated again for the same scope', async t => 
   plan = plan.replace('Frontend E2E: PENDING', 'Frontend E2E: N/A — no UI behavior changed');
   plan = plan.replace('Final diff scope audit: PENDING', 'Final diff scope audit: PASS');
   await writeFile(planPath, plan, 'utf8');
-  for (let i = 6; i <= 10; i += 1) {
+  for (let i = 6; i <= 11; i += 1) {
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
   }
-  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Checks passed'], root).status, 0);
+  assert.equal(runScript(PLAN_STATE_SCRIPT, ['cycle-finish', '--result', 'PASS', '--summary', 'Checks and final audit passed'], root).status, 0);
   for (let i = 5; i <= 12; i += 1) {
     assert.equal(runScript(PLAN_STATE_SCRIPT, ['tick', '--id', `T${String(i).padStart(2, '0')}`], root).status, 0);
   }

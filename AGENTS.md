@@ -147,13 +147,13 @@ Read this file first, then select the narrowest primary workflow.
 | Integration boundary / contract audit | Relevant domain prompt + `cross-layer-contract` skill (one contract per distinct operation) |
 | Tests | Domain prompt + `testing.md` |
 | Refactor | Domain prompt + `refactor.md` |
-| Bug / regression / unexpected behavior | Domain prompt + Debug workflow |
+| Bug / regression / unexpected behavior | Domain prompt + `diagnosing-bugs` skill via `prompts/skill-routing.md` |
 | Database investigation/data fix | Relevant backend prompt + Data access bounds |
 | Cross-repo/service contract | Domain prompt + `cross-repo-changes.md` |
 | FE spec audit | `frontend-spec-review-workflow.md` |
 | Staged diff review | `staged-review.md` |
 | High-intensity/connector parity review | `codex-connector-review.md` + applicable review path |
-| Prompt/rule/workflow authoring | `writing-for-agents` via `prompts/skill-routing.md` |
+| Prompt/rule/workflow review or authoring | `prompt-engineer.md` + `writing-for-agents` via `prompts/skill-routing.md` |
 | Vercel deployment/preview/CLI setup | Select via `prompts/skill-routing.md`; explicit request only |
 | Vercel deployed cost/performance audit | Select via `prompts/skill-routing.md`; explicit request only |
 | Animation design decision | `animation-principles.md` |

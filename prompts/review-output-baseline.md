@@ -4,7 +4,7 @@ Use this baseline for all review/audit prompts unless a prompt explicitly overri
 
 Output order, finding bar, severity model, and invariant falsification live **only** here. Specialized review prompts add task-specific passes and must not restate these sections.
 
-`AGENTS.md` owns risk classification and verification policy only.
+`AGENTS.md` owns global scope, risk classification, approval, safety, data/Git permissions, stop conditions, and risk-matched verification. `autonomous-execution.md` owns approved-plan TODOs, review/fix/test cycle limits, plan-state transitions, and completion. `context-management.md` owns graph/context discovery details. This baseline owns review findings, severity, output order, and invariant-falsification protocol.
 
 ---
 
@@ -72,7 +72,7 @@ For plan-based reviews, include this separate section after the findings and bef
 
 Do not mix these observations into actionable in-scope findings.
 
-After any fix, rerun both review passes against the updated diff. The autonomous correction-loop limit and stop conditions are owned by AGENTS.md; review MUST report the current cycle number and must not independently extend that limit.
+After any fix, rerun both review passes against the updated diff. The bounded correction-loop limit, cycle accounting, plan-state transitions, and no-progress stop conditions are owned by `autonomous-execution.md`, under the global approval/risk policy in `AGENTS.md`. Review MUST report the current cycle number and must not independently extend that limit.
 
 ## Finding bar
 

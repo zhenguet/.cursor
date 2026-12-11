@@ -64,10 +64,15 @@ function Compare-Metadata([string]$Name, $Expected, $Actual) {
 }
 
 function Compare-StringSet([string]$Name, $Expected, $Actual) {
-  $expectedValues = @($Expected | ForEach-Object { [string]$_ } | Sort-Object -Unique)
-  $actualValues = @($Actual | ForEach-Object { [string]$_ } | Sort-Object -Unique)
-  if (($expectedValues -join '|') -cne ($actualValues -join '|')) {
-    Fail "$Name mismatch: expected [$($expectedValues -join '|')], observed [$($actualValues -join '|')]"
+  $expectedSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+  $actualSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+  foreach ($value in @($Expected)) { [void]$expectedSet.Add([string]$value) }
+  foreach ($value in @($Actual)) { [void]$actualSet.Add([string]$value) }
+
+  if (-not $expectedSet.SetEquals($actualSet)) {
+    $expectedJson = ConvertTo-Json -InputObject @($Expected) -Depth 10 -Compress
+    $actualJson = ConvertTo-Json -InputObject @($Actual) -Depth 10 -Compress
+    Fail "$Name mismatch: expected set [$expectedJson], observed set [$actualJson]"
   }
 }
 
@@ -89,15 +94,15 @@ function Compare-Message([string]$Name, $Expected, $Actual) {
   $expectedNames = @($expectedFields | ForEach-Object { [string]$_.name })
   $actualNames = @($actualFields | ForEach-Object { [string]$_.name })
 
-  foreach ($duplicate in @($expectedNames | Group-Object | Where-Object Count -gt 1)) {
+  foreach ($duplicate in @($expectedNames | Group-Object -CaseSensitive | Where-Object Count -gt 1)) {
     Fail "Contract $Name contains duplicate field: $($duplicate.Name)"
   }
-  foreach ($duplicate in @($actualNames | Group-Object | Where-Object Count -gt 1)) {
+  foreach ($duplicate in @($actualNames | Group-Object -CaseSensitive | Where-Object Count -gt 1)) {
     Fail "Observed $Name contains duplicate field: $($duplicate.Name)"
   }
 
-  @($expectedNames | Where-Object { $_ -notin $actualNames }) | ForEach-Object { Fail "Missing $Name field: $_" }
-  @($actualNames | Where-Object { $_ -notin $expectedNames }) | ForEach-Object { Fail "Unexpected $Name field: $_" }
+  @($expectedNames | Where-Object { $_ -cnotin $actualNames }) | ForEach-Object { Fail "Missing $Name field: $_" }
+  @($actualNames | Where-Object { $_ -cnotin $expectedNames }) | ForEach-Object { Fail "Unexpected $Name field: $_" }
 
   foreach ($expectedField in $expectedFields) {
     $actualField = @($actualFields | Where-Object { $_.name -ceq $expectedField.name }) | Select-Object -First 1
@@ -239,14 +244,14 @@ if (($observedErrors.Count -gt 0) -and -not $expectedHasErrors) {
 
 $expectedCodes = @($expectedErrors | ForEach-Object { [string]$_.code })
 $observedCodes = @($observedErrors | ForEach-Object { [string]$_.code })
-foreach ($duplicate in @($expectedCodes | Group-Object | Where-Object Count -gt 1)) {
+foreach ($duplicate in @($expectedCodes | Group-Object -CaseSensitive | Where-Object Count -gt 1)) {
   Fail "Contract contains duplicate error code: $($duplicate.Name)"
 }
-foreach ($duplicate in @($observedCodes | Group-Object | Where-Object Count -gt 1)) {
+foreach ($duplicate in @($observedCodes | Group-Object -CaseSensitive | Where-Object Count -gt 1)) {
   Fail "Observed evidence contains duplicate error code: $($duplicate.Name)"
 }
-@($expectedCodes | Where-Object { $_ -notin $observedCodes }) | ForEach-Object { Fail "Missing error contract: $_" }
-@($observedCodes | Where-Object { $_ -notin $expectedCodes }) | ForEach-Object { Fail "Unexpected error contract: $_" }
+@($expectedCodes | Where-Object { $_ -cnotin $observedCodes }) | ForEach-Object { Fail "Missing error contract: $_" }
+@($observedCodes | Where-Object { $_ -cnotin $expectedCodes }) | ForEach-Object { Fail "Unexpected error contract: $_" }
 
 foreach ($expectedError in $expectedErrors) {
   $actualError = @($observedErrors | Where-Object { $_.code -ceq $expectedError.code }) | Select-Object -First 1
@@ -297,14 +302,14 @@ $observedEffects = if (Has-Property $observed 'asyncEffects') { @($observed.asyn
 $expectedEffectNames = @($expectedEffects | ForEach-Object { [string]$_.name })
 $observedEffectNames = @($observedEffects | ForEach-Object { [string]$_.name })
 
-foreach ($duplicate in @($expectedEffectNames | Group-Object | Where-Object Count -gt 1)) {
+foreach ($duplicate in @($expectedEffectNames | Group-Object -CaseSensitive | Where-Object Count -gt 1)) {
   Fail "Contract contains duplicate async effect: $($duplicate.Name)"
 }
-foreach ($duplicate in @($observedEffectNames | Group-Object | Where-Object Count -gt 1)) {
+foreach ($duplicate in @($observedEffectNames | Group-Object -CaseSensitive | Where-Object Count -gt 1)) {
   Fail "Observed evidence contains duplicate async effect: $($duplicate.Name)"
 }
-@($expectedEffectNames | Where-Object { $_ -notin $observedEffectNames }) | ForEach-Object { Fail "Missing async effect: $_" }
-@($observedEffectNames | Where-Object { $_ -notin $expectedEffectNames }) | ForEach-Object { Fail "Unexpected async effect: $_" }
+@($expectedEffectNames | Where-Object { $_ -cnotin $observedEffectNames }) | ForEach-Object { Fail "Missing async effect: $_" }
+@($observedEffectNames | Where-Object { $_ -cnotin $expectedEffectNames }) | ForEach-Object { Fail "Unexpected async effect: $_" }
 
 foreach ($expectedEffect in $expectedEffects) {
   $actualEffect = @($observedEffects | Where-Object { $_.name -ceq $expectedEffect.name }) | Select-Object -First 1

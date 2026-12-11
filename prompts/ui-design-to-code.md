@@ -30,7 +30,7 @@ Treat the design reference as the authoritative source for observable UI require
 
 ## Planning gate
 
-When the user asks to plan a new UI from a screenshot/Figma/mockup, read `ui-design-plan.md` and create the required standalone `*.plan.md` artifact before implementation. The plan MUST include a row-by-row layout specification and a Markdown/ASCII wireframe derived from the reference. Do not treat a generic component checklist as a sufficient UI plan.
+When planning UI from screenshot/Figma, read `ui-design-plan.md`. Before creating a plan, apply the reuse gate in `AGENTS.md` / `autonomous-execution.md`: search exact task ID and UI scope, reuse a match, preserve its TODO state, and add the UI Design Breakdown to that file. Create a new `*.plan.md` only when no match exists or scope differs materially. The plan MUST include row-by-row layout and a Markdown/ASCII wireframe; a generic component checklist is insufficient.
 
 ## Context gate
 

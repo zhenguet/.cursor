@@ -115,32 +115,37 @@ The workspace supports one active plan execution at a time. Do not run two plan-
 6. Classify findings IN-SCOPE / OUT-OF-SCOPE / UNCERTAIN. Fix only proven IN-SCOPE findings. Revert unrequested changes introduced by this diff. Record pre-existing out-of-scope issues separately. Stop for a scope decision when classification is uncertain.
 7. Run the required automated tests. For frontend runtime/UI changes, run the approved user journey through Chrome DevTools MCP and inspect UI state, console, and relevant network requests.
 8. Update the plan's Verification Evidence with actual results from both reviewers, automated checks, and frontend E2E (or a justified N/A). Tick T06–T10 only when the matching review/test result passes and all in-scope findings are resolved.
-9. Finish the current cycle:
-   - Use `PASS` only when both reviewer fields are PASS, automated checks are PASS, and frontend E2E is PASS or a justified N/A.
+
+9. **Run the final full-diff scope audit before finishing the cycle as PASS.** Confirm that the exact diff about to be completed contains only approved changes, that every behavior-changing hunk maps to an approved requirement or necessary test, and that no last-minute edit invalidated review/test evidence.
+   - If it passes, update `Final diff scope audit: PASS` and tick T11.
+   - If it finds an in-scope defect or test gap, do not tick T11 and do not mark the cycle PASS. Finish the cycle as `FINDINGS` when another cycle remains, correct the issue, then repeat both reviews, tests, and the final diff audit in the next cycle.
+   - If the finding is uncertain or cannot be resolved safely, finish as `BLOCKED` and request the required decision.
+   - If the diff contains an unrequested change, remove/revert that change within the approved scope, then re-run the affected review and verification before the cycle can pass.
+
+10. Finish the current cycle:
+   - Use `PASS` only when both reviewer fields are PASS, automated checks are PASS, frontend E2E is PASS or a justified N/A, all in-scope findings are resolved, and T11 final diff scope audit is PASS.
    - Use `FINDINGS` when an in-scope finding or test failure needs correction and another cycle is available.
    - Use `BLOCKED` when progress is unsafe or impossible.
 
    ```powershell
-   node .cursor/scripts/plan-state.mjs cycle-finish --result PASS --summary "Both reviewers and required tests passed"
+   node .cursor/scripts/plan-state.mjs cycle-finish --result PASS --summary "Both reviewers, required tests, and final diff scope audit passed"
    ```
 
-10. If the cycle result is FINDINGS, correct only in-scope findings, then start the next cycle. A new cycle includes correction, two fresh-context review passes, and retesting:
+11. If the cycle result is FINDINGS, correct only in-scope findings, then start the next cycle. A new cycle includes correction, two fresh-context review passes, retesting, and a fresh final diff audit:
 
     ```powershell
-    node .cursor/scripts/plan-state.mjs cycle-start --reason "Fix findings from cycle 1; re-review and retest"
+    node .cursor/scripts/plan-state.mjs cycle-start --reason "Fix findings from cycle 1; re-review, retest, and re-audit"
     ```
 
-11. Repeat until PASS, a no-progress stop, a decision gate, or the hard three-cycle limit. Never start cycle 4. If cycle 3 ends with FINDINGS, run `block --reason "..."` and report BLOCKED; do not claim completion.
-12. After a cycle passes and no more code changes are made, perform the final full-diff scope audit. Update `Final diff scope audit: PASS` and tick T11 only after it passes.
-13. Complete the final evidence and report, tick T12, then run:
+12. Repeat until PASS, a no-progress stop, a decision gate, or the hard three-cycle limit. Never start cycle 4. If cycle 3 ends with FINDINGS, run `block --reason "..."` and report BLOCKED; do not claim completion.
+
+13. After a cycle passes, make no further implementation changes. Complete final evidence and report, tick T12, then run:
 
     ```powershell
     node .cursor/scripts/plan-state.mjs complete
     ```
 
-    The command rejects completion if a TODO is unchecked, latest cycle is not PASS, or required reviewer/test/final-audit evidence is missing.
 14. Report COMPLETED only after this command succeeds. Otherwise report BLOCKED or NEEDS_DECISION and list unresolved items.
-
 ## Cycle and stop limits
 
 - Maximum: **3 review/fix/test cycles per approved plan**. Cycle 1 is the initial review and test. Each corrective review/retest uses the next cycle.

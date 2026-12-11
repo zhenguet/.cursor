@@ -40,17 +40,31 @@ Do not use this prompt alone for implementation tasks; pair with domain prompts 
 
 ## REQUIRED INPUT
 
+Establish the review target before inspecting code:
+
 ```
-requirement  :
-spec         :
-diff         : (optional; if empty, read from git)
-scope        : frontend | backend | mixed
-strictness   : normal | high
+request / review objective:
+requirement or acceptance criteria: available | absent
+spec / issue / bug report: path or link | absent
+comparison target: base branch/ref | commit | PR | staged diff | working tree
+scope: frontend | backend | mixed | other (describe)
+runtime / stack:
+strictness: normal | high
 ```
 
-If `requirement` is missing: ask and stop.
-If `diff` is missing: read staged diff; if no staged diff exists, use the explicitly provided target scope/files and report "no staged diff provided".
-If `spec` is missing: continue with requirement only and mark assumptions.
+Rules:
+
+- The current user request is the minimum review objective. Do not invent a product requirement when no spec exists.
+- A missing formal spec does not block a standards/regression review. Run the evidence-backed review, mark spec coverage `NOT AVAILABLE`, and list assumptions/unknowns. Stop only when the review target or requested scope itself is ambiguous.
+- Resolve the comparison target explicitly:
+  - Branch/PR review: compare the target branch against its merge-base with the selected base ref, and include every commit in the range.
+  - Commit review: inspect the exact commit and its parent diff.
+  - Staged review: inspect the staged diff only, while separately noting relevant unstaged/untracked changes if they could make the checked snapshot incomplete.
+  - Working-tree/WIP review: include staged + unstaged + untracked files in scope.
+  - User-selected files: inspect those files and their relevant callers/consumers; state that the result is not a full-diff review.
+- Never silently substitute a staged diff for a branch/PR review, or a partial file list for a full review.
+- If the requested ref/diff cannot be resolved or is empty, report that limitation and ask for the missing target rather than reviewing an unrelated diff.
+- `scope` may be a language/runtime, infrastructure, tooling, documentation, data, or mixed change; describe the actual boundary rather than forcing it into FE/BE categories.
 
 ---
 
@@ -64,7 +78,7 @@ When `graphify-out/graph.json` exists at the workspace root, collect:
 4. MCP `query_graph` or `graphify query` for shared/public ripple effects around changed symbols.
 5. Targeted test file reads for coverage on impacted paths (graphify does not expose a dedicated `tests_for` tool).
 
-If the graph is missing or insufficient, use the staged/provided diff plus targeted source, caller, consumer, and test reads for the same evidence goals.
+If the graph is missing or insufficient, use the **selected review diff** (branch/PR range, exact commit, staged snapshot, or working-tree snapshot as established in REQUIRED INPUT) plus targeted source, caller, consumer, and test reads for the same evidence goals.
 
 In all cases, run verification checks (lint/type/test/build) relevant to diff risk.
 

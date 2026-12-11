@@ -257,10 +257,11 @@ async function finishCycle(options) {
       ['Spec/scope reviewer', /^-\s+Spec\/scope reviewer:\s+PASS\s*$/m],
       ['Defect/regression reviewer', /^-\s+Defect\/regression reviewer:\s+PASS\s*$/m],
       ['Automated checks', /^-\s+Automated checks:\s+PASS\s*$/m],
-      ['Frontend E2E', /^-\s+Frontend E2E:\s+(?:PASS|N\/A\s+—\s+.+)\s*$/m]
+      ['Frontend E2E', /^-\s+Frontend E2E:\s+(?:PASS|N\/A\s+—\s+.+)\s*$/m],
+      ['Final diff scope audit', /^-\s+Final diff scope audit:\s+PASS\s*$/m]
     ];
     const missing = cycleChecks.filter(([, pattern]) => !pattern.test(evidence)).map(([label]) => label);
-    const requiredTodos = ['T06', 'T07', 'T08', 'T09', 'T10'];
+    const requiredTodos = ['T06', 'T07', 'T08', 'T09', 'T10', 'T11'];
     const incompleteTodos = requiredTodos.filter(id => !todos.find(todo => todo.id === id)?.done);
     if (missing.length || incompleteTodos.length) {
       const reasons = [];

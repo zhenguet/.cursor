@@ -8,7 +8,7 @@ Skip for Trivial and Quick work that passes the Quick gate in `AGENTS.md`. Do no
 
 The goal is to collect enough evidence to make implementation decisions confidently — not to hit a file count or reference quota.
 
-Global risk, approval, graph, and scope policies are defined only in `@.cursor/AGENTS.md`.
+Global scope, risk, approval, safety, and stop policy are defined in `@.cursor/AGENTS.md`. Detailed graph discovery, freshness, and context-efficiency procedures are owned by `context-management.md`; load that overlay when its trigger applies.
 
 ## Evidence standard
 
@@ -60,6 +60,8 @@ When `graphify-out/graph.json` exists at the workspace root:
 3. Use MCP `god_nodes` or `graphify query` with blast-radius intent for shared or public changes.
 
 Use targeted file search when the graph is missing, stale, or does not cover documentation, configuration, or non-code assets.
+
+**Graph evidence is discovery evidence, not source-of-truth proof.** A graph edge/path can identify candidate callers, callees, and impact routes, but it does not prove what the implementation does. Read every source, consumer, schema, test, or configuration file that you cite as behavioral evidence. If a graph identifies a relevant path, inspect the relevant code at that path before drawing a behavior or compatibility conclusion.
 
 ### 4. Peer selection
 
@@ -387,8 +389,8 @@ Waiver (if evidence-sufficient): ...
 
 Rules:
 
-- Every path must have been read or inspected through graph evidence.
-- Do not list search results that were not inspected.
+- Every cited source/test/schema/configuration path used to support a conclusion must be read at the relevant lines or symbols. Graph traversal may identify paths to inspect but does not replace reading those paths.
+- Do not list search results or graph candidates as verified evidence until the relevant source was inspected.
 - State blocked or missing evidence explicitly.
 - If the required behavior or product intent remains materially unresolved, ask before implementation.
 - Do not infer product intent from code, peers, or legacy behavior.
