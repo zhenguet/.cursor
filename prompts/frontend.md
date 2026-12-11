@@ -9,7 +9,7 @@ Use only when selected by `AGENTS.md` routing.
 ### Conditional skills
 
 - `frontend-vercel-skills.md`: choose upstream frontend skills only when their signals match.
-- `cross-layer-contract`: MUST load for any server-backed API integration, request/response mapping change, or API-backed mutation, including FE-only scope. Compare each operation with the backend runtime DTO/validator when available.
+- `cross-layer-contract`: MUST load when frontend work creates, consumes, or changes a meaningful API/integration contract. Compare the frontend producer with the actual consumer/runtime validation when available; mark unavailable counterpart evidence UNKNOWN.
 - `ui-interaction-contract`: user-visible action, form submission, navigation, loading/success/failure, or async interaction.
 - `review-multi-source-state`: multiple sources represent the same logical field at the action boundary.
 - `ui-design-to-code` + `ui-design-validator`: screenshot/Figma/mockup implementation.
@@ -47,7 +47,7 @@ For a new page/route, complete the design/reference gate before editing the page
 - Use `unknown` with narrowing for genuinely unknown data.
 - Prefer narrowing over casts; casts require a verified trust boundary.
 - Match request/response schemas, nullability, and enums exactly.
-- Treat every method + route as a distinct request contract. Do not reuse a PUT payload for preview/submit or other methods unless their exact allow-lists and runtime validators match.
+- For HTTP APIs, treat each distinct method + route + relevant version/parameters as a separate operation when its contract differs. Do not reuse a request shape across operations unless their accepted fields and semantics are proven equivalent.
 - Treat the actual backend DTO/schema plus runtime whitelist configuration as the accepted request shape; a TypeScript interface or Swagger declaration alone is not sufficient evidence.
 - Keep the request payload limited to the operation's allowed fields; do not spread unrelated form state into a request.
 
@@ -56,8 +56,8 @@ For a new page/route, complete the design/reference gate before editing the page
 - Do not introduce duplicate requests, fetch waterfalls, or render-loop fetching.
 - Preserve cancellation and stale-response behavior.
 - Preserve URL, persistence, cache, and back-navigation semantics unless explicitly changed.
-- Identify the source of truth and update rule for each persistent or identity-like field. The authenticated actor is not automatically the person assigned to the record; preserve stored identity unless the user explicitly changes it through the approved control.
-- Treat API/DB-backed persistent values as server-authoritative unless the product explicitly defines a local-first/offline contract. Scope cache/state by selected resource and period, and prevent late responses from a previous context from overwriting the active one.
+- Identify the source of truth and update rule for behavior-significant fields. Where the domain distinguishes the authenticated actor from a record subject, owner, or assignee, do not substitute one identity for another without an explicit contract rule.
+- Follow the documented system-of-record, cache, and offline policy for persistent values. Scope state by the context dimensions that actually identify the data, and prevent stale asynchronous results from overwriting a newer context when that risk exists.
 - For multi-source action-time values, distinguish absent / present-empty / present-value.
 - For mutations that can shrink a filtered/paginated result set, protect page/cursor, selection, and aggregate consistency.
 
