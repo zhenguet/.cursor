@@ -293,7 +293,7 @@ foreach ($entry in $sizeLimits.GetEnumerator()) {
 # Canonical ownership smoke checks.
 $ownershipChecks = @(
   @('AGENTS.md', 'existing plan reuse|reuse that file|first unchecked todo|materially different scope')
-  @('AGENTS.md', 'atomic, observable requirement ids|EXTERNAL_DEPENDENCY|plan-completeness-reviewer')
+  @('AGENTS.md', 'atomic, observable ids|EXTERNAL_DEPENDENCY|plan-completeness-reviewer')
   @('AGENTS.md', 'skill-routing.md|context-management.md|autonomous-execution.md')
   @('prompts/skill-routing.md', 'core engineering|security|invocation discipline|guarded')
   @('AGENTS.md', 'context-management.md|Autonomous execution|reference-crosscheck.md')
