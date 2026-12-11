@@ -31,14 +31,41 @@ Do not load the API contract prompt solely because the repository has both FE an
 
 ```text
 Scope
-→ FE/BE boundary
-→ FE foundation and/or BE foundation
-→ API contract when concrete cross-layer operations are in scope
-→ Local integration
-→ End-to-end verification
+→ repository and ownership boundaries
+→ independent FE and BE foundations (in parallel when safe)
+→ operation contract for each concrete integration
+→ local implementation against approved contract / isolated adapter
+→ counterpart integration
+→ end-to-end verification
+→ rollout and release checks
 ```
 
-Do not start cross-layer feature implementation before the required API contract decisions are established.
+Do not start behavior that depends on unresolved cross-layer semantics. This does not prohibit independent FE or BE work.
+
+### Dependency-aware execution
+
+Before choosing the order, create a work-unit matrix:
+
+| Work unit | Owner | Status | Can start now | Dependency | Integrated completion condition |
+|---|---|---|---|---|---|
+| UI shell, layout, local form state | FE | INDEPENDENT_NOW when requirements are clear | Yes | Approved UI requirements | FE tests / UI validation |
+| API-facing adapter or fixture-backed interaction | FE | ADAPTER_OR_MOCK when interface is known or isolated | Yes, within the approved temporary boundary | Real API operation | Replace/verify adapter against real API |
+| Business operation, persistence, authorization | BE | Independent or dependency-bound according to domain rules | Only when requirements are established | Data/schema/service dependencies | BE tests and contract validation |
+| Real FE↔BE round-trip | FE + BE | DEPENDENCY_REQUIRED until both sides exist | No | Approved operation + both implementations | Runtime request/response and persisted result |
+| Release / migration | Owning repo(s) | Depends on rollout safety | Per migration/compatibility plan | Required deployments and migration order | Production-safe rollout evidence |
+
+Use only rows applicable to the project. Do not assume every application needs the same architecture or deployment model.
+
+When FE can proceed first:
+- complete UI structure, visible states, local validation, interaction scaffolding, and tests that do not require unresolved BE semantics;
+- isolate temporary fixtures/mocks behind the existing API/client adapter pattern or an explicitly approved seam;
+- do not invent endpoint paths, payload fields, enum values, authorization decisions, error codes, or persistence behavior;
+- mark real API connection, persistence round-trip, and cross-layer E2E as pending dependencies;
+- report FE-local completion separately from integrated feature completion.
+
+When the API contract is unresolved, record the exact decision needed. A temporary mock is not an approved contract.
+
+The complete cross-repository dependency workflow and reporting matrix lives in `cross-repo-changes.md`; load it when work spans repos/services or has a phased integration dependency.
 
 ## Repository topology
 
