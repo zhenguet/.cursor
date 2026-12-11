@@ -9,9 +9,11 @@ $failures = New-Object System.Collections.Generic.List[string]
 function Fail($Message) { $failures.Add($Message) }
 function Has-Property($Object, [string]$Name) { return $null -ne $Object -and $null -ne $Object.PSObject.Properties[$Name] }
 function Compare-StringSequence([string]$Name, $Expected, $Actual) {
-  $expectedValue = @($Expected | ForEach-Object { [string]$_ }) -join ' '
-  $actualValue = @($Actual | ForEach-Object { [string]$_ }) -join ' '
-  if ($expectedValue -ne $actualValue) { Fail "$Name mismatch: expected [$expectedValue], observed [$actualValue]" }
+  $expectedJson = ConvertTo-Json -InputObject @($Expected) -Depth 10 -Compress
+  $actualJson = ConvertTo-Json -InputObject @($Actual) -Depth 10 -Compress
+  if ($expectedJson -cne $actualJson) {
+    Fail "$Name mismatch: expected [$expectedJson], observed [$actualJson]"
+  }
 }
 if (-not (Test-Path -LiteralPath $ContractPath -PathType Leaf)) { Write-Output "FAIL: Contract not found: $ContractPath"; exit 1 }
 if (-not (Test-Path -LiteralPath $ObservedPath -PathType Leaf)) { Write-Output "FAIL: Observed evidence not found: $ObservedPath"; exit 1 }
