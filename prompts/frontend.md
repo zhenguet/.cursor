@@ -113,7 +113,7 @@ Use upstream frontend/design skills for deeper performance or UX/a11y guidance w
 - [ ] Applicable failure modes challenged before coding.
 - [ ] Changed validators/parsers/normalizers include near-valid and normalization boundary cases when applicable.
 - [ ] Important invariants/counterexamples mapped to verification or residual risk.
-- [ ] Cross-layer contract checked when FE/API/BE boundary exists.
+- [ ] Cross-layer contract checked when frontend work crosses an API or other meaningful integration boundary.
 - [ ] Each changed API operation has an exact request allow-list and was compared with the backend runtime DTO/validator when available.
 - [ ] Identity ownership, server-authoritative values, and omitted/null/empty semantics were checked where relevant.
 - [ ] Interaction contract checked for user-visible actions/async flows.
