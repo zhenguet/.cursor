@@ -82,9 +82,15 @@ When graphify-out/graph.json exists at the workspace root and the task touches s
 1. Use graphify query / path or graph MCP operations for feature, caller, callee, and blast-radius discovery.
 2. Use targeted search/read when the graph is missing, stale, or does not cover docs, configuration, or other non-code assets.
 3. Run every graphify CLI command from the TMV workspace root only. Never run it from child directories.
-4. After code changes, refresh from the workspace root using .cursor/scripts/graphify-quick-update.ps1, or graphify update . with AST-only mode.
+4. Refresh the graph only when graph discovery was used and the graph is an actively maintained workspace artifact. Confirm the repository's documented update command before running it.
+5. Treat graph refresh as a generated-artifact update, not permission for broader cleanup:
+   - inspect the resulting diff immediately;
+   - keep only graph changes required by the repository's graph workflow;
+   - do not stage or commit generated graph output automatically;
+   - do not let graph refresh modify application source or unrelated files;
+   - if the command is unavailable, fails, or creates broad unrelated churn, stop the refresh and report the graph as stale/UNKNOWN rather than attempting speculative repairs.
 
-For symbol reads after graph orientation, use claude-mem smart_* tools when available and relevant. Do not treat MCP availability as mandatory.
+For symbol reads after graph orientation, use an installed memory/search tool only when it is available in the current runtime and improves evidence retrieval. Tool names and capabilities are runtime-specific; do not assume Claude-only tools exist in Cursor, Codex, or another agent. MCP availability is never mandatory.
 
 ## Evidence efficiency
 
