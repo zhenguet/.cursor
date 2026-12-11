@@ -307,6 +307,7 @@ $ownershipChecks = @(
   @('prompts/project-init-split.md', 'requirement-traceability.md|repository boundary')
   @('prompts/requirement-traceability.md', 'source inventory|atomic requirements|bidirectional|plan completeness review')
   @('agents/plan-completeness-reviewer.md', 'read-only|requirement coverage matrix|plan → requirement|out_of_scope|needs_revision|blocked')
+  @('agents/spec-scope-reviewer.md', 'source inventory|applicable authoritative sources|requirement dispositions|missing source')
   @('prompts/autonomous-execution.md', 'applicable authoritative sources|atomic requirements|Plan Completeness Review')
   @('prompts/autonomous-execution.md', 'Agent Execution TODO|cycle-start|Verification Evidence|3 review/fix/test cycles')
   @('prompts/security-baseline.md', 'authentication|authorization|security verification')
