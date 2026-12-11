@@ -12,6 +12,14 @@ function Write-JsonFixture([string]$Path, $Value) {
   [System.IO.File]::WriteAllText($Path, $json, [System.Text.UTF8Encoding]::new($false))
 }
 
+
+function Set-JsonProperty($Object, [string]$Name, $Value) {
+  if ($null -eq $Object) {
+    throw "Cannot set JSON property [$Name] on a null object."
+  }
+  $Object | Add-Member -MemberType NoteProperty -Name $Name -Value $Value -Force
+}
+
 function Invoke-Validator([string]$Script, $Contract, $Observed, [int]$ExpectedExit, [string]$Label) {
   $contractPath = Join-Path $temp 'contract.json'
   $observedPath = Join-Path $temp 'observed.json'
@@ -102,7 +110,7 @@ try {
   Invoke-SchemaValidator $missingDirections 1 'JSON Schema rejects operation without input or output'
 
   $conflictingAliases = $cross | ConvertTo-Json -Depth 40 | ConvertFrom-Json
-  $conflictingAliases.input = $conflictingAliases.request
+  Set-JsonProperty $conflictingAliases 'input' $conflictingAliases.request
   Invoke-SchemaValidator $conflictingAliases 1 'JSON Schema rejects simultaneous canonical and legacy aliases'
 
   # Runtime validation compares protocol version and contract-significant metadata.
@@ -114,14 +122,14 @@ try {
 
   $metadataContract = $cross | ConvertTo-Json -Depth 40 | ConvertFrom-Json
   $metadataObserved = $cross | ConvertTo-Json -Depth 40 | ConvertFrom-Json
-  $metadataContract.operation.metadata = @{ producer = 'service-a'; compatibility = 'strict' }
-  $metadataObserved.operation.metadata = @{ compatibility = 'strict'; producer = 'service-b' }
+  Set-JsonProperty $metadataContract.operation 'metadata' @{ producer = 'service-a'; compatibility = 'strict' }
+  Set-JsonProperty $metadataObserved.operation 'metadata' @{ compatibility = 'strict'; producer = 'service-b' }
   Invoke-Validator $crossScript $metadataContract $metadataObserved 1 'validator rejects operation metadata mismatch regardless of key order'
 
   $fieldMetadataContract = $cross | ConvertTo-Json -Depth 40 | ConvertFrom-Json
   $fieldMetadataObserved = $cross | ConvertTo-Json -Depth 40 | ConvertFrom-Json
-  $fieldMetadataContract.request.fields[0].metadata = @{ source = 'persisted-record'; owner = 'record-subject' }
-  $fieldMetadataObserved.request.fields[0].metadata = @{ source = 'authenticated-actor'; owner = 'caller' }
+  Set-JsonProperty $fieldMetadataContract.request.fields[0] 'metadata' @{ source = 'persisted-record'; owner = 'record-subject' }
+  Set-JsonProperty $fieldMetadataObserved.request.fields[0] 'metadata' @{ source = 'authenticated-actor'; owner = 'caller' }
   Invoke-Validator $crossScript $fieldMetadataContract $fieldMetadataObserved 1 'validator rejects field provenance/ownership metadata mismatch'
 
   $wrongTopLevelVersion = $cross | ConvertTo-Json -Depth 40 | ConvertFrom-Json
