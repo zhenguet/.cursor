@@ -219,26 +219,34 @@ Challenge at least one applicable counterexample:
 
 This is a global failure-class check. Do not add feature-specific examples to the general prompt.
 
-### 4a. Cross-layer API contract audit
+### 4a. Integration boundary contract audit
 
-When the task calls or changes a server-backed API, load the cross-layer-contract skill before the plan is considered complete. This applies to FE-only integration work as well as BE or shared work.
+When the requested change creates, consumes, or modifies a meaningful integration boundary, load the cross-layer-contract skill before the plan is considered complete. This applies to one-sided work as well as changes that span multiple components or repositories. Do not trigger it for ordinary private calls inside one cohesive component.
 
-For each distinct method + route, including multiple methods on the same route:
+First identify the actual boundary type and the components on each side. Do not assume the project has a frontend/backend split or even a server:
 
-- Separate the expected contract (approved task/spec and API design) from observed FE and BE behavior.
-- Inspect the FE client, payload builder, serializer, and response mapper.
-- Inspect the actual backend controller binding, DTO/schema, runtime validation/whitelist configuration, service consumer, response mapper, and error mapping when the BE source is available. Swagger/OpenAPI or a TypeScript type alone is not sufficient proof of accepted fields.
-- Record an exhaustive request allow-list and separately list excluded fields. Do not assume PUT, preview, and submit share one DTO or payload merely because the UI state is shared.
-- Record omitted/null/empty semantics and collection replacement/patch behavior.
-- Trace the source of every identity-like and persistent field. Distinguish the authenticated actor from the person/resource assigned to the stored record.
-- Verify that server-backed fields come from the active resource/context and that cached or late data from a previous site/resource cannot be used for the current request.
+- HTTP: keep each distinct method + route + relevant version/parameters as a separate operation.
+- GraphQL/RPC: keep distinct operations or service methods separate when their contracts differ.
+- Messaging: identify producer, channel/topic, message type/version, consumer, and delivery semantics.
+- File/CLI/module interfaces: identify the public command, format, entry point, input/output schema, and consumer.
+- Persistence/external adapters: identify the adapter boundary and the source-of-truth/update contract.
 
-The approved plan MUST contain a compact operation matrix when an API boundary is in scope:
+For each applicable operation:
 
-| Operation (method + route) | FE request builder | Expected request allow-list / excluded fields | BE runtime DTO / validator | Response + errors | Field ownership / update semantics |
+- Separate the expected contract (approved request/spec and interface design) from the observed producer and consumer behavior.
+- Inspect the caller/producer, mapping, serializer/parser, defaults, and values at the boundary.
+- Inspect the actual receiving handler/parser/validator, runtime schema enforcement, downstream mapping, and side effects when those sources exist. Generated types or documentation alone do not prove runtime behavior.
+- Define the allowed structured input shape and excluded fields where an allow-list applies. Keep distinct operations separate even if they reuse one model or helper.
+- Record omitted/null/empty/default semantics and collection update behavior when those distinctions affect the contract.
+- Trace data provenance and ownership where different actors, records, or systems can supply similar-looking values.
+- Check context isolation, freshness, retries, ordering, and idempotency only when the boundary's data/delivery model makes them relevant.
+
+The approved Standard/High-risk plan MUST contain a compact integration matrix when a meaningful boundary is in scope:
+
+| Operation / boundary | Producer / caller | Expected contract / allowed input shape | Consumer / runtime validation | Output + errors / effects | Data ownership / update semantics |
 |---|---|---|---|---|---|
 
-If the task is FE-only and backend source is unavailable, mark the BE observation UNKNOWN and record the dependency. Do not expand the FE task into a backend change. A missing/ambiguous product rule is a SPEC_GAP; an explicit spec vs runtime DTO mismatch is contract drift and must not be silently resolved by copying the implementation.
+If the task is intentionally limited to one side or the counterpart source/runtime is unavailable, mark that side UNKNOWN and record the dependency and completion impact. Do not expand the task into an unapproved repository/service. A missing or ambiguous product rule is a SPEC_GAP; an explicit expected-vs-observed mismatch must not be silently resolved by copying the implementation.
 
 ### 5. State transitions
 
@@ -349,13 +357,13 @@ Evidence answers:
 4. Contract/test constraint: ...
 5. Callers/consumers: ...
 
-### Cross-layer API Contract Matrix (when an API boundary applies)
+### Integration Boundary Contract Matrix (when a meaningful boundary applies)
 
-| Operation (method + route) | FE request builder | Request allow-list / excluded fields | BE runtime DTO / validator | Response / errors | Source of truth / update semantics |
+| Operation / boundary | Producer / caller | Expected contract / allowed input shape | Consumer / runtime validation | Output / errors / effects | Data provenance / update semantics |
 |---|---|---|---|---|---|
 | ... | ... | ... | ... | ... | ... |
 
-If no server-backed boundary exists, mark N/A. If the other repository/source is unavailable, mark its observation UNKNOWN rather than assuming alignment.
+Use the boundary type that exists in the project. Mark N/A when no meaningful integration boundary is in scope. Mark an unavailable counterpart UNKNOWN rather than assuming alignment.
 
 ### Implementation Risk Contract
 
@@ -397,9 +405,9 @@ For a new frontend page, continue with the new-page gate in `frontend-vercel-ski
 - [ ] Implementation Risk Contract completed before coding.
 - [ ] High-risk invariants challenged with concrete counterexamples.
 - [ ] Async secondary/derived state is safe at every user-action boundary when applicable.
-- [ ] Each distinct API method/route has its own request allow-list when a cross-layer boundary applies.
-- [ ] Runtime backend DTO/whitelist and FE payload builder were compared, or missing-side evidence is marked UNKNOWN.
-- [ ] Field ownership/source of truth and omitted/null/empty semantics were verified for relevant mutations.
+- [ ] Each distinct integration operation has its own contract when a meaningful boundary applies; use an exact input allow-list where the protocol defines one.
+- [ ] Producer and consumer implementations/runtime validation were compared where available, or missing-side evidence is marked UNKNOWN.
+- [ ] Data provenance, ownership, and absent/null/empty/update semantics were verified where they affect the boundary.
 - [ ] Validators/parsers/normalizers challenged against near-valid false positives and normalization boundaries when applicable.
 - [ ] State transitions defined when applicable.
 - [ ] Boundary and data-mutation impact checked when applicable.
