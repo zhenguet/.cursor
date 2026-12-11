@@ -153,7 +153,7 @@ Read this file first, then select the narrowest primary workflow.
 | FE spec audit | `frontend-spec-review-workflow.md` |
 | Staged diff review | `staged-review.md` |
 | High-intensity/connector parity review | `codex-connector-review.md` + applicable review path |
-| Prompt/rule/workflow authoring | `writing-for-agents` via `prompts/skill-routing.md` |
+| Prompt/rule/workflow review or authoring | `prompt-engineer.md` + `writing-for-agents` via `prompts/skill-routing.md` |
 | Vercel deployment/preview/CLI setup | Select via `prompts/skill-routing.md`; explicit request only |
 | Vercel deployed cost/performance audit | Select via `prompts/skill-routing.md`; explicit request only |
 | Animation design decision | `animation-principles.md` |
