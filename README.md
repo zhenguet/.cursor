@@ -31,6 +31,12 @@ This repository is intentionally general-purpose. Application-specific rules bel
 | Split FE/BE initialization | [`prompts/project-init-split.md`](prompts/project-init-split.md) |
 | FE↔BE contract | [`prompts/project-init-contract.md`](prompts/project-init-contract.md) |
 | Pre-coding evidence and failure analysis | [`prompts/reference-crosscheck.md`](prompts/reference-crosscheck.md) |
+| Cross-repository / phased dependency work | [`prompts/cross-repo-changes.md`](prompts/cross-repo-changes.md) |
+| Staged / branch / working-tree review | [`prompts/staged-review.md`](prompts/staged-review.md) |
+| Prompt, rule, and workflow audit | [`prompts/prompt-engineer.md`](prompts/prompt-engineer.md) |
+| Approved-plan execution lifecycle | [`prompts/autonomous-execution.md`](prompts/autonomous-execution.md) |
+| UI design planning from screenshot/Figma | [`prompts/ui-design-plan.md`](prompts/ui-design-plan.md) |
+| UI design implementation | [`prompts/ui-design-to-code.md`](prompts/ui-design-to-code.md) |
 | Review baseline | [`prompts/review-output-baseline.md`](prompts/review-output-baseline.md) |
 | Testing | [`prompts/testing.md`](prompts/testing.md) |
 | Context-heavy and multi-phase work | [`prompts/context-management.md`](prompts/context-management.md) |
