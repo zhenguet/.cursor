@@ -147,7 +147,7 @@ Read this file first, then select the narrowest primary workflow.
 | Integration boundary / contract audit | Relevant domain prompt + `cross-layer-contract` skill (one contract per distinct operation) |
 | Tests | Domain prompt + `testing.md` |
 | Refactor | Domain prompt + `refactor.md` |
-| Bug / regression / unexpected behavior | Domain prompt + Debug workflow |
+| Bug / regression / unexpected behavior | Domain prompt + `diagnosing-bugs` skill via `prompts/skill-routing.md` |
 | Database investigation/data fix | Relevant backend prompt + Data access bounds |
 | Cross-repo/service contract | Domain prompt + `cross-repo-changes.md` |
 | FE spec audit | `frontend-spec-review-workflow.md` |
