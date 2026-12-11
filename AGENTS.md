@@ -143,8 +143,8 @@ Read this file first, then select the narrowest primary workflow.
 | FE-only project initialization | `project-init-fe.md` |
 | BE-only project initialization | `project-init-be.md` |
 | Split FE + BE initialization | `project-init-split.md` orchestrator |
-| FE/BE API contract design | `project-init-contract.md` |
-| Server-backed API integration / contract audit | Domain prompt + `cross-layer-contract` skill (one contract per method + route) |
+| Cross-application API / integration contract design | `project-init-contract.md` |
+| Integration boundary / contract audit | Relevant domain prompt + `cross-layer-contract` skill (one contract per distinct operation) |
 | Tests | Domain prompt + `testing.md` |
 | Refactor | Domain prompt + `refactor.md` |
 | Bug / regression / unexpected behavior | Domain prompt + Debug workflow |
