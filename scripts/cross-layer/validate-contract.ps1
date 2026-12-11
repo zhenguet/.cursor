@@ -64,10 +64,15 @@ function Compare-Metadata([string]$Name, $Expected, $Actual) {
 }
 
 function Compare-StringSet([string]$Name, $Expected, $Actual) {
-  $expectedValues = @($Expected | ForEach-Object { [string]$_ } | Sort-Object -Unique)
-  $actualValues = @($Actual | ForEach-Object { [string]$_ } | Sort-Object -Unique)
-  if (($expectedValues -join '|') -cne ($actualValues -join '|')) {
-    Fail "$Name mismatch: expected [$($expectedValues -join '|')], observed [$($actualValues -join '|')]"
+  $expectedSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+  $actualSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+  foreach ($value in @($Expected)) { [void]$expectedSet.Add([string]$value) }
+  foreach ($value in @($Actual)) { [void]$actualSet.Add([string]$value) }
+
+  if (-not $expectedSet.SetEquals($actualSet)) {
+    $expectedJson = ConvertTo-Json -InputObject @($Expected) -Depth 10 -Compress
+    $actualJson = ConvertTo-Json -InputObject @($Actual) -Depth 10 -Compress
+    Fail "$Name mismatch: expected set [$expectedJson], observed set [$actualJson]"
   }
 }
 
