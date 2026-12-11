@@ -12,7 +12,6 @@ function Write-JsonFixture([string]$Path, $Value) {
   [System.IO.File]::WriteAllText($Path, $json, [System.Text.UTF8Encoding]::new($false))
 }
 
-
 function Set-JsonProperty($Object, [string]$Name, $Value) {
   if ($null -eq $Object) {
     throw "Cannot set JSON property [$Name] on a null object."
@@ -156,6 +155,10 @@ try {
   $crossDelimiterObserved.request.fields[0].enum = @('a', 'b|c')
   Invoke-Validator $crossScript $crossDelimiterContract $crossDelimiterObserved 1 'contract validator rejects string-set delimiter collisions'
 
+  $crossCaseMismatch = $crossObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $crossCaseMismatch.request.fields[0].name = 'Status'
+  Invoke-Validator $crossScript $cross $crossCaseMismatch 1 'contract validator rejects case-sensitive field name mismatch'
+
   $backend = [ordered]@{
     version = '1'
     states = @('DRAFT', 'APPROVED')
@@ -221,6 +224,10 @@ try {
   $uiWhitespaceContract.layout.containers[0].columns = @('minmax(0, 1fr)', '2fr')
   $uiWhitespaceObserved.layout.containers[0].columns = @('minmax(0,', '1fr) 2fr')
   Invoke-Validator $uiScript $uiWhitespaceContract $uiWhitespaceObserved 1 'UI validator rejects layout sequence whitespace collisions'
+
+  $uiCaseMismatch = $uiObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $uiCaseMismatch.elements[0].id = 'Title'
+  Invoke-Validator $uiScript $ui $uiCaseMismatch 1 'UI validator rejects case-sensitive element ID mismatch'
 
   Write-Host 'Contract validator tests: PASS'
 }
