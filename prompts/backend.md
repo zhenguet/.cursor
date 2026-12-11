@@ -10,7 +10,7 @@ For Node/Express/Prisma use `backend-node.md`.
 
 - `backend-contract-validation`: behavior, API/data contract, persistence, transaction, async, external integration, or performance-sensitive changes.
 - `backend-state-transition`: workflow/status/approval/lifecycle or concurrency-sensitive mutations.
-- `cross-layer-contract`: MUST load when a public API contract or FE/API/BE boundary changes. Compare the FE request builder and actual backend runtime DTO/validator per method + route; report unavailable counterpart evidence as UNKNOWN.
+- `cross-layer-contract`: MUST load when a public interface or meaningful integration boundary changes, including APIs, RPC, events, files, or externally consumed module contracts. Compare the actual producer and consumer/runtime validation when available; report unavailable counterpart evidence as UNKNOWN.
 - `review-multi-source-state`: multiple sources represent one logical field at an action boundary.
 
 Global risk, approval, evidence, context, and verification policy lives in `AGENTS.md`.
