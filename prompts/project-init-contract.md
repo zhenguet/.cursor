@@ -10,6 +10,8 @@ This file is the **canonical owner** of FE↔BE interface semantics for project 
 
 ## Contract
 
+For each distinct method + route define a separate operation contract. Operations on the same route but with different methods, and preview vs submit, MUST NOT be merged into one union request shape.
+
 For each operation define:
 
 ```text
@@ -32,6 +34,10 @@ For each field:
 - enum values
 - semantic meaning
 - validation constraints
+- source of truth / ownership (persisted record, authenticated actor, selected context, form input, or server-derived)
+- update semantics (replace, preserve when omitted, clear on null, collection replacement, or explicit user change only)
+
+The request field list MUST be an exhaustive allow-list for that operation. List fields that must not be sent separately, with the reason. Document omitted, null, empty-string, and empty-collection semantics where they differ.
 
 For collections:
 
@@ -67,7 +73,7 @@ FE response/error handling
 ↔ contract
 ```
 
-Check names, types, nullability, enums, pagination, and error semantics exactly.
+Check names, types, nullability, enums, pagination, and error semantics exactly. Also verify operation-specific request allow-lists, excluded fields, runtime validation, data ownership, and omitted/null/empty update semantics. Compare the FE payload builder with the actual BE DTO/runtime validator; do not infer backend acceptance from a FE type or Swagger document alone.
 
 ## Output
 

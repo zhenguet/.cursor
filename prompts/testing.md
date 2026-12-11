@@ -87,6 +87,28 @@ Rules:
 - Add test infrastructure only when existing tools are insufficient.
 - Mock-call assertions are valid only when the interaction itself is the contract.
 
+## Cross-layer API regression tests
+
+When the task includes a server-backed API boundary, use the operation matrix from the cross-layer-contract skill and the approved plan to derive tests. Keep each HTTP method + route separate.
+
+Select applicable cases:
+
+- Exact request keys for each operation; explicitly prove excluded fields are absent.
+- A field optional for one method but rejected by another method.
+- Omitted vs null vs empty-string vs empty-array behavior.
+- Full collection replacement vs omitted collection/no-op behavior.
+- An unrelated edit by a different authenticated actor preserves the record's assigned identity.
+- An explicit identity change sends the selected identity, not an arbitrary current-user fallback.
+- A returned/rejected record can be corrected and resubmitted without stale or out-of-contract values leaking into preview/submit.
+- Switching the selected site/resource/period while requests are pending prevents stale responses from populating the new context.
+- A DB-backed displayed value matches the active resource's API response rather than stale browser storage.
+
+At the FE request boundary, assert the method, route, headers, and body keys. At the BE boundary, verify the runtime DTO/validator actually rejects or accepts the same fields as specified. Do not treat compile-time types as request validation.
+
+For frontend E2E, inspect the real network request after the relevant interaction. Exercise a returned/resubmit or partial-edit path when that behavior is in scope, not only a first-time happy path.
+
+If the BE source or runtime is unavailable in an FE-only task, test the FE allow-list and mark BE alignment UNKNOWN; do not claim complete cross-layer verification.
+
 ## End-to-end verification for frontend work
 
 For frontend changes that affect runtime behavior, routes, user interactions, state, rendering, or API integration:

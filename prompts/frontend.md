@@ -9,7 +9,7 @@ Use only when selected by `AGENTS.md` routing.
 ### Conditional skills
 
 - `frontend-vercel-skills.md`: choose upstream frontend skills only when their signals match.
-- `cross-layer-contract`: FE ↔ API/BE contract or server-backed mutation.
+- `cross-layer-contract`: MUST load for any server-backed API integration, request/response mapping change, or API-backed mutation, including FE-only scope. Compare each operation with the backend runtime DTO/validator when available.
 - `ui-interaction-contract`: user-visible action, form submission, navigation, loading/success/failure, or async interaction.
 - `review-multi-source-state`: multiple sources represent the same logical field at the action boundary.
 - `ui-design-to-code` + `ui-design-validator`: screenshot/Figma/mockup implementation.
@@ -47,12 +47,17 @@ For a new page/route, complete the design/reference gate before editing the page
 - Use `unknown` with narrowing for genuinely unknown data.
 - Prefer narrowing over casts; casts require a verified trust boundary.
 - Match request/response schemas, nullability, and enums exactly.
+- Treat every method + route as a distinct request contract. Do not reuse a PUT payload for preview/submit or other methods unless their exact allow-lists and runtime validators match.
+- Treat the actual backend DTO/schema plus runtime whitelist configuration as the accepted request shape; a TypeScript interface or Swagger declaration alone is not sufficient evidence.
+- Keep the request payload limited to the operation's allowed fields; do not spread unrelated form state into a request.
 
 ### Data flow
 
 - Do not introduce duplicate requests, fetch waterfalls, or render-loop fetching.
 - Preserve cancellation and stale-response behavior.
 - Preserve URL, persistence, cache, and back-navigation semantics unless explicitly changed.
+- Identify the source of truth and update rule for each persistent or identity-like field. The authenticated actor is not automatically the person assigned to the record; preserve stored identity unless the user explicitly changes it through the approved control.
+- Treat API/DB-backed persistent values as server-authoritative unless the product explicitly defines a local-first/offline contract. Scope cache/state by selected resource and period, and prevent late responses from a previous context from overwriting the active one.
 - For multi-source action-time values, distinguish absent / present-empty / present-value.
 - For mutations that can shrink a filtered/paginated result set, protect page/cursor, selection, and aggregate consistency.
 
@@ -109,6 +114,8 @@ Use upstream frontend/design skills for deeper performance or UX/a11y guidance w
 - [ ] Changed validators/parsers/normalizers include near-valid and normalization boundary cases when applicable.
 - [ ] Important invariants/counterexamples mapped to verification or residual risk.
 - [ ] Cross-layer contract checked when FE/API/BE boundary exists.
+- [ ] Each changed API operation has an exact request allow-list and was compared with the backend runtime DTO/validator when available.
+- [ ] Identity ownership, server-authoritative values, and omitted/null/empty semantics were checked where relevant.
 - [ ] Interaction contract checked for user-visible actions/async flows.
 - [ ] Design validator checked when a design reference exists.
 - [ ] Relevant runtime/performance/accessibility checks completed.

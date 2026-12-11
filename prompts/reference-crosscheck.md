@@ -219,6 +219,27 @@ Challenge at least one applicable counterexample:
 
 This is a global failure-class check. Do not add feature-specific examples to the general prompt.
 
+### 4a. Cross-layer API contract audit
+
+When the task calls or changes a server-backed API, load the cross-layer-contract skill before the plan is considered complete. This applies to FE-only integration work as well as BE or shared work.
+
+For each distinct method + route, including multiple methods on the same route:
+
+- Separate the expected contract (approved task/spec and API design) from observed FE and BE behavior.
+- Inspect the FE client, payload builder, serializer, and response mapper.
+- Inspect the actual backend controller binding, DTO/schema, runtime validation/whitelist configuration, service consumer, response mapper, and error mapping when the BE source is available. Swagger/OpenAPI or a TypeScript type alone is not sufficient proof of accepted fields.
+- Record an exhaustive request allow-list and separately list excluded fields. Do not assume PUT, preview, and submit share one DTO or payload merely because the UI state is shared.
+- Record omitted/null/empty semantics and collection replacement/patch behavior.
+- Trace the source of every identity-like and persistent field. Distinguish the authenticated actor from the person/resource assigned to the stored record.
+- Verify that server-backed fields come from the active resource/context and that cached or late data from a previous site/resource cannot be used for the current request.
+
+The approved plan MUST contain a compact operation matrix when an API boundary is in scope:
+
+| Operation (method + route) | FE request builder | Expected request allow-list / excluded fields | BE runtime DTO / validator | Response + errors | Field ownership / update semantics |
+|---|---|---|---|---|---|
+
+If the task is FE-only and backend source is unavailable, mark the BE observation UNKNOWN and record the dependency. Do not expand the FE task into a backend change. A missing/ambiguous product rule is a SPEC_GAP; an explicit spec vs runtime DTO mismatch is contract drift and must not be silently resolved by copying the implementation.
+
 ### 5. State transitions
 
 If the task changes status, lifecycle, approval, or other mutable state, define:
@@ -328,6 +349,14 @@ Evidence answers:
 4. Contract/test constraint: ...
 5. Callers/consumers: ...
 
+### Cross-layer API Contract Matrix (when an API boundary applies)
+
+| Operation (method + route) | FE request builder | Request allow-list / excluded fields | BE runtime DTO / validator | Response / errors | Source of truth / update semantics |
+|---|---|---|---|---|---|
+| ... | ... | ... | ... | ... | ... |
+
+If no server-backed boundary exists, mark N/A. If the other repository/source is unavailable, mark its observation UNKNOWN rather than assuming alignment.
+
 ### Implementation Risk Contract
 
 Invariants:
@@ -368,6 +397,9 @@ For a new frontend page, continue with the new-page gate in `frontend-vercel-ski
 - [ ] Implementation Risk Contract completed before coding.
 - [ ] High-risk invariants challenged with concrete counterexamples.
 - [ ] Async secondary/derived state is safe at every user-action boundary when applicable.
+- [ ] Each distinct API method/route has its own request allow-list when a cross-layer boundary applies.
+- [ ] Runtime backend DTO/whitelist and FE payload builder were compared, or missing-side evidence is marked UNKNOWN.
+- [ ] Field ownership/source of truth and omitted/null/empty semantics were verified for relevant mutations.
 - [ ] Validators/parsers/normalizers challenged against near-valid false positives and normalization boundaries when applicable.
 - [ ] State transitions defined when applicable.
 - [ ] Boundary and data-mutation impact checked when applicable.

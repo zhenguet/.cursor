@@ -38,7 +38,7 @@ The canonical status vocabulary and invocation rules live in `prompts/skill-rout
 | `backend-state-transition` | CORE | High | `backend.md`, `backend-node.md` |
 | `code-review` | CORE | High | `prompts/skill-routing.md` |
 | `codebase-design` | CONDITIONAL | High | `prompts/skill-routing.md`; `refactor.md` when boundary design changes |
-| `cross-layer-contract` | CORE | High | `frontend.md`, backend prompts, UI workflow |
+| `cross-layer-contract` | CORE | High | `reference-crosscheck.md`, `frontend.md`, backend prompts, autonomous reviewers, and API regression tests; per-operation allow-lists, runtime DTO validation, and data ownership |
 | `diagnosing-bugs` | CORE | High | `prompts/skill-routing.md` hard bug/regression trigger |
 | `domain-modeling` | CONDITIONAL | High | `prompts/skill-routing.md` and domain clarification workflows |
 | `improve-codebase-architecture` | MANUAL | High | Explicit architecture scan; invokes only after the user selects work |

@@ -10,7 +10,7 @@ For Node/Express/Prisma use `backend-node.md`.
 
 - `backend-contract-validation`: behavior, API/data contract, persistence, transaction, async, external integration, or performance-sensitive changes.
 - `backend-state-transition`: workflow/status/approval/lifecycle or concurrency-sensitive mutations.
-- `cross-layer-contract`: FE/API/BE boundary changes.
+- `cross-layer-contract`: MUST load when a public API contract or FE/API/BE boundary changes. Compare the FE request builder and actual backend runtime DTO/validator per method + route; report unavailable counterpart evidence as UNKNOWN.
 - `review-multi-source-state`: multiple sources represent one logical field at an action boundary.
 
 Global risk, approval, evidence, context, and verification policy lives in `AGENTS.md`.
@@ -51,7 +51,7 @@ Challenge only applicable categories:
 | State/lifecycle | forbidden transition, duplicate/concurrent execution |
 | Transaction/async | commit ordering, failure, retry/redelivery |
 | Persistence | row/cardinality change, constraints, existing-data impact |
-| Public API | producer/consumer compatibility, nullability, enums, errors |
+| Public API | method-specific request allow-list, runtime DTO/whitelist, field ownership, null/omitted/empty semantics, producer/consumer compatibility, errors |
 | External integration | timeout, retry, duplicate side effect |
 
 Consume the canonical validation skills for detailed checks; do not duplicate their checklists here.
