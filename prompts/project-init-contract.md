@@ -32,6 +32,8 @@ Producer / caller
 → Errors, state changes, and side effects
 ```
 
+Define only the directions that exist for the operation. A one-way event/message may have an input and no output; an output-only operation is valid when appropriate. Do not invent a response, acknowledgement, or error contract when the boundary does not provide one.
+
 For every behavior-significant field or argument, define:
 
 - name and semantic meaning
@@ -45,7 +47,7 @@ For every behavior-significant field or argument, define:
 
 For collections, define only the semantics relevant to the operation: replacement, append, merge, deletion, ordering, pagination, filtering, or aggregation.
 
-For failures and asynchronous behavior, define applicable error codes, retryability, timeout, delivery guarantees, ordering, idempotency, duplicate handling, and recovery behavior.
+For failures and asynchronous behavior, define applicable error codes, retryability, timeout, delivery guarantees, ordering, idempotency, duplicate handling, and recovery behavior. Omit failure-response details when the operation has no meaningful producer-visible error contract; still document operational failure handling separately when needed.
 
 For context and authorization, define tenant/workspace/account/environment/resource scope and permissions only when they affect the operation. Do not invent these concepts for projects that do not use them.
 
