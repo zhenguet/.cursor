@@ -150,6 +150,12 @@ try {
   $crossWrongEffect.asyncEffects[0].timing = 'async'
   Invoke-Validator $crossScript $cross $crossWrongEffect 1 'contract validator rejects async timing mismatch'
 
+  $crossDelimiterContract = $crossObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $crossDelimiterObserved = $crossObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $crossDelimiterContract.request.fields[0].enum = @('a|b', 'c')
+  $crossDelimiterObserved.request.fields[0].enum = @('a', 'b|c')
+  Invoke-Validator $crossScript $crossDelimiterContract $crossDelimiterObserved 1 'contract validator rejects string-set delimiter collisions'
+
   $backend = [ordered]@{
     version = '1'
     states = @('DRAFT', 'APPROVED')
@@ -167,6 +173,25 @@ try {
   $backendDuplicate = $backendObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
   $backendDuplicate.transitions += $backendDuplicate.transitions[0]
   Invoke-Validator $backendScript $backend $backendDuplicate 1 'backend state validator rejects duplicate transitions'
+
+  $backendCaseMismatch = $backendObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $backendCaseMismatch.states[0] = 'draft'
+  Invoke-Validator $backendScript $backend $backendCaseMismatch 1 'backend state validator rejects case-sensitive state mismatch'
+
+  $backendDelimiterContract = $backendObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $backendDelimiterObserved = $backendObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $backendDelimiterContract.transitions[0].sideEffects = @('audit|log', 'other')
+  $backendDelimiterObserved.transitions[0].sideEffects = @('audit', 'log|other')
+  Invoke-Validator $backendScript $backendDelimiterContract $backendDelimiterObserved 1 'backend state validator rejects string-set delimiter collisions'
+
+  $backendTupleContract = [ordered]@{
+    version = '1'
+    states = @('A|B', 'A')
+    transitions = @(@{ current = 'A|B'; action = 'C'; allowed = $true })
+  }
+  $backendTupleObserved = $backendTupleContract | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $backendTupleObserved.transitions += @{ current = 'A'; action = 'B|C'; allowed = $true }
+  Invoke-Validator $backendScript $backendTupleContract $backendTupleObserved 1 'backend state validator rejects transition tuple delimiter collisions'
 
   $ui = [ordered]@{
     version = '1'
@@ -190,6 +215,12 @@ try {
   $uiWrongRow = $uiObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
   $uiWrongRow.elements[1].row = 2
   Invoke-Validator $uiScript $ui $uiWrongRow 1 'UI validator rejects same-row invariant violations'
+
+  $uiWhitespaceContract = $uiObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $uiWhitespaceObserved = $uiObserved | ConvertTo-Json -Depth 40 | ConvertFrom-Json
+  $uiWhitespaceContract.layout.containers[0].columns = @('minmax(0, 1fr)', '2fr')
+  $uiWhitespaceObserved.layout.containers[0].columns = @('minmax(0,', '1fr) 2fr')
+  Invoke-Validator $uiScript $uiWhitespaceContract $uiWhitespaceObserved 1 'UI validator rejects layout sequence whitespace collisions'
 
   Write-Host 'Contract validator tests: PASS'
 }
