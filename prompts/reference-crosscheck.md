@@ -61,6 +61,8 @@ When `graphify-out/graph.json` exists at the workspace root:
 
 Use targeted file search when the graph is missing, stale, or does not cover documentation, configuration, or non-code assets.
 
+**Graph evidence is discovery evidence, not source-of-truth proof.** A graph edge/path can identify candidate callers, callees, and impact routes, but it does not prove what the implementation does. Read every source, consumer, schema, test, or configuration file that you cite as behavioral evidence. If a graph identifies a relevant path, inspect the relevant code at that path before drawing a behavior or compatibility conclusion.
+
 ### 4. Peer selection
 
 Choose a peer with the same structural role, not merely a similar name.
@@ -387,8 +389,8 @@ Waiver (if evidence-sufficient): ...
 
 Rules:
 
-- Every path must have been read or inspected through graph evidence.
-- Do not list search results that were not inspected.
+- Every cited source/test/schema/configuration path used to support a conclusion must be read at the relevant lines or symbols. Graph traversal may identify paths to inspect but does not replace reading those paths.
+- Do not list search results or graph candidates as verified evidence until the relevant source was inspected.
 - State blocked or missing evidence explicitly.
 - If the required behavior or product intent remains materially unresolved, ask before implementation.
 - Do not infer product intent from code, peers, or legacy behavior.
