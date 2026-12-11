@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "cross-layer-contract.schema.json",
-  "title": "Cross-Layer Contract",
+  "title": "Integration Boundary Contract",
   "type": "object",
   "required": ["version", "operation", "request", "response", "errors"],
   "properties": {
@@ -11,7 +11,7 @@
       "required": ["name", "kind"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["REST", "GraphQL", "event", "file", "other"] },
+        "kind": { "enum": ["REST", "GraphQL", "RPC", "event", "file", "CLI", "database", "module", "other"] },
         "method": { "type": ["string", "null"] },
         "route": { "type": ["string", "null"] },
         "metadata": { "type": "object" }
