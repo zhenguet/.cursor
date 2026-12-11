@@ -29,6 +29,7 @@ $requiredPaths = @(
   'prompts/backend.md'
   'prompts/backend-node.md'
   'prompts/reference-crosscheck.md'
+  'prompts/requirement-traceability.md'
   'prompts/review-output-baseline.md'
   'prompts/autonomous-execution.md'
   'prompts/context-management.md'
