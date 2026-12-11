@@ -14,7 +14,9 @@ The plan MUST convert the visual reference into explicit, testable layout constr
 
 ## Required output artifact
 
-Create a standalone Markdown implementation plan:
+Before creating a plan, apply the existing-plan reuse gate in `AGENTS.md` and `autonomous-execution.md`: search by exact task/issue ID and requested UI scope, then reuse the matching plan file and preserve its task TODOs/check state. If the existing plan lacks the UI Design Breakdown, add it to that same plan. Do not create a duplicate `*.plan.md` for an already-planned task. Create a standalone Markdown implementation plan only when no matching plan exists or the user explicitly requests materially different scope:
+
+
 
 `<feature-name>.plan.md`
 
@@ -270,7 +272,7 @@ The implementation agent MUST verify:
 
 ## Handoff
 
-The implementation agent should read the generated `*.plan.md` first, then:
+The implementation agent should read the existing or newly created `*.plan.md` first, then:
 
 1. inspect the target code
 2. create/update the machine-readable UI Design Contract
