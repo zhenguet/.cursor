@@ -12,6 +12,8 @@ This is a cross-stack correctness procedure, not a React-only style guide. The s
 
 A trigger-only state value is a counter, epoch, nonce, timestamp, boolean toggle, or other value whose only purpose is to change so that an effect, watcher, subscription, or render-driven callback runs again. Examples include `fetchEpoch`, `refreshCounter`, `retryNonce`, and `forceUpdate` when they have no domain meaning.
 
+A state-driven effect is not inherently incorrect. Keep effects, watchers, event middleware, reducers, or state-machine transitions when they represent real dependencies or the framework's established command/effect boundary. In declarative architectures, route work through the native event/command mechanism. The target is a synthetic value with no independent meaning that exists only to make another layer run again—not the architecture's normal lifecycle.
+
 Do not introduce trigger-only state by default. Before using it, establish why a direct operation, event/command, query refetch/invalidation, or existing lifecycle mechanism is insufficient. A state update that merely causes a second layer to notice that something should happen adds an indirect dependency and can create extra renders, stale closures, duplicate requests, and hidden control flow.
 
 This rule does **not** ban state or counters that carry real semantics. Legitimate examples include a server revision, optimistic-concurrency version, event sequence, cursor, retry attempt count used for backoff/limits/telemetry, request generation token used to reject stale results, or a resource identity that is part of the cache key. The value must have a defined meaning and a consumer that uses that meaning—not merely exist to poke an effect.
