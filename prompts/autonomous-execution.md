@@ -4,7 +4,7 @@
 
 Load this workflow for every approved implementation plan, regardless of risk level. It owns the plan TODO structure, post-approval orchestration, cycle accounting, and Cursor stop-hook handoff.
 
-Global scope, risk, approval, and completion policy lives in `AGENTS.md`. Review findings live in `review-output-baseline.md`; test design and E2E requirements live in `testing.md`.
+Global scope, risk, approval, and completion policy lives in `AGENTS.md`. Review findings live in `review-output-baseline.md`; test design and E2E requirements live in `testing.md`. For behavior-changing stateful or asynchronous work, apply `state-control-flow.md` during implementation and both review passes.
 
 ## Existing plan discovery and reuse
 

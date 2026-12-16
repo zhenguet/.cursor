@@ -40,6 +40,7 @@ Repository này được thiết kế như thư viện dùng chung. Rule riêng 
 | Lập UI plan từ screenshot/Figma | [`prompts/ui-design-plan.md`](prompts/ui-design-plan.md) |
 | Triển khai UI từ design | [`prompts/ui-design-to-code.md`](prompts/ui-design-to-code.md) |
 | Review baseline | [`prompts/review-output-baseline.md`](prompts/review-output-baseline.md) |
+| Logic state, command, effect và lifecycle bất đồng bộ dùng chung | [`prompts/state-control-flow.md`](prompts/state-control-flow.md) |
 | Testing | [`prompts/testing.md`](prompts/testing.md) |
 | Công việc nhiều giai đoạn / context lớn | [`prompts/context-management.md`](prompts/context-management.md) |
 | Refactor | [`prompts/refactor.md`](prompts/refactor.md) |

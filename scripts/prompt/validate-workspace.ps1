@@ -29,6 +29,7 @@ $requiredPaths = @(
   'prompts/backend.md'
   'prompts/backend-node.md'
   'prompts/reference-crosscheck.md'
+  'prompts/state-control-flow.md'
   'prompts/requirement-traceability.md'
   'prompts/review-output-baseline.md'
   'prompts/autonomous-execution.md'
@@ -301,6 +302,10 @@ $ownershipChecks = @(
   @('prompts/context-management.md', 'read-before-load|context lifecycle|graph and symbol discovery|evidence efficiency')
   @('prompts/autonomous-execution.md', 'existing plan discovery and reuse|first unchecked task-specific todo|do not create a second|resume --reason')
   @('prompts/review-output-baseline.md', 'severity|finding bar|invariant falsification|spec-scope-reviewer|defect-regression-reviewer|read-only')
+  @('AGENTS.md', 'state-control-flow.md|behavior/state-control-flow gate')
+  @('prompts/state-control-flow.md', 'trigger-only state|explicit refresh|stale closure|same-resource refresh')
+  @('prompts/review-output-baseline.md', 'state-control-flow.md|trigger-only state|direct commands')
+  @('agents/defect-regression-reviewer.md', 'state-control-flow.md|trigger-only state')
   @('prompts/reference-crosscheck.md', 'Implementation Risk Contract|counterexamples|verification mapping')
   @('prompts/reference-crosscheck.md', 'requirement traceability|requirement-traceability.md')
   @('prompts/ui-design-plan.md', 'requirement-traceability.md|plan-completeness-review')

@@ -93,6 +93,8 @@ Bug boundary: fix the reported symptom, its evidenced causal chain, and regressi
 
 Feature boundary: implement stated requirements and acceptance criteria only—not unrequested screens, fields, states, behavior, or design improvements.
 
+Behavior/state-control-flow gate: For any behavior-changing implementation involving state, effects/watchers, callbacks, events, asynchronous work, retries, refresh/reload, subscriptions, timers, jobs, or resource lifecycles, MUST load `prompts/state-control-flow.md` before coding. Apply the same canonical procedure during review. This is cross-stack policy; the prompt is conditional for stateless edits.
+
 ### Existing plan reuse
 
 Before drafting any plan, check user-provided plan files, the active plan state, and the target workspace's plan locations (including `.cursor/plans/` and `plans/`). Search by exact issue/task ID first, then feature and requested scope. If a plan already covers the same task and scope, reuse that file; **MUST NOT** create a duplicate plan merely to refresh its format or checklist. Preserve its task-specific TODOs and progress. For an approved/in-progress plan, resume from the first unchecked TODO in dependency order and skip completed items unless new evidence invalidates them. Keep the normal approval gate for plans awaiting approval; resolve a BLOCKED plan's blocker before resuming; do not bypass either state by creating a copy. A completed plan is not reopened for the same scope. Create a new plan only when no matching plan exists or the user requests materially different scope.
@@ -152,6 +154,7 @@ Read this file first, then select the narrowest primary workflow.
 | Integration boundary / contract audit | Relevant domain prompt + `cross-layer-contract` skill (one contract per distinct operation) |
 | Tests | Domain prompt + `testing.md` |
 | Refactor | Domain prompt + `refactor.md` |
+| Stateful logic, effects/watchers, async refresh/retry, callbacks, and resource lifecycles (all stacks) | `state-control-flow.md` + the applicable domain prompt |
 | Bug / regression / unexpected behavior | Domain prompt + `diagnosing-bugs` skill via `prompts/skill-routing.md` |
 | Database investigation/data fix | Relevant backend prompt + Data access bounds |
 | Cross-repo/service contract | Domain prompt + `cross-repo-changes.md` |

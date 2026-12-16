@@ -11,6 +11,7 @@ Global scope, risk, approval, safety, Git permissions, and verification policy l
 - `review-output-baseline.md` — always.
 - Applicable domain prompt — only for changed code boundaries.
 - `review-multi-source-state.md` — only when the same logical field is assembled from multiple sources at an action boundary.
+- `state-control-flow.md` — when changed behavior uses state/effects/watchers, callbacks/events, async work, refresh/retry, subscriptions, timers, jobs, or resource lifecycle.
 - `codex-connector-review.md` — only for explicit high-intensity/connector-parity review.
 
 Do not load another review path unless the current task requires it.

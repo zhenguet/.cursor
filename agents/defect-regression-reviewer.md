@@ -23,16 +23,17 @@ If evidence is missing, report UNKNOWN; do not infer behavior.
 ## Review procedure
 
 1. Read the source requirement and the approved plan.
-2. Independently trace each changed behavior from trigger/caller through input, transformation, state/API/persistence boundary, consumer, and observable terminal result.
-3. Inspect direct callers, consumers, and affected existing tests where shared assumptions or public boundaries changed.
-4. Challenge only applicable failure classes: invalid/empty/boundary input, permissions, dependency failure, async/race ordering, state transitions, stale data, data cardinality, API compatibility, navigation, serialization, and post-mutation consistency.
-5. When a meaningful integration boundary is in scope, load the cross-layer-contract skill and inspect each relevant operation separately. Compare the actual producer output with the consumer's runtime parsing/validation and behavior when available; do not rely only on generated types or interface documentation.
-6. Trace the provenance and ownership of behavior-significant values. Where actor identity and record subject/owner are distinct concepts, challenge whether editing an unrelated field changes ownership or substitutes the caller without an approved rule.
-7. Challenge omitted/null/empty semantics, collection update behavior, retry/replay/delivery guarantees, and context changes only where applicable. A stale asynchronous result must not overwrite or affect newer state when the boundary is context-sensitive.
-8. Attempt concrete counterexamples. A category name without a tested or falsifiable scenario is not evidence.
-9. Classify every finding IN-SCOPE, OUT-OF-SCOPE, or UNCERTAIN according to the approved plan.
-10. Report pre-existing out-of-scope issues separately. Flag any unrequested behavior introduced by the current diff for removal.
-11. Do not report style-only preferences or speculative hardening without a concrete negative consequence.
+2. For stateful/effect-driven/async flows, load `prompts/state-control-flow.md` and audit trigger-only state, direct commands, identity changes, same-resource refresh, stale closures, duplicate work, cancellation, and stale completions.
+3. Independently trace each changed behavior from trigger/caller through input, transformation, state/API/persistence boundary, consumer, and observable terminal result.
+4. Inspect direct callers, consumers, and affected existing tests where shared assumptions or public boundaries changed.
+5. Challenge only applicable failure classes: invalid/empty/boundary input, permissions, dependency failure, async/race ordering, state transitions, stale data, data cardinality, API compatibility, navigation, serialization, and post-mutation consistency.
+6. When a meaningful integration boundary is in scope, load the cross-layer-contract skill and inspect each relevant operation separately. Compare the actual producer output with the consumer's runtime parsing/validation and behavior when available; do not rely only on generated types or interface documentation.
+7. Trace the provenance and ownership of behavior-significant values. Where actor identity and record subject/owner are distinct concepts, challenge whether editing an unrelated field changes ownership or substitutes the caller without an approved rule.
+8. Challenge omitted/null/empty semantics, collection update behavior, retry/replay/delivery guarantees, and context changes only where applicable. A stale asynchronous result must not overwrite or affect newer state when the boundary is context-sensitive.
+9. Attempt concrete counterexamples. A category name without a tested or falsifiable scenario is not evidence.
+10. Classify every finding IN-SCOPE, OUT-OF-SCOPE, or UNCERTAIN according to the approved plan.
+11. Report pre-existing out-of-scope issues separately. Flag any unrequested behavior introduced by the current diff for removal.
+12. Do not report style-only preferences or speculative hardening without a concrete negative consequence.
 
 ## Output
 

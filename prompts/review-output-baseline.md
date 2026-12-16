@@ -121,6 +121,8 @@ A late result must not overwrite the current request's authoritative state unles
 
 A finding derived from this protocol must name the invariant and the counterexample.
 
+For changed flows involving state, effects/watchers, callbacks, events, asynchronous work, retries, refresh/reload, or resource lifecycles, reviewers MUST also load `state-control-flow.md`. It owns the cross-stack audit for trigger-only state, direct commands versus effect re-triggers, identity changes versus same-resource refresh, stale closures, duplicate work, and async ownership. Do not flag a pattern by name alone; establish a concrete behavioral consequence.
+
 ## End-to-end flow and semantic contract review
 
 For every changed behavior that crosses a function, component, state, route, API, persistence, file, queue, or external-service boundary, verify the complete semantic flow:
