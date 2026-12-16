@@ -278,6 +278,7 @@ $sizeLimits = @{
   'prompts/project-init-split.md' = 7000
   'prompts/project-init-contract.md' = 5000
   'prompts/ui-design-to-code.md' = 6000
+  'prompts/state-control-flow.md' = 14000
   'prompts/reference-crosscheck.md' = 26000
   'prompts/requirement-traceability.md' = 18000
 }
