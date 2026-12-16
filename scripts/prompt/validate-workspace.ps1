@@ -307,6 +307,7 @@ $ownershipChecks = @(
   @('prompts/state-control-flow.md', 'trigger-only state|explicit refresh|stale closure|same-resource refresh')
   @('prompts/review-output-baseline.md', 'state-control-flow.md|trigger-only state|direct commands')
   @('agents/defect-regression-reviewer.md', 'state-control-flow.md|trigger-only state')
+  @('agents/spec-scope-reviewer.md', 'state-control-flow.md|stateful|asynchronous changes')
   @('prompts/reference-crosscheck.md', 'Implementation Risk Contract|counterexamples|verification mapping')
   @('prompts/reference-crosscheck.md', 'requirement traceability|requirement-traceability.md')
   @('prompts/ui-design-plan.md', 'requirement-traceability.md|plan-completeness-review')
