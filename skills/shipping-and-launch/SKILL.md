@@ -3,7 +3,7 @@ name: shipping-and-launch
 description: Prepares production launches. Use when preparing to deploy to production, or when asking what needs to be in place before shipping. Use when you need a pre-launch checklist, when setting up monitoring, when planning a staged rollout, or when you need a rollback strategy.
 ---
 
-> **Workspace adaptation:** Retained from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). This skill prepares and verifies launch readiness only. It does not authorize deploys, releases, merges, pushes, infrastructure changes, destructive rollbacks, or production data mutations; each such operation requires explicit user authorization. Keep the release checklist limited to the target change and its authoritative requirements.
+> **Workspace adaptation:** Retained from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). This skill prepares and verifies launch readiness only. It does not authorize deploys, releases, merges, pushes, infrastructure changes, destructive rollbacks, or production data mutations; each such operation requires explicit current-turn authorization. Rollback command examples below are documentation only; never execute git revert/push, deploy, or database rollback without that authorization. Keep the release checklist limited to the target change and its authoritative requirements.
 
 # Shipping and Launch
 
@@ -273,7 +273,7 @@ Every deployment needs a rollback plan before it happens:
 ### Rollback Steps
 1. Disable feature flag (if applicable)
    OR
-1. Deploy previous version: `git revert <commit> && git push`
+1. Use the approved release rollback mechanism; a Git revert/push or deployment requires explicit current-turn authorization.
 2. Verify rollback: health check, error monitoring
 3. Communicate: notify team of rollback
 

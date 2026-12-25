@@ -35,29 +35,15 @@ A short skill is not automatically incomplete. A `DELEGATOR` can be intentionall
 | `backend-state-transition` | CORE | Workflow/status/approval lifecycle and mutation transition rules |
 | `code-review` | CORE | User requests branch, PR, commit-range, or WIP code review; review a fixed diff against spec and standards |
 | `codebase-design` | CONDITIONAL | Design/deepen a module interface, boundary, seam, or testability model |
-| `cross-layer-contract` | CORE | A meaningful contract boundary between components/systems: API, RPC, GraphQL, event/message, file/CLI, persistence adapter, external integration, or independently consumed module interface. Do not route for ordinary private calls. |
-| `diagnosing-bugs` | CORE | Hard-to-reproduce defect, regression, crash, or performance degradation |
-| `domain-modeling` | CONDITIONAL | Domain vocabulary, glossary, bounded contexts, ADR, or ambiguous business concepts |
+| `cross-layer-contract` | CORE | Shared API/RPC/event/file/persistence/external or independently consumed module contract; not ordinary private calls. |
+| `diagnosing-bugs` | CORE | Hard bug, regression, crash, or unexplained performance loss |
+| `domain-modeling` | CONDITIONAL | Domain language, glossary, bounded contexts, or ambiguous business concepts |
 | `grilling` | CONDITIONAL | User asks to challenge/interrogate a plan, decision, or idea before implementation |
 | `improve-codebase-architecture` | MANUAL | User explicitly asks for an architecture-health scan/report and chooses an improvement |
 | `tdd` | CONDITIONAL | User requests test-first, red/green/refactor, or a task has a clear test-first seam |
 | `triage` | MANUAL | User explicitly asks to triage an issue or external PR into an agent-ready brief |
 
-Frontend selection is owned by `prompts/frontend-vercel-skills.md`. Its skill families are:
-
-| Skill | Trigger |
-|---|---|
-| `ui-design-to-code` | Implement/review against an existing screenshot, Figma, or mockup |
-| `ui-design-validator` | Prove an implementation against a UI design contract |
-| `ui-interaction-contract` | Define/verify forms, navigation, mutation, loading, success, failure, or async interaction |
-| `ui-ux-pro-max` | UX/design decision only when no authoritative existing design or repository peer resolves it |
-| `vercel-composition-patterns` | Shared React component API, compound components, render props, providers, boolean-prop proliferation |
-| `vercel-react-best-practices` | React/Next.js architecture, data fetching, rendering, bundle, or performance |
-| `vercel-react-native-skills` | React Native / Expo / native platform work |
-| `vercel-react-view-transitions` | React View Transition API, route/shared-element or enter/exit motion |
-| `web-design-guidelines` | Explicit web UI, responsive, accessibility, or UX audit |
-
-Do not use generic UI/UX guidance to redesign an authoritative Figma/screenshot or an established peer screen.
+Frontend/UI routes: use `prompts/frontend-vercel-skills.md` for stack-specific React/Next/Native/Vercel guidance; use `ui-design-to-code` for a supplied design, `ui-design-validator` for design compliance, `ui-interaction-contract` for interaction behavior, `ui-ux-pro-max` for new visual direction, and `web-design-guidelines` for explicit web UI/UX audits.
 
 ## Security
 
@@ -75,17 +61,17 @@ These skills are curated security capabilities. Load them only when the concern 
 
 | Skill | Status | Trigger / guard |
 |---|---|---|
-| `prototype` | CONDITIONAL | Throwaway UI/state/logic prototype to answer a concrete design question; not production implementation |
-| `research` | CONDITIONAL | User asks for technical/API/product research against primary sources; use foreground tools and cite findings |
+| `prototype` | CONDITIONAL | Throwaway UI/state prototype for a concrete design question |
+| `research` | CONDITIONAL | Technical/API/product research using primary sources and citations |
 | `to-spec` | MANUAL | User explicitly asks to turn an agreed discussion into a project spec |
-| `to-tickets` | MANUAL | User explicitly asks to split an approved spec/plan into vertical tracer tickets |
+| `to-tickets` | MANUAL | Split an approved spec/plan into vertical tickets |
 | `implement` | GUARDED | Explicitly invoked implementation entry; follow approved-plan and explicit Git authorization gates |
 | `implement-spec` | GUARDED | Explicitly invoked only; follow approved scope and AGENTS.md Git/branch/PR authorization |
 | `grill-me` | DELEGATOR | User explicitly invokes the short interview wrapper; delegates to `grilling` |
 | `grill-with-docs` | DELEGATOR | User explicitly invokes the interview + documentation wrapper; delegates to `grilling` and `domain-modeling` |
-| `wayfinder` | MANUAL | Multi-session, large-scale decision/ticket map; user-invoked only |
+| `wayfinder` | MANUAL | Large multi-session decision/ticket map |
 | `to-questionnaire` | MANUAL | User asks for a questionnaire to collect unresolved decisions |
-| `wizard` | MANUAL | User needs a human-operated setup, credential, infrastructure, dashboard, or cutover guide |
+| `wizard` | MANUAL | Human-operated setup, credential, infrastructure, or cutover guide |
 
 ## Platform, repository, and operational workflows
 
@@ -98,7 +84,7 @@ These skills are curated security capabilities. Load them only when the concern 
 | `migrate-to-shoehorn` | CONDITIONAL | User requests conversion of TypeScript test assertions to `@total-typescript/shoehorn` |
 | `setup-pre-commit` | GUARDED | User explicitly requests Husky/lint-staged/pre-commit setup; no automatic commit |
 | `setup-ts-deep-modules` | MANUAL | User explicitly requests deep-module/dependency-cruiser enforcement |
-| `setup-matt-pocock-skills` | MANUAL | User explicitly requests setup of that skill collection and its tracker/document conventions |
+| `setup-matt-pocock-skills` | MANUAL | Explicit setup of that skill collection |
 | `scaffold-exercises` | CONDITIONAL | User asks to scaffold coding-course/exercise directories or files |
 | `pr` | MANUAL | User explicitly asks to draft a PR description; creation/update still follows Git authorization |
 | `retro` | MANUAL | User explicitly asks for a session/workflow retrospective |
@@ -112,32 +98,30 @@ These skills are curated security capabilities. Load them only when the concern 
 | `git-guardrails-claude-code` | TOOL-SPECIFIC | User asks to configure Claude Code Git hooks; not a Cursor policy |
 | `handoff` | MANUAL | User asks for a portable handoff summary for a fresh session/agent |
 | `ask-matt` | NON-CORE | User requests the skill-finder/persona workflow |
-| `chief-of-staff` | NON-CORE | User explicitly requests long-running strategic multi-agent coordination |
-| `loop-me` | NON-CORE | User explicitly requests a workflow-design interview |
-| `teach` | NON-CORE | User asks for a structured teaching/learning workflow |
+| `chief-of-staff` | NON-CORE | Explicit long-running multi-agent coordination |
+| `loop-me` | NON-CORE | Explicit workflow-design interview |
+| `teach` | NON-CORE | Structured teaching/learning workflow |
 | `wait-what` | NON-CORE | User explicitly says the previous explanation did not land and requests a re-pitch |
 | `writing-beats` | NON-CORE | User invokes long-form writing beat exploration |
 | `writing-for-agents` | CONDITIONAL | Create/edit agent instructions, prompts, skills, or CLAUDE.md |
-| `writing-fragments` | NON-CORE | User invokes unstructured writing-fragment exploration |
+| `writing-fragments` | NON-CORE | Unstructured writing-fragment exploration |
 | `writing-guidelines` | CONDITIONAL | User explicitly asks for a writing/documentation style audit |
-| `writing-shape` | NON-CORE | User invokes paragraph/article shaping workflow |
+| `writing-shape` | NON-CORE | Paragraph/article shaping workflow |
 
-## Addy Osmani-derived specialized engineering skills
+## Additional engineering skills (Addy Osmani)
 
-These skills were compared against the existing workspace workflows and added only where they contribute a distinct capability. Load them on trigger; do not load the whole collection.
-
-| Skill | Status | Trigger / responsibility |
+| Skill | Status | Trigger |
 |---|---|---|
-| `accessibility-engineering` | CONDITIONAL | Explicit WCAG 2.2 AA audit/remediation of an existing UI; automated checks plus keyboard/screen-reader/manual verification. |
-| `browser-testing-with-devtools` | CONDITIONAL | Browser runtime verification/debugging: DOM, console, network, screenshots, accessibility tree, or browser performance. Use an already configured DevTools MCP server only. |
-| `ci-cd-and-automation` | GUARDED | User requests CI/CD, quality-gate, workflow, or pipeline changes; pipeline edits must not implicitly deploy, publish, or mutate external infrastructure. |
-| `code-simplification` | CONDITIONAL | User asks to simplify/refactor existing working code for clarity; preserve behavior and limit cleanup to the requested scope. |
-| `deprecation-and-migration` | CONDITIONAL | Explicit migration/deprecation or an in-scope compatibility/schema transition; destructive steps remain separately gated. |
-| `documentation-and-adrs` | CONDITIONAL | Update project documentation, public API docs, changelogs, runbooks, ADRs, or check documentation drift. Use `domain-modeling` for domain vocabulary/bounded contexts. |
-| `observability-and-instrumentation` | CONDITIONAL | Add or review structured logs, metrics, traces, alerts, dashboards, or production diagnostics; protect secrets and personal data. |
-| `performance-optimization` | CONDITIONAL | Investigate/optimize a measured frontend, backend, query, or database bottleneck. Measure before changing code; `vercel-optimize` remains the deployed Vercel audit workflow. |
-| `shipping-and-launch` | MANUAL | User asks for production-readiness, rollout, monitoring, or rollback planning. This skill does not authorize deployment/release/merge. |
-| `source-driven-development` | CONDITIONAL | Version-sensitive framework/library/API behavior or explicit official-documentation verification before implementation; use `research` for broader research tasks. |
+| `accessibility-engineering` | CONDITIONAL | Explicit WCAG/accessibility audit of an existing UI |
+| `browser-testing-with-devtools` | CONDITIONAL | Browser DOM/console/network/screenshot/E2E evidence via configured MCP |
+| `ci-cd-and-automation` | GUARDED | User requests CI, workflow, or pipeline changes |
+| `code-simplification` | CONDITIONAL | Requested behavior-preserving simplification/refactor |
+| `deprecation-and-migration` | CONDITIONAL | In-scope API/schema/system migration or deprecation |
+| `documentation-and-adrs` | CONDITIONAL | Docs, public API docs, ADRs, changelogs, or drift audit |
+| `observability-and-instrumentation` | CONDITIONAL | Requested logging, metrics, tracing, or alerting |
+| `performance-optimization` | CONDITIONAL | Measured frontend/backend/query/database bottleneck |
+| `shipping-and-launch` | MANUAL | Explicit production-readiness/rollout/rollback planning |
+| `source-driven-development` | CONDITIONAL | Version-sensitive API/framework behavior needing official docs |
 
 ## Invocation discipline
 

@@ -259,7 +259,7 @@ LOG level:
 
 ### Clean Console Standard
 
-A production-quality page should have **zero** console errors and warnings. If the console isn't clean, fix the warnings before shipping.
+Record the console baseline before testing. Treat new errors/warnings caused by the target change, or existing messages directly blocking the requested path, as in-scope findings. Do not fix unrelated pre-existing console noise; report it separately.
 
 ## Accessibility Verification with DevTools
 

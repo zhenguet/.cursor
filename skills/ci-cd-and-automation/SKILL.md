@@ -3,7 +3,7 @@ name: ci-cd-and-automation
 description: Automates CI/CD pipeline setup. Use when setting up or modifying build and deployment pipelines. Use when you need to automate quality gates, configure test runners in CI, or establish deployment strategies.
 ---
 
-> **Workspace adaptation:** This skill is retained from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). Keep changes tied to the requested pipeline/task and its repository standards. Never expose secrets, create or alter credentials, push branches, publish releases, or deploy production as an implicit consequence of pipeline work. Deployment and other external side effects require explicit user authorization.
+> **Workspace adaptation:** This skill is retained from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). Keep changes tied to the requested pipeline/task and its repository standards. Never expose secrets, create or alter credentials, commit, push branches, open/update PRs, publish releases, run database migrations, or deploy as an implicit consequence of pipeline work. Preview deployments and all external side effects require explicit authorization in the current task.
 
 # CI/CD and Automation
 
@@ -24,6 +24,8 @@ Automate quality gates so that no change reaches production without passing test
 - Debugging CI failures
 
 ## The Quality Gate Pipeline
+
+Use full commit-SHA pins for third-party GitHub Actions (with a version comment) rather than mutable tags. Follow the repository's supply-chain policy and keep CI permissions minimal.
 
 Every change goes through these gates before merge:
 
@@ -180,15 +182,15 @@ Feed it to the agent:
 Fix the issue and verify locally before pushing again."
     │
     ▼
-Agent fixes → pushes → CI runs again
+Agent prepares a scoped fix → user-authorized push → CI runs again
 ```
 
 **Key patterns:**
 
 ```
-Lint failure → Agent runs `npm run lint -- --fix` and commits
+Lint failure → Agent proposes/runs an in-scope fix; no commit without explicit current-turn authorization
 Type error  → Agent reads the error location and fixes the type
-Test failure → Agent follows debugging-and-error-recovery skill
+Test failure → Agent follows `diagnosing-bugs`
 Build error → Agent checks config and dependencies
 ```
 
@@ -196,7 +198,7 @@ Build error → Agent checks config and dependencies
 
 ### Preview Deployments
 
-Every PR gets a preview deployment for manual testing:
+Preview deployment is optional. Include it only when explicitly in scope and separately authorized; use a narrowly scoped preview credential:
 
 ```yaml
 # Deploy preview on PR (Vercel/Netlify/etc.)
@@ -204,9 +206,11 @@ deploy-preview:
   runs-on: ubuntu-latest
   if: github.event_name == 'pull_request'
   steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Deploy preview
-      run: npx vercel --token=${{ secrets.VERCEL_TOKEN }}
+      env:
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      run: npx vercel --yes
 ```
 
 ### Feature Flags
@@ -248,7 +252,7 @@ PR merged to main
 
 ### Rollback Plan
 
-Every deployment should be reversible:
+Every deployment should have a verified rollback plan. The following is a template only: do not execute a rollback, run a deployment, or change production state without explicit authorization for the target environment.
 
 ```yaml
 # Manual rollback workflow
@@ -272,7 +276,7 @@ jobs:
           # Deploy the specified previous version. Pass the input through env,
           # never interpolate it into the script (shell injection). The runner
           # has no Vercel login, so the CLI needs the token explicitly.
-          npx vercel rollback "$VERSION" --token "$VERCEL_TOKEN" --yes
+          npx vercel rollback "$VERSION" --yes
 ```
 
 ## Environment Management

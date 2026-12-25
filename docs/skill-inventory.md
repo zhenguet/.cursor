@@ -36,12 +36,20 @@ The canonical status vocabulary and invocation rules live in `prompts/skill-rout
 |---|---|---|---|
 | `backend-contract-validation` | CORE | High | `backend.md`, `backend-node.md` |
 | `backend-state-transition` | CORE | High | `backend.md`, `backend-node.md` |
-| `code-review` | CORE | High | `prompts/skill-routing.md` |
+| `accessibility-engineering` | CONDITIONAL | High | Existing UI WCAG/accessibility audit and remediation |
+| `browser-testing-with-devtools` | CONDITIONAL | High | Browser runtime evidence via configured Chrome DevTools MCP |
+| `code-review` | CORE | High | `prompts/skill-routing.md`; Spec/Standards plus correctness, architecture, security, performance, and verification lenses |
+| `code-simplification` | CONDITIONAL | High | Explicit behavior-preserving simplification/refactor |
 | `codebase-design` | CONDITIONAL | High | `prompts/skill-routing.md`; `refactor.md` when boundary design changes |
+| `deprecation-and-migration` | CONDITIONAL | High | Explicit compatibility, API, system, or schema migration |
 | `cross-layer-contract` | CORE | High | `reference-crosscheck.md`, frontend/backend prompts, autonomous reviewers, and integration-boundary tests; API, RPC, events, files/CLI, persistence adapters, producer/consumer compatibility, and conditional data ownership |
 | `diagnosing-bugs` | CORE | High | `prompts/skill-routing.md` hard bug/regression trigger |
 | `domain-modeling` | CONDITIONAL | High | `prompts/skill-routing.md` and domain clarification workflows |
+| `documentation-and-adrs` | CONDITIONAL | High | Project docs, API docs, ADRs, changelogs, documentation drift |
 | `improve-codebase-architecture` | MANUAL | High | Explicit architecture scan; invokes only after the user selects work |
+| `observability-and-instrumentation` | CONDITIONAL | High | Explicit telemetry, alerting, or operational diagnostics work |
+| `performance-optimization` | CONDITIONAL | High | Measured bottleneck; profile before changes |
+| `source-driven-development` | CONDITIONAL | High | Version-sensitive framework/API behavior; official docs verification |
 | `tdd` | CONDITIONAL | High | `prompts/skill-routing.md`, `testing.md` when test-first |
 | `ui-design-to-code` | CONDITIONAL | High | UI design workflow; mandatory row-by-row Markdown wireframe, per-item width ratios, and evidence-backed project component mapping |
 | `ui-design-validator` | CONDITIONAL | High | UI design workflow |
@@ -53,9 +61,11 @@ The canonical status vocabulary and invocation rules live in `prompts/skill-rout
 | `vercel-react-view-transitions` | CONDITIONAL | High for React/Next motion | `frontend-vercel-skills.md`, `animation-checklist.md` |
 | `web-design-guidelines` | CONDITIONAL | High for web UX/a11y | `frontend-vercel-skills.md` |
 | `vercel-optimize` | MANUAL | High for deployed Vercel audits | `vercel-optimize.md` |
+| `ci-cd-and-automation` | GUARDED | High | Explicit CI/workflow/pipeline changes; deploy and external side effects separately gated |
 | `deploy-to-vercel` | GUARDED | High for deployment | Explicit deployment request; Git push remains separately gated |
 | `vercel-cli-with-tokens` | GUARDED | High for Vercel auth/setup | Explicit setup; token values must never be printed or requested in chat |
 | `setup-ts-deep-modules` | MANUAL | High for TypeScript architecture | Explicit deep-module/package-boundary setup |
+| `shipping-and-launch` | MANUAL | High | Explicit release-readiness, rollout, or rollback planning; no deploy authorization |
 | `resolving-merge-conflicts` | GUARDED | High | Resolve only; no automatic abort, commit, or rebase continuation |
 | `setup-pre-commit` | GUARDED | High | Explicit setup; verify without creating a commit |
 | `migrate-to-shoehorn` | CONDITIONAL | Medium/High | Explicit migration task |
@@ -148,7 +158,7 @@ Do not inflate deliberate wrappers or command skills just to meet a file-size ta
 
 Upstream-origin skills are tracked in [`docs/skill-upstream-lock.json`](skill-upstream-lock.json). The lock records the repository commit, source path, local path, license family, and sync state for each skill.
 
-The current refresh checked these upstream heads on **2026-12-09**:
+The existing upstream pins below were last refreshed on **2026-12-09**. Addy Osmani's repository was separately checked and pinned on **2026-12-25** (see the comparison section).
 
 UI/UX Pro Max is distributed here as the extracted skill subtree, not as its full upstream repository. Five upstream test modules require repository-root refresh/evaluator scripts, source snapshots, or both plugin and CLI install trees; only checks that need those absent assets are skipped in standalone installs. Quick Reference assertions validate the packaged local reference file. The remaining skill-local tests and catalog validator still run in CI.
 

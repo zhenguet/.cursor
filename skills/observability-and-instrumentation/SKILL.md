@@ -1,6 +1,6 @@
 ---
 name: observability-and-instrumentation
-description: Instruments code so production behavior is visible and diagnosable. Use when adding logging, metrics, tracing, or alerting. Use when shipping any feature that runs in production and you need evidence it works. Use when production issues are reported but you can't tell what happened from the available data.
+description: Instruments code so production behavior is visible and diagnosable. Use when the task explicitly requires logging, metrics, tracing, alerting, or operational diagnostics. Use when production issues cannot be diagnosed from existing telemetry.
 ---
 
 > **Workspace adaptation:** Retained from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). Instrument only what is needed to answer an operational question or acceptance criterion. Never log secrets, tokens, credentials, or unnecessary personal data; follow existing telemetry, retention, and redaction policies. Do not add vendors or infrastructure without authorization.
@@ -13,14 +13,14 @@ Code you can't observe is code you can't operate. Observability is the ability t
 
 ## When to Use
 
-- Building any feature that will run in production
-- Adding a new service, endpoint, background job, or external integration
+- An acceptance criterion or material operational risk requires new telemetry for a production path
+- Reviewing a new service, endpoint, background job, or external integration when observability is part of the requested scope
 - A production incident took too long to diagnose ("we couldn't tell what happened")
 - Setting up or reviewing alerting rules
 - Reviewing a PR that adds I/O, retries, queues, or cross-service calls
 
 **NOT for:**
-- Diagnosing a failure happening right now — use the `debugging-and-error-recovery` skill (observability is what makes that skill fast next time)
+- Diagnosing a failure happening right now — use the `diagnosing-bugs` skill (observability is what makes that skill fast next time)
 - Profiling and optimizing measured slowness — use the `performance-optimization` skill
 - Launch-day monitoring checklists and rollback triggers — see the `shipping-and-launch` skill; this skill covers the instrumentation that feeds them
 
@@ -57,7 +57,7 @@ Log events, not prose. Every log line is a JSON object with a stable event name 
 
 ```typescript
 // BAD: string interpolation — unqueryable, inconsistent
-logger.info(`Payment ${id} failed for user ${userId} after ${n} retries`);
+logger.info(`Payment ${id} failed after ${n} retries`);
 
 // GOOD: stable event name + structured fields
 logger.warn({
@@ -105,7 +105,7 @@ export const runLog = (entryPoint: 'scheduler' | 'replay_endpoint' | 'cli', runI
 
 Both fields have to cross the same boundaries as the correlation ID — queue metadata, HTTP headers — or a worker re-derives the entry point and guesses. A field that merely correlates with an entry point is a hint, not an attribution: anything that can invoke the job can reproduce it.
 
-**Never log secrets, tokens, passwords, or full PII.** This is a hard rule from the `security-and-hardening` skill — telemetry pipelines are a classic data-leak path. Allowlist fields; don't log whole request bodies.
+**Never log secrets, tokens, passwords, or full PII.** This is a hard rule from the workspace `../../prompts/security-baseline.md` — telemetry pipelines are a classic data-leak path. Allowlist fields; don't log whole request bodies.
 
 ### 4. Metrics
 

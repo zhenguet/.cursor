@@ -3,7 +3,7 @@ name: code-simplification
 description: Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity. Use when asked to simplify, clean up, or reduce the nesting of a function or module that already works, even when the code is pasted inline and nothing else needs to change.
 ---
 
-> **Workspace adaptation:** Retained from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). Simplify only the requested code and preserve behavior. Do not perform unrelated cleanup, widen the diff, weaken validation/error handling, or create commits. Keep feature/bug-fix scope intact; separate refactoring only when the task itself allows it.
+> **Workspace adaptation:** Retained from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). Simplify only the requested code and preserve behavior. Do not perform unrelated cleanup, widen the diff, weaken validation/error handling, or commit unless explicitly requested in the current turn. Keep feature/bug-fix scope intact; separate refactoring only when the task itself allows it.
 
 # Code Simplification
 
@@ -164,7 +164,7 @@ Make one simplification at a time. Run tests after each change. **Submit refacto
 FOR EACH SIMPLIFICATION:
 1. Make the change
 2. Run the test suite
-3. If tests pass → commit (or continue to next simplification)
+3. If tests pass → keep the scoped change in the working diff (or continue); commit only when explicitly requested
 4. If tests fail → revert and reconsider
 ```
 
