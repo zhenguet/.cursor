@@ -43,7 +43,7 @@ A short skill is not automatically incomplete. A `DELEGATOR` can be intentionall
 | `tdd` | CONDITIONAL | User requests test-first, red/green/refactor, or a task has a clear test-first seam |
 | `triage` | MANUAL | User explicitly asks to triage an issue or external PR into an agent-ready brief |
 
-Frontend/UI routes: use `prompts/frontend-vercel-skills.md` for stack-specific React/Next/Native/Vercel guidance; use `ui-design-to-code` for a supplied design, `ui-design-validator` for design compliance, `ui-interaction-contract` for interaction behavior, `ui-ux-pro-max` for new visual direction, and `web-design-guidelines` for explicit web UI/UX audits.
+Frontend/UI routes: `prompts/frontend-vercel-skills.md` owns stack-specific triggers for `vercel-react-best-practices`, `vercel-composition-patterns`, `vercel-react-view-transitions`, and `vercel-react-native-skills`; use `ui-design-to-code` for a supplied design, `ui-design-validator` for design compliance, `ui-interaction-contract` for interaction behavior, `ui-ux-pro-max` for new visual direction, and `web-design-guidelines` for explicit web UI/UX audits.
 
 ## Security
 
