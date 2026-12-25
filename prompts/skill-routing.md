@@ -122,6 +122,23 @@ These skills are curated security capabilities. Load them only when the concern 
 | `writing-guidelines` | CONDITIONAL | User explicitly asks for a writing/documentation style audit |
 | `writing-shape` | NON-CORE | User invokes paragraph/article shaping workflow |
 
+## Addy Osmani-derived specialized engineering skills
+
+These skills were compared against the existing workspace workflows and added only where they contribute a distinct capability. Load them on trigger; do not load the whole collection.
+
+| Skill | Status | Trigger / responsibility |
+|---|---|---|
+| `accessibility-engineering` | CONDITIONAL | Explicit WCAG 2.2 AA audit/remediation of an existing UI; automated checks plus keyboard/screen-reader/manual verification. |
+| `browser-testing-with-devtools` | CONDITIONAL | Browser runtime verification/debugging: DOM, console, network, screenshots, accessibility tree, or browser performance. Use an already configured DevTools MCP server only. |
+| `ci-cd-and-automation` | GUARDED | User requests CI/CD, quality-gate, workflow, or pipeline changes; pipeline edits must not implicitly deploy, publish, or mutate external infrastructure. |
+| `code-simplification` | CONDITIONAL | User asks to simplify/refactor existing working code for clarity; preserve behavior and limit cleanup to the requested scope. |
+| `deprecation-and-migration` | CONDITIONAL | Explicit migration/deprecation or an in-scope compatibility/schema transition; destructive steps remain separately gated. |
+| `documentation-and-adrs` | CONDITIONAL | Update project documentation, public API docs, changelogs, runbooks, ADRs, or check documentation drift. Use `domain-modeling` for domain vocabulary/bounded contexts. |
+| `observability-and-instrumentation` | CONDITIONAL | Add or review structured logs, metrics, traces, alerts, dashboards, or production diagnostics; protect secrets and personal data. |
+| `performance-optimization` | CONDITIONAL | Investigate/optimize a measured frontend, backend, query, or database bottleneck. Measure before changing code; `vercel-optimize` remains the deployed Vercel audit workflow. |
+| `shipping-and-launch` | MANUAL | User asks for production-readiness, rollout, monitoring, or rollback planning. This skill does not authorize deployment/release/merge. |
+| `source-driven-development` | CONDITIONAL | Version-sensitive framework/library/API behavior or explicit official-documentation verification before implementation; use `research` for broader research tasks. |
+
 ## Invocation discipline
 
 1. Check the trigger before reading a skill. A name appearing in a task is not sufficient unless the task actually requires that capability.

@@ -87,3 +87,17 @@ A change can pass one axis and fail the other:
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
 
 Reporting them separately stops one axis from masking the other.
+
+
+## Additional Quality Lenses
+
+The upstream `code-review-and-quality` capability is consolidated here rather than installed as a second review skill. Keep the workspace's **Standards** and **Spec** axes independent; use these additional lenses as evidence-backed checks within the relevant axis, not as a reason to broaden the task:
+
+- **Correctness:** trace changed behavior through callers, state transitions, errors, and edge cases; tests are evidence, not proof by themselves.
+- **Readability and simplicity:** look for unnecessary complexity, duplication, unclear names, speculative abstractions, and dead code introduced by this diff. Treat smells as review prompts, not automatic violations.
+- **Architecture:** check whether the change respects existing module boundaries, ownership, and dependency direction.
+- **Security:** inspect trust boundaries, validation, authorization, secrets, and unsafe defaults when the changed code touches them; route deeper audits to the security skills.
+- **Performance:** look for evidenced regressions or obviously unbounded work; route measurement/optimization to `performance-optimization` rather than guessing.
+- **Verification quality:** inspect the tests first where useful, validate that they exercise the changed behavior, and check the actual command/results before accepting a claimed pass.
+
+Do not recommend speculative refactors or unrelated cleanup. Repository standards and the approved spec/task override generic review heuristics.

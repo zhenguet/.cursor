@@ -120,7 +120,7 @@ These skills were selected from high-signal public security skill repositories a
 
 ## Content completeness audit
 
-The current tree contains **61 skill directories and 61 `SKILL.md` files**. No skill directory is missing its entry file. A file that is not auto-routed is not necessarily empty or incomplete.
+The current tree contains **71 skill directories and 71 `SKILL.md` files**. No skill directory is missing its entry file. A file that is not auto-routed is not necessarily empty or incomplete.
 
 Short entries are intentional only when their role is narrow:
 
@@ -209,3 +209,51 @@ Routing authority is `prompts/skill-routing.md`. This inventory records the inst
 ### UI design Markdown extraction contract
 
 `ui-design-to-code` now requires a structured Markdown UI breakdown for every supplied screenshot/Figma/mockup. The breakdown enumerates each visual row and control, records per-item width fractions/percentages/grid spans (including non-12-column layouts), and maps semantic controls to exact project components/import paths/verified props using repository evidence. The reusable template lives at `skills/ui-design-to-code/references/markdown-design-spec.template.md`; planning prompts require this breakdown inside the approved UI plan.
+
+
+## Addy Osmani `agent-skills` comparison
+
+Audit date: **2026-12-25**. Source: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), pinned at `702dac3bb2282d8c88c003acb15070e21331cd08` (MIT). The source currently exposes 26 skills; the comparison below accounts for all 26. Ten distinct capabilities were added as workspace-adapted skills. Overlapping capabilities were consolidated into existing workspace files rather than copied as duplicate skill directories.
+
+### Added as standalone skills
+
+| Upstream skill | Local path | Status / reason |
+|---|---|---|
+| `accessibility-engineering` | `skills/accessibility-engineering` | CONDITIONAL — dedicated WCAG 2.2 AA audit workflow, keyboard/screen-reader checks, pinned audit helper and checklist. |
+| `browser-testing-with-devtools` | `skills/browser-testing-with-devtools` | CONDITIONAL — concrete Chrome DevTools MCP runtime workflow and browser-content security boundaries. |
+| `ci-cd-and-automation` | `skills/ci-cd-and-automation` | GUARDED — CI quality gates and pipeline automation, distinct from security scanning. |
+| `code-simplification` | `skills/code-simplification` | CONDITIONAL — behavior-preserving simplification/refactoring, bounded to requested scope. |
+| `deprecation-and-migration` | `skills/deprecation-and-migration` | CONDITIONAL — consumer-aware deprecation and expand/migrate/contract schema migrations. |
+| `documentation-and-adrs` | `skills/documentation-and-adrs` | CONDITIONAL — documentation lifecycle, ADRs, public API docs, changelog and drift review. |
+| `observability-and-instrumentation` | `skills/observability-and-instrumentation` | CONDITIONAL — logging, metrics, tracing, alerting and telemetry verification. |
+| `performance-optimization` | `skills/performance-optimization` | CONDITIONAL — evidence-led, cross-stack performance work beyond the existing Vercel/React-specific skills. |
+| `shipping-and-launch` | `skills/shipping-and-launch` | MANUAL — production readiness and rollout planning, with deploy/release actions explicitly gated. |
+| `source-driven-development` | `skills/source-driven-development` | CONDITIONAL — version-aware implementation grounded in official documentation. |
+
+### Consolidated into existing workspace workflows
+
+| Upstream skill | Keep/use instead | Consolidation decision |
+|---|---|---|
+| `api-and-interface-design` | `cross-layer-contract`, `backend-contract-validation` | Existing contract audit is broader; stable API design, additive compatibility, validation and idempotency guidance were added there. |
+| `code-review-and-quality` | `code-review`, `agents/spec-scope-reviewer.md`, `agents/defect-regression-reviewer.md` | Keep the workspace's independent Spec/Standards review axes; add correctness, simplicity, architecture, security, performance and verification lenses without reranking findings. |
+| `context-engineering` | `prompts/context-management.md`, `AGENTS.md` | Existing context budget, read-depth and lifecycle rules are more tailored; no duplicate skill. |
+| `debugging-and-error-recovery` | `diagnosing-bugs` | Existing tight feedback-loop workflow is stronger; add stop-the-line, regression localization and safe `git bisect` guidance. |
+| `frontend-ui-engineering` | `prompts/frontend.md`, `ui-design-to-code`, `ui-ux-pro-max`, `web-design-guidelines` | Existing frontend workflows already separate implementation, design reproduction, visual direction and web audits. |
+| `git-workflow-and-versioning` | `AGENTS.md`, `rules/agents-workflow.mdc`, `git-guardrails-claude-code`, `pr` | Local approval rules for branch, commit, push, PR and merge take precedence; no second generic Git policy. |
+| `incremental-implementation` | `prompts/autonomous-execution.md`, `implement`, `implement-spec` | Existing approved-plan lifecycle and TODO/checkpoint execution already require scoped, verifiable steps. |
+| `interview-me` | `grilling`, `grill-me`, `grill-with-docs` | Existing user-invoked clarification flow is retained; do not force one-question-at-a-time interviews on clear tasks. |
+| `planning-and-task-breakdown` | `agents/plan-completeness-reviewer.md`, `prompts/reference-crosscheck.md`, `prompts/autonomous-execution.md`, `wayfinder` | Existing Jira/spec traceability and plan approval are authoritative; dependency graph, vertical slices, task sizing and checkpoints are incorporated as planning techniques, not default file paths. |
+| `security-and-hardening` | `prompts/security-baseline.md`, `trailofbits-sharp-edges`, `trailofbits-variant-analysis`, Anthropic security skills | Existing threat/footgun and specialist scanning skills are more targeted; avoid a duplicative umbrella security skill. |
+| `spec-driven-development` | `to-spec`, `implement-spec`, `prompts/requirement-traceability.md` | Do not impose upstream's `tasks/plan.md` / `tasks/todo.md` convention or extra spec gates when the project uses Jira and approved specs. |
+| `test-driven-development` | `tdd`, `prompts/testing.md` | Add test-quality, prove-it regression and test-level selection guidance; keep TDD conditional rather than mandatory for trivial/docs-only changes. |
+| `using-agent-skills` | `prompts/skill-routing.md`, this inventory | Existing routing and status model already serve as the meta-skill. |
+
+### Not imported as separate workflows
+
+| Upstream skill | Decision |
+|---|---|
+| `constraint-driven-development` | Not imported: it creates a project-wide `CONSTRAINTS.md` and may install/ratchet quality gates. That is too invasive to become a default workspace capability; use explicit project requirements and existing `AGENTS.md` quality policy instead. |
+| `doubt-driven-development` | Not imported: its fresh-context adversarial loop overlaps the independent plan/spec/defect reviewers and could add a second unbounded review loop. Use the existing bounded reviewer lifecycle. |
+| `idea-refine` | Not imported: overlaps with `grilling`, `prototype`, and `to-spec`; retain those as the workspace's explicit discovery paths. |
+
+The Addy Osmani source is MIT-licensed; its license text is retained at `docs/licenses/addyosmani-agent-skills-MIT.txt`. New skills are tagged/routed selectively; their presence does not make them globally active.

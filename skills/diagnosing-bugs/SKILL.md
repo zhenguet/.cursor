@@ -136,3 +136,14 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns
+
+
+## Additional Triage and Recovery Checks
+
+This section consolidates useful practices from upstream `debugging-and-error-recovery` without adding a second debugging workflow:
+
+- **Stop the line:** record the exact expected behavior, observed symptom, failing path, and last known good state before changing code. Distinguish an environment/tooling failure from a product defect.
+- **Localize regressions:** when the symptom is deterministic and the likely introduction range is known, inspect the intervening commits and consider `git bisect`. Do not reset, checkout over, or otherwise disturb a dirty user worktree; use a disposable worktree or read-only history inspection when needed.
+- **Reduce before fixing:** remove irrelevant inputs/configuration one at a time while preserving the failing behavior.
+- **Verify the original symptom:** a passing new unit test is insufficient if the original end-to-end path still fails. Re-run the original feedback loop and the relevant regression suite.
+- **Keep diagnostics temporary:** redact sensitive output, tag temporary logs, and remove them after verification. Never add persistent telemetry or change production state merely to make local diagnosis easier.

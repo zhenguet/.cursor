@@ -43,6 +43,16 @@
       "commit": "9ea32acb021f2a8cc1389cc941f9219c75d16e8e",
       "license": "MIT",
       "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "id": "addyosmani-agent-skills",
+      "repository": "addyosmani/agent-skills",
+      "ref": "main",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "license": "MIT",
+      "url": "https://github.com/addyosmani/agent-skills",
+      "checkedAt": "2026-12-25",
+      "note": "Ten standalone capabilities imported with workspace guardrails; overlapping skills consolidated into existing prompts/skills instead of copied."
     }
   ],
   "skills": [
@@ -387,6 +397,103 @@
       "source": "mattpocock",
       "path": "skills/in-progress/writing-shape/SKILL.md",
       "status": "verified-current"
+    },
+    {
+      "name": "accessibility-engineering",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/accessibility-engineering/SKILL.md",
+      "localPath": "skills/accessibility-engineering/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "references/shared/accessibility-checklist.md",
+        "scripts/audit-a11y.sh"
+      ],
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "browser-testing-with-devtools",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/browser-testing-with-devtools/SKILL.md",
+      "localPath": "skills/browser-testing-with-devtools/SKILL.md",
+      "status": "workspace-adapted",
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "ci-cd-and-automation",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/ci-cd-and-automation/SKILL.md",
+      "localPath": "skills/ci-cd-and-automation/SKILL.md",
+      "status": "workspace-adapted",
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "code-simplification",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/code-simplification/SKILL.md",
+      "localPath": "skills/code-simplification/SKILL.md",
+      "status": "workspace-adapted",
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "deprecation-and-migration",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/deprecation-and-migration/SKILL.md",
+      "localPath": "skills/deprecation-and-migration/SKILL.md",
+      "status": "workspace-adapted",
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "documentation-and-adrs",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/documentation-and-adrs/SKILL.md",
+      "localPath": "skills/documentation-and-adrs/SKILL.md",
+      "status": "workspace-adapted",
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "observability-and-instrumentation",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/observability-and-instrumentation/SKILL.md",
+      "localPath": "skills/observability-and-instrumentation/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "references/shared/observability-checklist.md"
+      ],
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "performance-optimization",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/performance-optimization/SKILL.md",
+      "localPath": "skills/performance-optimization/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "references/optimization-patterns.md",
+        "references/shared/performance-checklist.md"
+      ],
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "shipping-and-launch",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/shipping-and-launch/SKILL.md",
+      "localPath": "skills/shipping-and-launch/SKILL.md",
+      "status": "workspace-adapted",
+      "dependencies": [
+        "references/shared/accessibility-checklist.md",
+        "references/shared/definition-of-done.md",
+        "references/shared/performance-checklist.md",
+        "references/shared/security-checklist.md"
+      ],
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
+    },
+    {
+      "name": "source-driven-development",
+      "source": "addyosmani-agent-skills",
+      "path": "skills/source-driven-development/SKILL.md",
+      "localPath": "skills/source-driven-development/SKILL.md",
+      "status": "workspace-adapted",
+      "note": "Adapted for workspace skill routing, scope boundaries, verification evidence, and explicit authorization of side effects."
     }
   ],
   "localOnlySkills": [
@@ -404,5 +511,120 @@
     "verified-current": "Compared against the pinned upstream tree; local file blobs already matched.",
     "workspace-adapted": "Upstream capability is retained with documented workspace-specific changes to naming/provenance, routing, safety/approval behavior, or standalone runtime integration.",
     "partially-synced": "The mapped upstream files were synced; local-only supporting material is retained and not removed."
-  }
+  },
+  "consolidations": [
+    {
+      "sourceSkill": "api-and-interface-design",
+      "localSkills": [
+        "cross-layer-contract",
+        "backend-contract-validation"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "code-review-and-quality",
+      "localSkills": [
+        "code-review",
+        "spec-scope-reviewer",
+        "defect-regression-reviewer"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "context-engineering",
+      "localSkills": [
+        "context-management"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "debugging-and-error-recovery",
+      "localSkills": [
+        "diagnosing-bugs"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "frontend-ui-engineering",
+      "localSkills": [
+        "frontend",
+        "ui-design-to-code",
+        "ui-ux-pro-max",
+        "web-design-guidelines"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "git-workflow-and-versioning",
+      "localSkills": [
+        "AGENTS.md",
+        "agents-workflow.mdc",
+        "git-guardrails-claude-code",
+        "pr"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "incremental-implementation",
+      "localSkills": [
+        "autonomous-execution",
+        "implement",
+        "implement-spec"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "interview-me",
+      "localSkills": [
+        "grilling",
+        "grill-me",
+        "grill-with-docs"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "planning-and-task-breakdown",
+      "localSkills": [
+        "plan-completeness-reviewer",
+        "reference-crosscheck",
+        "autonomous-execution",
+        "wayfinder"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "security-and-hardening",
+      "localSkills": [
+        "security-baseline",
+        "trailofbits-sharp-edges",
+        "trailofbits-variant-analysis"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "spec-driven-development",
+      "localSkills": [
+        "to-spec",
+        "implement-spec",
+        "requirement-traceability"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "test-driven-development",
+      "localSkills": [
+        "tdd",
+        "testing"
+      ],
+      "status": "consolidated"
+    },
+    {
+      "sourceSkill": "using-agent-skills",
+      "localSkills": [
+        "skill-routing",
+        "skill-inventory"
+      ],
+      "status": "consolidated"
+    }
+  ]
 }

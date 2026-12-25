@@ -234,3 +234,17 @@ Produce a compact report proportional to the scope:
 - Residual unknowns:
 
 Overall: PASS / FAIL / PARTIAL
+
+
+## Stable API and Interface Design
+
+The upstream `api-and-interface-design` capability is consolidated into this boundary skill. Apply these principles only when the requested change touches a public, shared, or independently consumed interface:
+
+1. **Contract first:** identify the operation, request/input shape, response/output shape, ownership, error semantics, compatibility expectations, and version before implementing either side.
+2. **Validate at the boundary:** parse and validate untrusted inputs at the receiving boundary; do not rely only on compile-time types or caller discipline.
+3. **Consistent errors:** keep error categories and response semantics predictable across related operations; do not leak internal details or silently convert failures into success-shaped responses.
+4. **Prefer compatible additions:** prefer additive, backward-compatible changes when consumers may be deployed independently. Treat renames, removals, narrowed accepted values, and changed defaults as compatibility changes requiring explicit scope.
+5. **Make retries safe:** define idempotency and duplicate-delivery behavior for operations that may be retried, submitted more than once, or delivered asynchronously.
+6. **Use stable, domain-oriented names and types:** distinguish input from output types and model variants explicitly where this improves the public contract.
+
+These are design checks, not permission to redesign a working API. Follow the authoritative spec, existing compatibility policy, and approved task scope.

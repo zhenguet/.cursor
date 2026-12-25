@@ -12,6 +12,8 @@ Load only when triggered:
 
 - `review-multi-source-state.md` when tests cover multiple sources for the same logical field at an action boundary.
 - `tdd` when the user explicitly requests test-first/TDD or the approved workflow is test-first.
+- `browser-testing-with-devtools` when browser runtime evidence is needed: DOM, console, network, screenshots, accessibility tree, or UI interaction. Reuse an already configured Chrome DevTools MCP connection; do not install or configure it automatically.
+- `accessibility-engineering` when the task explicitly audits or remediates WCAG/accessibility violations in an existing UI. Building UI still follows the frontend/design workflows.
 - Do not reload the domain prompt, review baseline, or reference workflow if already in context.
 
 ## Test-design gate

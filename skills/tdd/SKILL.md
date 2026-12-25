@@ -36,3 +36,15 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+
+
+## Expanded Test Quality Guidance
+
+The upstream `test-driven-development` material is consolidated here. Use the depth appropriate to the task; this does not make TDD mandatory for documentation-only or trivial mechanical changes.
+
+- Discover the repository's real test runner, scripts, fixtures, and conventions before writing a test. Do not invent commands or introduce a new framework for a small task.
+- Test observable behavior through the narrowest public seam that genuinely exercises the requirement. Prefer state/output assertions over assertions about private implementation details or incidental call counts.
+- Prefer real implementations for the behavior under test; mock only external boundaries or dependencies that cannot reasonably be used in the test environment.
+- For bug fixes, first prove the original failure, then add a regression test at a seam that can reproduce the actual defect. Confirm it fails before the fix and passes after the fix.
+- Keep unit, integration, and E2E tests complementary: use unit tests for isolated rules, integration tests for real module/contract boundaries, and E2E for user journeys or browser/runtime contracts.
+- A test that passes without exercising the reported path is not verification. When no suitable seam exists, state the limitation rather than claiming the bug is covered.
