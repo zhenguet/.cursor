@@ -118,21 +118,24 @@ I4: A successful mutation leaves the UI query state consistent with the new data
 
 ### 1a. Stateful work and competing actions
 
-When a change touches editable drafts, mutable working state, multi-step lifecycles, asynchronous operations, or multiple actions over the same resource/work item, the Implementation Risk Contract MUST include a focused state/action matrix. Keep it limited to states and actions affected by this change; do not model unrelated application states.
+Use this matrix only when the changed flow has a concrete state-conflict risk: an action can overwrite/discard in-progress work; two or more actions can affect the same resource while one is pending; or an asynchronous completion can be applied after the target/context has changed. Do **not** trigger a full matrix merely because a function is async or a single status field changes.
 
-| Current state | Competing user/system action | Required precondition or guard | Expected transition | Observable result / feedback |
+For Standard/High work matching that trigger, the Implementation Risk Contract MUST contain one focused matrix covering only the affected states and actions:
+
+| Current state / work status | Action (including alternate entry points) | Guard / precondition | Expected transition | Observable outcome / verification |
 |---|---|---|---|---|
-| Relevant stable or in-progress state | Each applicable action that can alter, replace, submit, cancel, or otherwise affect the same work item | Contract-backed guard | Explicit allowed transition or rejection | Success, disabled/unavailable action, or clear recoverable feedback |
+| Relevant stable, dirty, or pending state | Contract-relevant action affecting the same work/resource | Approved precondition and execution guard | Allowed transition or explicit rejection | Success, unavailable action, or clear recoverable result; mapped test/evidence |
 
 For the applicable flows, establish:
 
-- Which data is an unsaved draft or other in-progress work, who owns it, and what events may replace or discard it.
-- Whether switching target/context, refreshing/refetching, retrying, or starting another operation can overwrite that work. Preserve it unless an explicit contract-defined save, discard, or replacement transition occurs.
-- Which actions are mutually exclusive while editing, saving, deleting, processing, or waiting for a dependency; check all exposed entry paths, not only the primary button.
-- Whether the action affordance and its execution-handler guard agree. A rejected action must be visibly unavailable or return clear feedback; an exposed action that silently no-ops is not a safe terminal behavior.
-- Whether an asynchronous completion is still tied to the same resource, request, and context before it mutates state; late or cancelled work must not affect a newer target or draft.
+- What work is dirty/in-progress, who owns it, and which actions or context changes could replace or discard it.
+- Whether selecting another target, refreshing/refetching, retrying, or starting another action can overwrite that work. Preserve it unless the authoritative contract defines an explicit save, discard, or replacement transition.
+- Which actions are actually mutually exclusive under the contract. Inspect every relevant entry point (controls, menus, shortcuts, callbacks, callers, confirmation handlers), not only the primary button.
+- Whether the exposed affordance and execution-boundary guard agree. For UI, forbidden actions must be unavailable or explain rejection; for API/CLI/service callers, rejection must have an observable contract-level result. Do not classify a documented idempotent/duplicate no-op as a defect.
+- Whether an async completion is still bound to the resource, request, and context that started it. A late, cancelled, or superseded result must not mutate a newer target or draft.
+- Whether failure/cancellation leaves the previous valid state and in-progress work recoverable.
 
-The plan MUST map each applicable invariant to an implementation TODO and a regression check. Treat these checks as defect-prevention constraints, not permission to invent new product behavior: when the authoritative contract explicitly defines discard, replacement, or rejection semantics, verify those semantics instead. Mark the matrix N/A with a reason when the trigger does not apply.
+Map each material invariant to an implementation TODO and regression verification. These are defect-prevention checks, not permission to invent product behavior: follow contract-defined discard, replacement, concurrency, and rejection semantics. If the trigger does not apply, state N/A briefly; do not manufacture a matrix.
 
 ### 2. Counterexamples
 
@@ -277,13 +280,7 @@ If the task is intentionally limited to one side or the counterpart source/runti
 
 ### 5. State transitions
 
-If the task changes status, lifecycle, approval, or other mutable state, define:
-
-```text
-Current state + action → next state
-```
-
-Also identify forbidden transitions and duplicate-execution behavior.
+If the task changes status, lifecycle, or approval, record the relevant `Current state + action → next state`, forbidden transitions, and duplicate-execution behavior. When the state-conflict trigger in §1a applies, put these details in that same matrix—do not create a second state matrix. For a simple one-step transition with no competing action or in-progress work at risk, a concise transition note is sufficient.
 
 ### 6. Boundary matrix
 

@@ -5,6 +5,8 @@ description: Validate backend state machines, allowed transitions, preconditions
 
 # Backend State Transition Validation
 
+This skill owns **backend business-state correctness**: allowed/forbidden transitions, preconditions, duplicate execution, transactional side effects, and database/service concurrency protection. Cross-cutting in-progress-work preservation, competing user/system actions, and target-bound async-result checks use the shared protocols in `prompts/reference-crosscheck.md` (planning), `prompts/review-output-baseline.md` (review), and `prompts/testing.md` (tests). Reuse those protocols rather than duplicating their general matrix here.
+
 Treat state changes as explicit business contracts.
 
 ## Extract the state machine

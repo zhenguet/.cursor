@@ -5,6 +5,8 @@ description: Define and validate user-visible interaction flows for frontend mut
 
 # UI Interaction Contract
 
+This skill owns the **per-action frontend contract**: control, preconditions, loading, request, success/failure, state update, and user feedback. For cross-action draft preservation, competing actions, or target-switch/late-result hazards, use the single shared state-conflict protocol in `prompts/reference-crosscheck.md` (planning), `prompts/review-output-baseline.md` (review), and `prompts/testing.md` (tests). Do not copy that general matrix into this skill or create a second one.
+
 Treat important user actions as observable contracts, not only rendered controls.
 
 ## Flow

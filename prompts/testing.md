@@ -89,17 +89,19 @@ Rules:
 - Add test infrastructure only when existing tools are insufficient.
 - Mock-call assertions are valid only when the interaction itself is the contract.
 
-## Stateful workflow regression tests
+## Stateful and competing-action regression tests
 
-When a change touches mutable/in-progress work, multi-step transitions, asynchronous operations, or competing actions on one resource/work item, derive regression tests from the focused state/action matrix in `review-output-baseline.md` and the approved risk contract. Select only the cases that apply:
+Use this section when the changed flow has a concrete state-conflict risk: in-progress work can be overwritten/discarded, competing actions can affect the same resource while an operation is pending, or async completion can mutate state after a target/context change. Do not trigger a full scenario set merely because a function is async or changes one status field.
 
-- A dirty/in-progress item remains intact when another target is selected, data is refreshed/refetched, or a competing action starts, unless the contract defines an explicit save/discard/replacement transition.
-- Conflicting actions are consistently blocked or handled while editing/saving/processing is pending; test both the exposed action and the execution-handler boundary where both exist.
-- Every rejected action has an observable outcome (disabled/unavailable control or clear recoverable feedback), rather than a silent no-op behind an enabled/exposed action.
-- A late, cancelled, or superseded async result cannot alter a newer target, draft, request, or context.
-- Failure during a state transition preserves a valid recoverable state and does not partially replace in-progress work.
+Derive test sequences from the single state/action matrix in the approved risk contract (when one applies); do not create a second state model. For each material invariant, add only the relevant regression case:
 
-Prefer tests that exercise the real action sequence and assert user/system-observable state, not tests that only assert a guard helper's return value. Map each invariant to the narrowest sufficient unit/integration/E2E level. Mark non-applicable cases N/A with a reason; do not add unrelated scenarios or invent product semantics.
+- Dirty/in-progress work on A followed by an action on B, refresh, or refetch; prove A is preserved or the explicit contract-defined discard/replacement occurs.
+- A competing action while an operation is pending; inspect every exposed entry point and verify both its affordance/caller behavior and execution-boundary guard, including an observable rejection rather than an accidental silent no-op.
+- A late, cancelled, or superseded async result after target/context changes; prove it cannot mutate a newer target, draft, request, or operation.
+- Failure/cancellation during a transition; prove the prior valid state and in-progress work remain recoverable.
+- Allowed/forbidden state transition and duplicate-operation behavior when those are part of the changed contract.
+
+Prefer a real action sequence with user/system-observable assertions over tests of a guard helper alone. Choose the narrowest test level that proves the invariant. Respect documented idempotent/no-op semantics; do not invent product rules or test unrelated combinations. Frontend action contracts remain detailed in `ui-interaction-contract`; backend lifecycle/idempotency/concurrency details remain in `backend-state-transition` when their triggers apply.
 
 ## Integration-boundary regression tests
 

@@ -95,59 +95,40 @@ Default scale:
 
 When `codex-connector-review.md` is active, use `P0`–`P3` mapped 1:1 to Critical–Low.
 
-## Invariant falsification
+## Invariant and state-transition falsification
 
-For every high-risk change or flow:
+For every high-risk changed flow:
 
-1. State one must-hold invariant (contract, state, ordering, or data semantics).
-2. Attempt at least one concrete counterexample: adversarial input, timing sequence, or dependency failure.
-3. Record the result — Holds, Violated, or Unknown — with evidence.
+1. State the must-hold contract, state, ordering, or data invariant.
+2. Attempt at least one concrete counterexample: adversarial input, timing sequence, competing action, or dependency failure.
+3. Record `Holds`, `Violated`, or `Unknown` with implementation/test evidence.
 
-For UI flows that load primary data and then asynchronously derive or enrich action-relevant state, explicitly challenge this timing sequence:
+Add a state/action matrix only when the flow has a concrete state-conflict risk: in-progress work can be overwritten/discarded; multiple contract-relevant actions can affect the same resource while an operation is pending; or an async completion can mutate state after target/context changes. Do not require a full matrix merely because a function is asynchronous or a simple status transition exists. For simpler transitions, inspect the relevant allowed/forbidden transition and duplicate behavior without expanding the analysis.
 
-```text
-primary data loaded → derived state pending → user action
-```
+When the trigger applies, independently reconstruct one focused matrix from the actual implementation and authoritative contract:
 
-The action must not consume incomplete derived state. Acceptable safe contracts are product-dependent: block/disable the action, wait for the lookup, or recompute the authoritative value at action time.
-
-For concurrent requests, also challenge:
-
-```text
-request A starts → request B starts → B completes → A completes late
-```
-
-A late result must not overwrite the current request's authoritative state unless the contract explicitly permits it.
-
-A finding derived from this protocol must name the invariant and the counterexample.
-
-## State-transition and in-progress work invariants
-
-This protocol applies across UI, API, CLI, background jobs, services, and persistence whenever a change touches mutable or in-progress work, a multi-step lifecycle, asynchronous operations, or competing actions on one resource/work item. Keep the analysis proportional to the affected flow; mark it N/A with a reason when none of these conditions apply.
-
-For every applicable flow, independently reconstruct a focused state/action matrix from the actual implementation and the authoritative contract:
-
-| Current state | Exposed competing action | Guard / precondition | Expected transition | Observable terminal result |
+| Current state / work status | Action (including alternate entry points) | Guard / precondition | Expected transition | Observable result |
 |---|---|---|---|---|
-| Each relevant stable, dirty, pending, failed, or terminal state | Every applicable action that can change, replace, cancel, submit, or conflict with the same work item | UI/control guard and execution-boundary guard | Allowed transition or explicit rejection | Completed result, disabled/unavailable action, or clear recoverable feedback |
+| Relevant stable, dirty, or pending state | Each applicable action that can change, replace, cancel, submit, or conflict with the same work/resource | Approved guard at the exposed control/caller and execution boundary | Explicit allowed transition or rejection | Completed result, unavailable action, or clear recoverable feedback |
 
-Challenge these invariants:
+Falsify only the applicable invariants:
 
-1. **In-progress work preservation:** unsaved drafts and other user/system work-in-progress remain intact across target switches, refresh/refetch, retries, rerenders, and unrelated actions unless the contract explicitly defines a save, discard, or replacement transition. A new target's data must not silently replace another target's dirty state.
-2. **Competing-action exclusion:** actions that cannot safely overlap are rejected consistently at every exposed entry path and at the execution boundary. Inspect alternate buttons, menus, shortcuts, callbacks, callers, and confirmation handlers where present; checking only the primary control is insufficient.
-3. **Guard/affordance agreement:** a control is disabled/unavailable when its action is forbidden, or the execution path returns clear, recoverable feedback. An action that remains exposed but reaches a silent early return/no-op is a defect when the user reasonably expects it to execute.
-4. **Target and request identity:** pending work and its completion remain bound to the resource, operation, and context that started it. A late, cancelled, or superseded result cannot mutate a newer target, draft, or operation unless the contract explicitly permits it.
-5. **Safe transition boundary:** stage fetched/replacement state separately and apply it only after all preconditions succeed. Failure or cancellation must not leave the active work item partially replaced or in an impossible state.
+1. **Preserve in-progress work:** unsaved drafts and other dirty work survive target switches, refetch, retry, and unrelated actions unless the contract explicitly defines save/discard/replacement. A new target's data must not silently replace another target's dirty state.
+2. **Guard competing actions:** only actions that cannot safely overlap under the contract must be blocked. Inspect every relevant entry point, not just the primary control. The exposed affordance and handler/caller guard must agree; a forbidden action must not remain apparently executable and then silently no-op. A documented idempotent duplicate/no-op is valid when its outcome is clear under the contract.
+3. **Bind async completion to identity:** a result remains tied to the resource/request/context that started it. A late, cancelled, or superseded result cannot mutate a newer target, draft, or operation unless explicitly permitted.
+4. **Fail safely:** stage fetched/replacement state and apply it only after preconditions succeed. Failure/cancellation must leave prior valid state and user work recoverable.
 
-At minimum, attempt the applicable counterexamples rather than only reading the happy path:
+Attempt the relevant counterexamples, for example:
 
-- Make work item A dirty/in-progress, then invoke an action that opens, selects, reloads, or begins work on item B. Verify A is preserved or that the documented discard/confirmation transition occurs.
-- Start an asynchronous operation, then change target/context or invoke another action before it completes. Verify the completion affects only its original valid target and cannot overwrite newer work.
-- While an item is dirty or an operation is pending, invoke each relevant competing action through the entry paths that remain exposed. Verify the operation is either safely blocked or has a defined concurrent behavior.
-- Trigger an action whose handler has a state guard. Verify the UI accurately represents that guard and rejection is not a silent no-op.
-- Force failure/cancellation after a transition begins. Verify the previous valid state and user work remain recoverable.
+- Make work item A dirty, then select/open/reload item B. Verify A is preserved or the contract-defined discard/confirmation occurs.
+- Start an operation for A, change target/context or start a competing operation, then complete the old request late. Verify it cannot affect the current target or draft.
+- While work is dirty or an operation is pending, invoke each competing action that remains exposed. Verify it is safely rejected or follows the documented concurrent behavior, with observable feedback.
+- Trigger a handler with a state guard. Verify the UI/caller represents the same guard and does not silently offer an operation that cannot run.
+- Force failure/cancellation after a transition begins. Verify the previous valid state remains recoverable.
 
-For every violated invariant, report the concrete sequence, the mismatched state/guard, the affected work item, and the observable impact. Map the critical scenarios to regression tests when feasible; a checklist category without a concrete counterexample is not evidence.
+For async derived/enriched data that is required by an action, also challenge `primary data loaded → derived state pending → user action`; the action must not consume incomplete data. For concurrent requests, challenge `A starts → B starts → B completes → A completes late`; the late result must not overwrite current authoritative state unless the contract explicitly permits it.
+
+Report the concrete sequence, violated invariant, relevant guard/transition, affected resource, and observable impact. Map material failures to regression tests when feasible. Do not repeat a state matrix already created during planning; review the actual implementation independently against the same invariant.
 
 ## End-to-end flow and semantic contract review
 
