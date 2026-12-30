@@ -89,6 +89,19 @@ Confirm that:
 - No new product requirement was invented from code or a peer.
 - The plan preserves the user's existing plan and TODO state when the task is a continuation.
 
+### 6. Audit stateful work and competing-action coverage
+
+When the planned change affects editable drafts, mutable/in-progress work, multi-step state transitions, asynchronous operations, or competing actions on the same resource/work item, verify that the plan's Implementation Risk Contract contains a focused state/action matrix. It must cover, where applicable:
+
+- Relevant states and allowed/forbidden transitions, including dirty/in-progress, pending, failed, and terminal states.
+- How unsaved or otherwise in-progress work is preserved or explicitly saved/discarded when the target/context changes, data is refreshed, or another action begins.
+- Competing actions available from each relevant state and the expected guard at both the exposed action and execution-handler boundary.
+- A clear observable result when an action is rejected; no exposed action may silently no-op when the user reasonably expects it to execute.
+- Async completion, cancellation, and stale-result behavior tied to the original resource/request/context.
+- A concrete counterexample and a regression verification mapped to each material invariant.
+
+Do not require a state matrix for stateless work; accept N/A with a reason. Treat these as correctness/risk checks, not new product requirements. If the authoritative contract explicitly specifies replacement, discard, or rejection behavior, verify that behavior rather than prescribing another one.
+
 ## Finding severity
 
 Report findings by their effect on plan correctness:

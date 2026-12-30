@@ -89,6 +89,18 @@ Rules:
 - Add test infrastructure only when existing tools are insufficient.
 - Mock-call assertions are valid only when the interaction itself is the contract.
 
+## Stateful workflow regression tests
+
+When a change touches mutable/in-progress work, multi-step transitions, asynchronous operations, or competing actions on one resource/work item, derive regression tests from the focused state/action matrix in `review-output-baseline.md` and the approved risk contract. Select only the cases that apply:
+
+- A dirty/in-progress item remains intact when another target is selected, data is refreshed/refetched, or a competing action starts, unless the contract defines an explicit save/discard/replacement transition.
+- Conflicting actions are consistently blocked or handled while editing/saving/processing is pending; test both the exposed action and the execution-handler boundary where both exist.
+- Every rejected action has an observable outcome (disabled/unavailable control or clear recoverable feedback), rather than a silent no-op behind an enabled/exposed action.
+- A late, cancelled, or superseded async result cannot alter a newer target, draft, request, or context.
+- Failure during a state transition preserves a valid recoverable state and does not partially replace in-progress work.
+
+Prefer tests that exercise the real action sequence and assert user/system-observable state, not tests that only assert a guard helper's return value. Map each invariant to the narrowest sufficient unit/integration/E2E level. Mark non-applicable cases N/A with a reason; do not add unrelated scenarios or invent product semantics.
+
 ## Integration-boundary regression tests
 
 When a task changes or relies on a meaningful integration boundary, derive tests from the operation matrix in the cross-layer-contract skill and the approved plan. Use the protocol that actually exists; do not assume every project has HTTP endpoints or FE/BE applications.

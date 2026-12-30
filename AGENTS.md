@@ -216,6 +216,8 @@ Load prompts/context-management.md for multi-phase, multi-repo, High-risk, graph
 
 Use prompts/reference-crosscheck.md for Standard/High evidence and defect-prevention analysis. Use prompts/requirement-traceability.md for the universal source inventory, requirement dispositions, bidirectional requirement↔TODO mapping, and pre-approval plan review. These rules apply across project types and stacks; technical evidence depth remains risk-proportional.
 
+Stateful-flow gate: when a task can change mutable or in-progress work, or permits competing actions on the same resource/work item, MUST include a focused state/transition and competing-action analysis. Verify preservation of in-progress work, consistent action guards at both the exposed action and execution boundary, and an observable result when an action is rejected. This applies across UI, API, CLI, jobs, services, and storage; record N/A with a reason when no such state exists. Use `prompts/reference-crosscheck.md` before implementation and `prompts/review-output-baseline.md` for the canonical challenge protocol.
+
 Every explicitly requested plan must pass the source-to-requirement-to-TODO coverage gate and the read-only agents/plan-completeness-reviewer.md check before presentation.
 
 For Standard/High IMPLEMENT and any explicitly requested plan, present the plan and wait for OK before editing. Screenshot/Figma/mockup input does not waive approval. Skip the pause only when the user explicitly requests direct implementation without a plan. The approved scope is the implementation boundary.

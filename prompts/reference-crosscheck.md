@@ -116,6 +116,24 @@ I3: The response shape remains compatible with existing consumers.
 I4: A successful mutation leaves the UI query state consistent with the new dataset.
 ```
 
+### 1a. Stateful work and competing actions
+
+When a change touches editable drafts, mutable working state, multi-step lifecycles, asynchronous operations, or multiple actions over the same resource/work item, the Implementation Risk Contract MUST include a focused state/action matrix. Keep it limited to states and actions affected by this change; do not model unrelated application states.
+
+| Current state | Competing user/system action | Required precondition or guard | Expected transition | Observable result / feedback |
+|---|---|---|---|---|
+| Relevant stable or in-progress state | Each applicable action that can alter, replace, submit, cancel, or otherwise affect the same work item | Contract-backed guard | Explicit allowed transition or rejection | Success, disabled/unavailable action, or clear recoverable feedback |
+
+For the applicable flows, establish:
+
+- Which data is an unsaved draft or other in-progress work, who owns it, and what events may replace or discard it.
+- Whether switching target/context, refreshing/refetching, retrying, or starting another operation can overwrite that work. Preserve it unless an explicit contract-defined save, discard, or replacement transition occurs.
+- Which actions are mutually exclusive while editing, saving, deleting, processing, or waiting for a dependency; check all exposed entry paths, not only the primary button.
+- Whether the action affordance and its execution-handler guard agree. A rejected action must be visibly unavailable or return clear feedback; an exposed action that silently no-ops is not a safe terminal behavior.
+- Whether an asynchronous completion is still tied to the same resource, request, and context before it mutates state; late or cancelled work must not affect a newer target or draft.
+
+The plan MUST map each applicable invariant to an implementation TODO and a regression check. Treat these checks as defect-prevention constraints, not permission to invent new product behavior: when the authoritative contract explicitly defines discard, replacement, or rejection semantics, verify those semantics instead. Mark the matrix N/A with a reason when the trigger does not apply.
+
 ### 2. Counterexamples
 
 For every high-risk invariant, attempt at least one concrete counterexample **before coding**.
