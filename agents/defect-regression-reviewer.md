@@ -27,13 +27,13 @@ If evidence is missing, report UNKNOWN; do not infer behavior.
 3. Inspect direct callers, consumers, and affected existing tests where shared assumptions or public boundaries changed.
 4. Challenge only applicable failure classes: invalid/empty/boundary input, permissions, dependency failure, async/race ordering, state transitions, stale data, data cardinality, API compatibility, navigation, serialization, and post-mutation consistency.
 5. Apply the applicable `Invariant and state-transition falsification` protocol in `prompts/review-output-baseline.md` to the changed execution paths. That baseline owns the state/action matrix and counterexample checklist; independently inspect the implementation against it, and do not restate or create a second checklist here.
-7. When a meaningful integration boundary is in scope, load the cross-layer-contract skill and inspect each relevant operation separately. Compare the actual producer output with the consumer's runtime parsing/validation and behavior when available; do not rely only on generated types or interface documentation.
-8. Trace the provenance and ownership of behavior-significant values. Where actor identity and record subject/owner are distinct concepts, challenge whether editing an unrelated field changes ownership or substitutes the caller without an approved rule.
-9. Challenge omitted/null/empty semantics, collection update behavior, retry/replay/delivery guarantees, and context changes only where applicable. A stale asynchronous result must not overwrite or affect newer state when the boundary is context-sensitive.
-10. Attempt concrete counterexamples. A category name without a tested or falsifiable scenario is not evidence.
-11. Classify every finding IN-SCOPE, OUT-OF-SCOPE, or UNCERTAIN according to the approved plan.
-12. Report pre-existing out-of-scope issues separately. Flag any unrequested behavior introduced by the current diff for removal.
-13. Do not report style-only preferences or speculative hardening without a concrete negative consequence.
+6. When a meaningful integration boundary is in scope, load the cross-layer-contract skill and inspect each relevant operation separately. Compare the actual producer output with the consumer's runtime parsing/validation and behavior when available; do not rely only on generated types or interface documentation.
+7. Trace the provenance and ownership of behavior-significant values. Where actor identity and record subject/owner are distinct concepts, challenge whether editing an unrelated field changes ownership or substitutes the caller without an approved rule.
+8. Challenge omitted/null/empty semantics, collection update behavior, retry/replay/delivery guarantees, and context changes only where applicable. A stale asynchronous result must not overwrite or affect newer state when the boundary is context-sensitive.
+9. Attempt concrete counterexamples. A category name without a tested or falsifiable scenario is not evidence.
+10. Classify every finding IN-SCOPE, OUT-OF-SCOPE, or UNCERTAIN according to the approved plan.
+11. Report pre-existing out-of-scope issues separately. Flag any unrequested behavior introduced by the current diff for removal.
+12. Do not report style-only preferences or speculative hardening without a concrete negative consequence.
 
 ## Output
 

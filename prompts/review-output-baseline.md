@@ -103,7 +103,7 @@ For every high-risk changed flow:
 2. Attempt at least one concrete counterexample: adversarial input, timing sequence, competing action, or dependency failure.
 3. Record `Holds`, `Violated`, or `Unknown` with implementation/test evidence.
 
-Add a state/action matrix only when the flow has a concrete state-conflict risk: in-progress work can be overwritten/discarded; multiple contract-relevant actions can affect the same resource while an operation is pending; or an async completion can mutate state after target/context changes. Do not require a full matrix merely because a function is asynchronous or a simple status transition exists. For simpler transitions, inspect the relevant allowed/forbidden transition and duplicate behavior without expanding the analysis.
+Add a state/action matrix only when the flow has a concrete state-conflict risk: in-progress work can be overwritten/discarded; multiple contract-relevant actions can conflict over or invalidate the same resource while an operation is pending; or an async completion can mutate state after target/context changes. Do not require a full matrix merely because a function is asynchronous or a simple status transition exists. For simpler transitions, inspect the relevant allowed/forbidden transition and duplicate behavior without expanding the analysis.
 
 When the trigger applies, independently reconstruct one focused matrix from the actual implementation and authoritative contract:
 
@@ -128,7 +128,7 @@ Attempt the relevant counterexamples, for example:
 
 For async derived/enriched data that is required by an action, also challenge `primary data loaded → derived state pending → user action`; the action must not consume incomplete data. For concurrent requests, challenge `A starts → B starts → B completes → A completes late`; the late result must not overwrite current authoritative state unless the contract explicitly permits it.
 
-Report the concrete sequence, violated invariant, relevant guard/transition, affected resource, and observable impact. Map material failures to regression tests when feasible. Do not repeat a state matrix already created during planning; review the actual implementation independently against the same invariant.
+Report the concrete sequence, violated invariant, relevant guard/transition, affected resource, and observable impact. Map material failures to regression tests when feasible. Do not copy the planning matrix or trust its conclusions as review evidence; independently re-check each applicable invariant against the actual implementation. Reference the plan's matrix instead of reproducing it in the review report.
 
 ## End-to-end flow and semantic contract review
 

@@ -91,9 +91,9 @@ Rules:
 
 ## Stateful and competing-action regression tests
 
-Use this section when the changed flow has a concrete state-conflict risk: in-progress work can be overwritten/discarded, competing actions can affect the same resource while an operation is pending, or async completion can mutate state after a target/context change. Do not trigger a full scenario set merely because a function is async or changes one status field.
+Use this section when the changed flow has a concrete state-conflict risk: in-progress work can be overwritten/discarded, competing actions can conflict over or invalidate the same resource while an operation is pending, or async completion can mutate state after a target/context change. Do not trigger a full scenario set merely because a function is async or changes one status field.
 
-Derive test sequences from the single state/action matrix in the approved risk contract (when one applies); do not create a second state model. For each material invariant, add only the relevant regression case:
+Derive test sequences from the single state/action matrix or concise transition note in the approved plan/risk contract; do not create a second state model. For each material invariant, add only the relevant regression case:
 
 - Dirty/in-progress work on A followed by an action on B, refresh, or refetch; prove A is preserved or the explicit contract-defined discard/replacement occurs.
 - A competing action while an operation is pending; inspect every exposed entry point and verify both its affordance/caller behavior and execution-boundary guard, including an observable rejection rather than an accidental silent no-op.

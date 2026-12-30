@@ -118,7 +118,7 @@ I4: A successful mutation leaves the UI query state consistent with the new data
 
 ### 1a. Stateful work and competing actions
 
-Use this matrix only when the changed flow has a concrete state-conflict risk: an action can overwrite/discard in-progress work; two or more actions can affect the same resource while one is pending; or an asynchronous completion can be applied after the target/context has changed. Do **not** trigger a full matrix merely because a function is async or a single status field changes.
+Use this matrix only when the changed flow has a concrete state-conflict risk: an action can overwrite/discard in-progress work; two or more actions can conflict over or invalidate the same resource while one is pending; or an asynchronous completion can be applied after the target/context has changed. Do **not** trigger a full matrix merely because a function is async or a single status field changes.
 
 For Standard/High work matching that trigger, the Implementation Risk Contract MUST contain one focused matrix covering only the affected states and actions:
 
